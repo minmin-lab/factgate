@@ -288,4 +288,10 @@ built PDF before every submission.
     Compose gate at 38a2e5d3; evidence committed in d97b8862). The public repository
     receives a cleaned snapshot branch `pvldb` without history (first commit 78764f585d36), not the
     private history; Section 8 names that commit.
-  - Still open: the archive of this campaign (file count and DOI in Section 8).
+  - 2026-12-09, evening: the author published the archive of this campaign as version 4
+    of the evidence record (DOI 10.5281/zenodo.25001909, 178 files; record in
+    `evaluation/final-v5-wsl2/raw-evidence-deposit-v114.json`). Section 8 carries the file
+    count and the DOI; no placeholder is left. The Conclusion ends with a future-work
+    paragraph on enterprise documents (author decision of the same day); the two earlier
+    document-run DOIs are named in Section 8.
+  - Nothing is open on the manuscript. Submission is the author's step.
