@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "protocol_version": "taskgate-final-v5-wsl2-v1",
+  "protocol_profile": "scale7",
+  "protocol_sha256": "dafa824d45ed184fcfca62ddf16b74c3edce5c30ce6400225d574c300616262d",
+  "workload_manifest_sha256": "8c053867fbec5b15f7823b44e493a3dcc778e41bb695920aabc842d41aec71df",
+  "acceptance_rules_sha256": "16b5e3d5712d2498325b8bedc79d827c6547e1517bda89156cc2e7f1191cfcd1",
+  "statistics_sha256": "4c296e35d693c78d40048ea2fbb8500754b35d17a3ea85a11cb25cc60ba64a59",
+  "campaign_class": "publication",
+  "campaign_id": "replace-with-unique-campaign-id",
+  "experiment_id": "scale7",
+  "submission_commit": "0000000000000000000000000000000000000000",
+  "deployments": 3,
+  "warmups": 5,
+  "samples": 30,
+  "random_seed": 20260801,
+  "fresh_root_per_sample": true,
+  "workloads": [
+    {
+      "id": "scale7-ladder-v1",
+      "scales": [
+        "sum-ladder"
+      ],
+      "modes": [
+        "direct",
+        "novel",
+        "replay"
+      ]
+    }
+  ]
+}

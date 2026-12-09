@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "status": "complete_posthoc_path_analysis",
+  "source_campaign_sha256": "7c223c3520e5f059039af55435c4b29cd172145e79c44ac93da300a19a4191ad",
+  "trials": 3,
+  "classification": "charged facts > 0 is novel; nonzero actual facts and zero charged facts is a history hit",
+  "uncertainty": "median point estimate and min-max range of per-trial summaries across three fresh deployments",
+  "raw_provenance": [
+    {
+      "run_id": "rq4-20260728-trial1",
+      "samples_sha256": "b3e10fc677b4c51067b909ce162fc97fa558c35bc5d2af03ece1ed597dfc8f42",
+      "ramp_samples": 32,
+      "novel_samples": 4,
+      "hit_samples": 28
+    },
+    {
+      "run_id": "rq4-20260728-trial2",
+      "samples_sha256": "bd8ec689ae2e84c9720a94f32fb7ff09a0c987d50e960b9ec7c6714985515808",
+      "ramp_samples": 32,
+      "novel_samples": 4,
+      "hit_samples": 28
+    },
+    {
+      "run_id": "rq4-20260728-trial3",
+      "samples_sha256": "839aa67af745061d028fcdf12a76cdf56de8b5a868496e868afc249a034a1d5f",
+      "ramp_samples": 32,
+      "novel_samples": 4,
+      "hit_samples": 28
+    }
+  ],
+  "paths": [
+    {
+      "path": "fresh_deployment_novel",
+      "samples": 3,
+      "samples_per_trial": [
+        1,
+        1,
+        1
+      ],
+      "latency_ms": {
+        "p50": 27.125376,
+        "p50_trial_range": [
+          26.720204,
+          38.7706
+        ],
+        "p95": 27.125376,
+        "p95_trial_range": [
+          26.720204,
+          38.7706
+        ],
+        "mean": 27.125376,
+        "mean_trial_range": [
+          26.720204,
+          38.7706
+        ]
+      }
+    },
+    {
+      "path": "ramp_novel",
+      "samples": 12,
+      "samples_per_trial": [
+        4,
+        4,
+        4
+      ],
+      "latency_ms": {
+        "p50": 17.23937,
+        "p50_trial_range": [
+          16.4587435,
+          18.286361499999998
+        ],
+        "p95": 25.525845449999995,
+        "p95_trial_range": [
+          25.357051849999998,
+          35.72803119999999
+        ],
+        "mean": 19.439788,
+        "mean_trial_range": [
+          18.6767245,
+          23.307346000000003
+        ]
+      }
+    },
+    {
+      "path": "ramp_hit",
+      "samples": 84,
+      "samples_per_trial": [
+        28,
+        28,
+        28
+      ],
+      "latency_ms": {
+        "p50": 13.9551765,
+        "p50_trial_range": [
+          13.7694255,
+          14.261215499999999
+        ],
+        "p95": 18.7743526,
+        "p95_trial_range": [
+          16.49477675,
+          19.604109449999996
+        ],
+        "mean": 15.015499928571428,
+        "mean_trial_range": [
+          13.924795321428572,
+          15.148678178571428
+        ]
+      }
+    }
+  ],
+  "ledger_storage": {
+    "fact_rows": 28,
+    "release_facts": 12,
+    "dependency_facts": 16,
+    "canonical_payload_bytes": 13960,
+    "table_bytes": 49152,
+    "index_bytes": 16384,
+    "allocated_bytes": 65536,
+    "canonical_payload_bytes_per_fact": 498.57142857142856,
+    "allocated_bytes_per_fact": 2340.5714285714284,
+    "physical_size_semantics": "after-minus-before PostgreSQL relation allocation; page-granular and not a marginal per-fact estimate"
+  }
+}

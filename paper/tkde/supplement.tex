@@ -1,0 +1,2844 @@
+% Companion technical report of paper/pvldb/main.tex (PVLDB Vol. 20).
+% Built from paper/tkde with the shared evidence macros and the PVLDB draft's
+% provisional numbers (../pvldb/provisional.tex); see paper/pvldb/README.md.
+\documentclass[10pt]{article}
+\usepackage[margin=0.7in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+\theoremstyle{plain}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\setlength{\emergencystretch}{3em}
+\DeclareUrlCommand\filepath{\urlstyle{tt}}
+\DeclareUrlCommand\ident{\urlstyle{tt}}
+\newcommand{\lbag}{\{\!\{}
+\newcommand{\rbag}{\}\!\}}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+\newcommand{\facts}{\mathcal F}
+\newcommand{\effect}{\mathcal E}
+\newcommand{\rieffect}{\mathcal E^{ri}}
+\input{generated/evidence.tex}
+\input{generated/p10.tex}
+% Numbers of the v1.14 experiments: the sealed campaign's (generated/sealed.tex,
+% loaded below) and, for what it did not measure, the paper's provisional
+% layer (each macro names its source and evidence class).
+\input{../pvldb/provisional.tex}
+\input{../pvldb/generated/sealed.tex}
+
+\title{FactGate: A Task-Scoped Data Gateway for AI Agents with Cumulative
+Exposure Accounting\\[4pt]
+\large Technical Report: Complete Rules, Proofs, Protocols, and Tables}
+% Same authors, order, affiliations and e-mail addresses as paper/pvldb/main.tex.
+\author{Minmin Wu\\China Telecom Global Limited, China\\\texttt{wuminmin@chinatelecomglobal.com}
+\and Yonghua Zhao\\China Telecom Global Limited, China\\\texttt{zhaoyonghua@chinatelecomglobal.com}
+\and Ronghua Huang\\China Telecom Global Limited, China\\\texttt{huangronghua@chinatelecomglobal.com}
+\and Jiayun Xu\\China Telecom Global Limited, China\\\texttt{xujiayun@chinatelecomglobal.com}
+\and Hua Jiang\thanks{Corresponding author.}\\China Telecom Global Limited, China\\\texttt{jianghua@chinatelecomglobal.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+This report accompanies the paper of the same title and is distributed with
+its artifact; the paper does not depend on it. It adds what the paper leaves
+out for space: the complete typing and evaluation rules, the declared-grain
+definitions with all corollaries, full proofs of the statements the paper
+proves or sketches, the protocol of every experiment, and the per-cell
+tables behind its numbers. Where it repeats a statement or table of the
+paper, it says so at that point; it states no result the paper does not.
+``Section~3.5 of the paper'' and ``Lemma~3.3 of the paper'' point to the
+paper; unqualified references point to this report.
+
+The sealed evaluation contracts, evidence files, and prototype identifiers
+label the system \code{bdg} (an earlier internal name); those labels are
+digest-pinned and are quoted verbatim where a contract is cited. The formal
+objects and artifact states keep the names the paper defines.
+
+\section{Complete Evaluation Rules}
+\label{sec:rules-supp}
+
+Section~3.3 of the paper states the closed core and the evaluation rules
+E-Select, E-Project, E-Join, E-Union, E-Group, and E-Page in summary form.
+This section gives the complete typing rules, the output-key construction,
+E-Scan, the full big-step rules with their cell annotations, and the
+extension rules. Undefined premises reject the plan. Operational SQL join
+trees are first resolved through the canonical equi-join graph and the
+deterministic binary fold (defined in the proof of normal-form soundness,
+Section~\ref{sec:supp-proofs}), so the binary T-Join/E-Join rules apply at
+every fold step. Join fields are stable role-qualified IDs; equality
+requires the same canonical type and collation; union schemas are identical
+including type and collation.
+
+\subsection{Canonical Scalar Domain}
+
+The closed domain contains \code{smallint}, \code{integer}, \code{bigint},
+\code{numeric}, \code{real}, \code{double precision}, \code{boolean},\linebreak
+\code{bytea}, \code{date}, \code{time without time zone}, both timestamp forms,
+\code{uuid}, \code{text}, \code{character}, \code{character varying}, and
+\code{jsonb}, with PostgreSQL aliases mapped to these names. Integers retain
+their widths; exact numerics are reduced rationals; floats retain IEEE width
+with canonical NaN, infinities, and negative zero. Temporal values use
+PostgreSQL microseconds and \code{timestamptz} uses UTC. Text binds deterministic
+collation name and actual version. Text-preserving \code{json},
+\code{time with time zone}, and floating-point SUM are excluded. Aggregate
+results follow PostgreSQL: COUNT returns \code{int8}; SUM of int2/int4 returns
+\code{int8}, int8/numeric returns \code{numeric}; MIN/MAX retain input type.
+Unsupported casts, arithmetic, or overflow make evaluation undefined.
+
+\subsection{Typing}
+
+\begingroup\small
+\begin{align*}
+\frac{D(\nu,s):\Gamma\quad \operatorname{canonical}_\Pi(\Gamma,r)}
+ {\Pi\vdash\operatorname{Scan}[\nu,s,r,\Gamma]:\Gamma}
+&\;(T\text{-Scan})\\[1mm]
+\frac{\Pi\vdash e:\Gamma\quad F\subseteq\operatorname{dom}\Gamma
+      \quad \Pi;\Gamma\vdash p:\mathbb B_3}
+ {\Pi\vdash\sigma_{p;F}(e):\Gamma}
+&\;(T\text{-Select})\\[1mm]
+\frac{\Pi\vdash e:\Gamma\quad \varnothing\ne A\subseteq\operatorname{dom}\Gamma}
+ {\Pi\vdash\pi_A(e):\Gamma|_A}
+&\;(T\text{-Project})\\[1mm]
+\frac{\Pi\vdash e_i:\Gamma_i\;(i=1,2)\quad
+      \operatorname{dom}\Gamma_1\cap\operatorname{dom}\Gamma_2=\varnothing
+      \quad\operatorname{eqtyped}_\Pi(\Theta)}
+ {\Pi\vdash e_1\bowtie_\Theta e_2:\Gamma_1\uplus\Gamma_2}
+&\;(T\text{-Join})\\[1mm]
+\frac{\Pi\vdash e_1:\Gamma\quad\Pi\vdash e_2:\Gamma
+      \quad\operatorname{distinctable}_\Pi(\Gamma)}
+ {\Pi\vdash e_1\cup_\delta e_2:\Gamma}
+&\;(T\text{-Union})\\[1mm]
+\frac{\Pi\vdash e:\Gamma\quad G\subseteq\operatorname{dom}\Gamma
+      \quad |G|+|\mathcal A|>0\quad
+      \operatorname{distinctable}_\Pi(G)\quad
+      \Pi;\Gamma\vdash\mathcal A:\Gamma_{\mathcal A}}
+ {\Pi\vdash\gamma_{G;\mathcal A}(e):\Gamma|_G\uplus\Gamma_{\mathcal A}}
+&\;(T\text{-Group})\\[1mm]
+\frac{\Pi\vdash e:\Gamma\quad o,l\in\mathbb N\quad
+      \Pi;\Gamma\vdash O{+}K:\operatorname{TotalOrder}}
+ {\Pi\vdash\operatorname{Page}_{O,K,o,l}(e):\Gamma}
+&\;(T\text{-Page}).
+\end{align*}
+\endgroup
+
+\subsection{Output Keys}
+
+For $\operatorname{RID}(R,t)=H(\code{relation-row},N(\Gamma),\mathcal B,t.k)$,
+Table~\ref{tab:rowkeys-supp} gives every output-key case used by derived FactID.
+$H$ is domain-separated, typed, and length delimited.  For a multi-source
+operational join, $\operatorname{Fold}_\Pi(G_J)$ fixes the sequence of these
+binary key constructions independently of SQL alias, join order, and AST
+parenthesization.
+
+\begin{table}[H]
+\centering
+\caption{Complete output-row identity. Every derived fact additionally binds
+the displayed source/snapshot bundle $\mathcal B$.}
+\label{tab:rowkeys-supp}
+\small
+\begin{tabular}{L{0.13\textwidth}L{0.19\textwidth}L{0.59\textwidth}}
+\toprule
+Result & Product/snapshot bundle & Canonical output entity key $k_o$ \\
+\midrule
+Scan & $[(\nu,s)]$ & Catalog entity key $e$; online lowering computes
+$H(\code{base-entity},\nu,(a,\tau,C_\tau(v))_{a\in K})$ \\
+Unary/Page & Child bundle & The retained child's $k_o$ \\
+Binary Join fold step $(t_1,t_2)$ & Sorted namespace-wise merge of the two child bundles & $H(\code{join-row},\operatorname{sort}[\operatorname{RID}(R_1,t_1),\operatorname{RID}(R_2,t_2)])$ \\
+Union-distinct class $Q$ & Sorted namespace-wise merge of both bundles & $H(\code{union-distinct-row},N(\Gamma),(a,\tau,C_\tau(v_a))_{a\in\operatorname{sort}\Gamma})$ \\
+Keyed group $Q$ & Child bundle & $H(\code{group-row},\operatorname{sort}(N(x_a),\tau_a,C_{\tau_a}(v_a))_{a\in G})$ \\
+Global aggregate & Child bundle & $H(\code{group-row},\code{global})$; the Fact also binds aggregate expression, value, bundle, and $CW(W)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Big-Step Evaluation}
+
+Write $\alpha_r(t)=(S_r,W_r)$ and $\alpha_a(t)=(S_a,W_a)$.
+$\operatorname{aug}_F(t)$ replaces $\alpha_r(t)$ by
+$\alpha_r(t)\oplus\bigoplus_{a\in F}\alpha_a(t)$ and otherwise copies the
+cell map. A derived cell is
+$\langle v_a,\tau_a,\alpha_a,x_a,\rho_a\rangle$. Each displayed bag is paired
+with its statically derived schema and source/snapshot bundle. Every conclusion
+is followed by the representation validator; failure removes the derivation.
+
+\begingroup\small
+\begin{align*}
+[E\text{-Scan}]\quad
+&\frac{D(\nu,s)=[(e_i,v_i)]_i}
+ {\Pi;D\vdash\operatorname{Scan}[\nu,s,r,\Gamma]\Downarrow
+  \lbag\langle e_i,\{a\mapsto\langle v_i[a],\tau_a,\{BC_i^a\},[BC_i^a\mapsto1],\nu.a,BC_i^a\rangle\},
+  \{BR_i\},[BR_i\mapsto1],\{(r,\nu,e_i)\}\rangle\rbag_i},\\[-1mm]
+&\hspace{5mm}BR_i=f_{row}(\nu,s,e_i),\quad BC_i^a=f_{cell}(\nu,s,e_i,a,\tau_a,v_i[a]).\\[1mm]
+[E\text{-Select}]\quad
+&\frac{\Pi;D\vdash e\Downarrow R}
+ {\Pi;D\vdash\sigma_{p;F}(e)\Downarrow
+  R[\operatorname{rows}:=\lbag\operatorname{aug}_F(t)\mid t\in R,
+  \llbracket p\rrbracket_{\Pi,t}=\mathsf T\rbag]}.\\[1mm]
+[E\text{-Project}]\quad
+&\frac{\Pi;D\vdash e\Downarrow R}
+ {\Pi;D\vdash\pi_A(e)\Downarrow
+  R[\Gamma:=\Gamma|_A,\operatorname{cells}(t):=\operatorname{cells}(t)|_A]}.\\[1mm]
+[E\text{-Join}]\quad
+&\frac{\Pi;D\vdash e_j\Downarrow R_j\;(j=1,2)}
+ {\Pi;D\vdash e_1\bowtie_\Theta e_2\Downarrow
+  \lbag J(t_1,t_2)\mid t_j\in R_j,
+  \bigwedge_{(a=b)\in\Theta}\llbracket t_1.a=t_2.b\rrbracket_\Pi=\mathsf T\rbag},\\[-1mm]
+&\hspace{5mm}J.k=H(\code{join-row},\operatorname{sort}[RID_1,RID_2]),\\[-1mm]
+&\hspace{5mm}\alpha_r(J)=\alpha_r(t_1)\oplus\alpha_r(t_2)
+  \oplus\!\bigoplus_{(a=b)\in\Theta}(\alpha_a(t_1)\oplus\alpha_b(t_2)),\\[-1mm]
+&\hspace{5mm}J.\operatorname{cells}=t_1.\operatorname{cells}\uplus t_2.\operatorname{cells}.\\[1mm]
+[E\text{-Union}]\quad
+&\frac{\Pi;D\vdash e_j\Downarrow R_j\;(j=1,2)}
+ {\Pi;D\vdash e_1\cup_\delta e_2\Downarrow
+  \lbag U_Q\mid Q\in(R_1\uplus R_2)/{\equiv_\Gamma}\rbag},\\[-1mm]
+&\hspace{5mm}U_Q.k=k_{union}(\Gamma,\operatorname{tuple}(Q)),\quad
+  \beta_\Gamma(t)=\alpha_r(t)\oplus\!\bigoplus_{a\in\Gamma}\alpha_a(t),\\[-1mm]
+&\hspace{5mm}\alpha_r(U_Q)=\bigsqcup_{t\in Q}\beta_\Gamma(t),\\[-1mm]
+&\hspace{5mm}U_Q.\operatorname{cells}(a)=\langle v_a,\tau_a,
+  \bigsqcup_{t\in Q}\alpha_a(t),N(\code{union}(x_{t,a})),\rho_a\rangle,\\[-1mm]
+&\hspace{5mm}\rho_a=\begin{cases}
+\operatorname{mat}(U_Q,a),&\text{if every member materializes to one FactID},\\
+\bot,&\text{otherwise.}
+\end{cases}\\[1mm]
+[E\text{-Group}]\quad
+&\frac{\Pi;D\vdash e\Downarrow R}
+ {\Pi;D\vdash\gamma_{G;\mathcal A}(e)\Downarrow
+  \lbag G_Q\mid Q\in\operatorname{Part}_G(R)\rbag},\\[-1mm]
+&\hspace{5mm}G_Q.k=k_{group}(G,Q),\quad
+  \alpha_r(G_Q)=\bigoplus_{t\in Q}\left(
+  \alpha_r(t)\oplus\!\bigoplus_{g\in G}\alpha_g(t)\right),\\[-1mm]
+&\hspace{5mm}G_Q.\operatorname{cells}(g)=\langle v_g,\tau_g,
+  \bigoplus_{t\in Q}\alpha_g(t),N(x_g),\operatorname{mat}(G_Q,g)\rangle,\\[-1mm]
+&\hspace{5mm}G_Q.\operatorname{cells}(a')=\langle
+  \operatorname{PgAgg}_{\Pi}(Q,G,\mathcal A)_{a'},\tau_{a'},
+  \bigoplus_{t\in Q}\alpha_{\arg(a')}(t),N(x_{a'}),
+  \operatorname{mat}(G_Q,a')\rangle.\\[1mm]
+[E\text{-Page}]\quad
+&\frac{\Pi;D\vdash e\Downarrow R\quad L=\operatorname{sort}_{\prec_{O,K}}(R)}
+ {\Pi;D\vdash\operatorname{Page}_{O,K,o,l}(e)\Downarrow
+  R[\operatorname{rows}:=L[b:z]]},\\[-1mm]
+&\hspace{5mm}b=\min(o,n),\quad z=\min(n,o+l^*),\quad
+  l^*=\begin{cases}n,&l=0,\\l,&l>0.\end{cases}
+\end{align*}
+\endgroup
+
+At graph-fold step $i$, $e_1$ denotes the accumulated component and $e_2$ the
+next canonical node.  The step predicate $\Theta_i$ is the union of every
+per-edge predicate set connecting that node to a node already in $e_1$.
+Connectivity makes $\Theta_i$ nonempty, and adding each edge when its later
+endpoint enters the component consumes every graph edge exactly once.
+
+Here $\equiv_\Gamma$ is componentwise \code{IS NOT DISTINCT FROM}. Union
+support includes every candidate and every distinctness field; pointwise
+maximum combines alternative witnesses. Grouping includes group-key inputs and
+the complete declared aggregate argument, including NULL and non-extreme
+\code{MIN/MAX} inputs. For \code{COUNT(*)} the argument is the member row:
+$\alpha_{\arg(a')}(t)=\alpha_r(t)$, the row annotation as E-Scan, E-Select,
+and E-Join left it (the row fact plus every predicate and join-key cell
+merged into it), without the group-key cells that E-Group composes into the
+output row. The group-key cells therefore enter the Dependency set through
+$\alpha_r(G_Q)$ and not through the \code{COUNT(*)} cell's witness; the
+deployed V5 derivation and the reference evaluator of
+Section~\ref{sec:generated-supp} implement exactly this. The retired V2
+algebra also folded the group-key cells into the \code{COUNT(*)} witness; on
+the generated plans this mints a different Result identity on
+\PGenCountStarPlans{} of \GeneratedPlans{} plans (\PGenCountStarFacts{} of
+\GeneratedReleaseFacts{} Result facts), with identical Dependency sets.
+Exact/integer \code{SUM} is admitted; floating-point \code{SUM} is undefined. Pagination uses PostgreSQL ordering plus a Catalog
+key suffix that proves totality, and copies annotations only for the selected output
+slice. These are positive-output dependencies, not physical-read or minimal
+causal provenance.
+
+\textbf{Provenance position.} $S$ is lineage at cell granularity. $W$ is not
+how-provenance~\cite{green2007provenance}. Map a nonzero polynomial of
+$\mathbb N[X]$ to the componentwise maximum of its monomials' exponent
+vectors, and the zero polynomial to a bottom element $\bot$. The map is a
+semiring homomorphism from $\mathbb N[X]$ onto
+$(\mathbb N^X\cup\{\bot\},\max,+,\bot,\mathbf 0)$, where $\max$ and $+$ act
+componentwise, $\bot$ is the identity of $\max$ and annihilates $+$, and the
+zero vector $\mathbf 0$ is the identity of $+$. Sums map to $\max$ because the
+exponent vectors of $p+q$ are those of $p$ and of $q$ (coefficients in
+$\mathbb N$ never cancel); products map to $+$ because, coordinate by
+coordinate, the maximum of $e_x+e'_x$ over pairs of monomials is the sum of
+the two maxima. A witness multiset $W$ is an element of $\mathbb N^X$
+(multiplicity per base fact); same-proof composition $W+W'$ is the image of a
+product and alternative composition $\max(W,W')$ the image of a sum. The map
+forgets coefficients and which exponents occur together in one monomial, so
+it is a strict coarsening of $\mathbb N[X]$; it keeps join multiplicity and
+makes alternative proofs idempotent, which is what the Result identity needs.
+$\bot$ never occurs as an annotation, because a row without a derivation is
+absent rather than annotated; it is needed only so that $0\cdot p=0$ holds in
+the image.
+
+\subsection{Operator Summary}
+
+\begin{table}[h]
+\centering
+\caption{Summary of the big-step effect per operator. ``Row annotation'' is
+always included in the dependency set of a selected output row.}
+\label{tab:effect-summary}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{L{0.12\textwidth}L{0.39\textwidth}L{0.42\textwidth}}
+\toprule
+Operator & Output construction & Positive-output dependency-footprint rule \\
+\midrule
+Scan & Keyed PostgreSQL bag; base cells retain typed values & Singleton base-row and base-cell FactIDs \\
+Select/Project & Keep only $\mathsf T$ rows; restrict visible cells & Add every predicate field to retained row annotations; projection preserves them \\
+Inner join & Every matching child-row pair at one binary fold step under PostgreSQL equality & Union both row annotations and all join-key cell annotations; preserve fanout in witnesses \\
+Union-distinct & Classes under componentwise \code{IS NOT DISTINCT FROM} & Include every candidate and every distinctness field, including hidden fields; max-merge alternative witnesses \\
+\shortstack[l]{Group/\\aggregate} & One output per key class; global empty input yields one row & Include group-key inputs and every declared aggregate argument; the \code{COUNT(*)} witness is the member rows' annotations without the group-key cells; NULL/non-extreme inputs remain dependencies \\
+Page & Stable total-order slice; annotations copied & Account selected output rows only; non-output rows and rank are outside the profile; ORDER BY columns must be selected, so only the Catalog tie-break suffix is order-only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Extensions: Derived Cells, Exact AVG, COUNT DISTINCT, and HAVING}
+\label{sec:supp-extensions}
+
+Four constructs were admitted after the rules above were written (the
+agent-written workload's first pass rejected them). Their typing and effect
+rules follow; Table~\ref{tab:extension-map-supp} maps each to its rule,
+implementation site, test, and evidence version.
+
+\textbf{Derived cells.} An arithmetic term is
+$x ::= a \mid n \mid x\oplus x$ with $\oplus\in\{+,-,\times\}$, $a$ a column of
+the single Product in scope, and $n$ an integer literal. Division, casts,
+functions, and multi-Product terms are undefined.
+\begingroup\small
+\begin{align*}
+\frac{\Pi\vdash e:\Gamma\quad |\mathcal B(e)|=1\quad
+      \forall a\in\operatorname{cols}(x):\Gamma(a)=\tau\quad
+      \tau\in\{\code{int2},\code{int4},\code{int8},\code{numeric}\}}
+ {\Pi\vdash \pi_{A;\,x{:}\tau}(e):\Gamma|_A\uplus\{x\mapsto\tau\}}
+&\;(T\text{-Derive})\\[1mm]
+\frac{\Pi;D\vdash e\Downarrow R}
+ {\Pi;D\vdash\pi_{A;x}(e)\Downarrow R'}
+&\;(E\text{-Derive})\\[-1mm]
+R'=R[\Gamma:=\Gamma|_A\uplus\{x\},\ \operatorname{cells}(t):=\operatorname{cells}(t)|_A\uplus\{x\mapsto d_x(t)\}],&\\[-1mm]
+d_x(t)=\langle\llbracket x\rrbracket_{\Pi,t},\tau,
+  \textstyle\bigoplus_{a\in\operatorname{cols}(x)}\alpha_a(t),N_{\mathrm{arith}}(x),\operatorname{mat}(R,t,x)\rangle .&
+\end{align*}
+\endgroup
+Integer literals adopt $\tau$; the value is PostgreSQL's under exact
+arithmetic (NULL propagates; overflow makes evaluation undefined and
+settles nothing). $N_{\mathrm{arith}}$ sorts the operands of $+$ and
+$\times$ by stable identity, keeps the order of $-$, canonicalizes literals
+under $\tau$, and erases aliases, so the derived Release identity
+$f_d=\langle\varpi,\mathcal B,k_o,N_{\mathrm{arith}}(x),\tau,C_\tau(v),CW(W)\rangle$
+is the derived identity of Section~3.2 of the paper with
+$N_\varpi:=N_{\mathrm{arith}}$. The
+Dependency footprint of the cell is the union of its argument cells'
+supports; the row's support is unchanged. Split/replay conservation is
+the derived-identity case of Proposition~3.1 of the paper (split, page,
+and join conservation): the same term over
+the same row yields the same $f_d$ in any spelling.
+
+\textbf{Exact AVG.} $\mathcal A$ gains \code{AVG} over
+$\tau\in\{\code{int2},\code{int4},\code{int8},\code{numeric}\}$ only, with
+output type \code{numeric}. PostgreSQL computes it as one exact
+\code{numeric} division of the exact sum by the count, so the value is
+fold-order independent; floating-point \code{AVG} is excluded for the same
+reason as floating-point \code{SUM}. Its E-Group clause is that of
+\code{SUM}: the aggregate cell's annotation is the complete argument bag of
+the group, and its identity binds $N(\code{avg}(a))$, the value, and $CW(W)$.
+
+\textbf{COUNT DISTINCT.} \code{COUNT(DISTINCT}~$a$\code{)} is admitted;
+\code{DISTINCT} under any other aggregate is undefined. PostgreSQL's value
+ignores NULL and repeated values, but the Dependency rule is that of
+\code{COUNT(}$a$\code{)}: every member row's argument cell, NULL and
+duplicates included, since each member positively contributed to the group.
+The result identity binds the \code{DISTINCT} flag inside $N(x_{a'})$, so
+\code{COUNT(}$a$\code{)} and \code{COUNT(DISTINCT}~$a$\code{)} over the same
+group are distinct Release facts and distinct Outcome composites.
+
+\textbf{HAVING.} A \code{HAVING} clause is $\sigma_{h;F_h}$ applied to the
+output of $\gamma_{G;\mathcal A}$, typed by T-Select with
+$\Gamma=\Gamma|_G\uplus\Gamma_{\mathcal A}$ and $h$ ranging over aggregate
+output aliases with typed literals only; its E-Select clause keeps the
+group rows whose $h$ is $\mathsf T$ and adds each read aggregate cell's
+annotation (already the complete argument bag) to the surviving row's
+annotation. Groups \code{HAVING} drops are non-output and contribute
+nothing (positive-output rule); PostgreSQL returns no row for them, and the
+production evaluator reconstructs group membership only for returned rows.
+\code{HAVING} predicates enter the typed normal form and the plan digest,
+hence the replay key and the Outcome composite.
+
+\begin{table}[h]
+\centering
+\caption{Extension constructs: rule, implementation site, test, and evidence
+version. Evidence commit \EvidenceChainCommit{}; the generated-plan campaign
+is seed \GeneratedSeed{}, \GeneratedPlans{} plans, digest
+\GeneratedResultsDigest{}. The implementation sites named are those of the
+retired V2 algebra, which the generated-plan campaign evaluates; the deployed
+V5 ordinal derivation is checked against the same reference evaluator by the
+V5 derivation differential (Section~\ref{sec:mutation-protocol}).}
+\label{tab:extension-map-supp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.13\textwidth}L{0.17\textwidth}L{0.30\textwidth}L{0.32\textwidth}}
+\toprule
+Construct & Rule & Implementation & Test and evidence \\
+\midrule
+Derived cell $\{+,-,\times\}$ & T/E-Derive; $N_{\mathrm{arith}}$ & \filepath{internal/sqllowering/lower_derived.go} (single-Product, exact type, no cast); \filepath{internal/exposure/algebra_v2.go} derived fact; \filepath{internal/queryplan} normal form & lowering fragment tests; generated-plan differential campaign (Section~\ref{sec:generated-supp}); agent-written workload (Section~\ref{sec:agent-workload-supp}) \\
+Exact \code{AVG} & E-Group (\code{SUM} clause), output \code{numeric} & \filepath{internal/exposure/algebra_v2.go} aggregate admission and result type; \filepath{internal/queryplan/normalform.go} & generated-plan campaign (exact \code{avg} plans); RQ1 oracle memberships \\
+\code{COUNT(DISTINCT)} & E-Group (\code{COUNT} clause); identity binds the flag & \filepath{internal/exposure/algebra_v2.go} \code{AggregateSpecV2.Distinct} & generated-plan campaign (\code{count(distinct)} plans) \\
+\code{HAVING} & $\sigma$ over $\gamma$ output; E-Select & \filepath{internal/exposure/algebra_v2.go} having-aware group reconstruction; \filepath{internal/queryplan/normalform.go} \code{Having} & generated-plan campaign (\code{HAVING} plans) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Declared Accounting Grain}
+\label{sec:grain-supp}
+
+Section~3.5 of the paper defines the declared grain, states Lemma~3.3 with
+its proof, gives its two readings, and lists the fail-closed rules. This
+section gives the definitions in full, the four corollaries with proofs, the
+Result-identity remark, the companion construction, and the status of each
+fail-closed rule. Joins, unions, and detail-row statements are refused on a
+declared-grain Product, so everything below concerns single-Product grouped
+and global aggregates.
+
+\begin{definition}[Grain columns and blocks]
+\label{def:grain}
+Let $V$ be the frozen row copy of a Product in one publication epoch, with
+entity key $K$. A Product may declare grain columns $G$ in the Catalog. For a
+row $r\in V$, its \emph{block} $\beta(r)$ is $r$'s value on $G$, after a NULL
+in a text grain column is replaced by a fixed placeholder value. Row grain is
+the case $G=K$.
+\end{definition}
+
+\begin{definition}[Block publication]
+\label{def:block-publication}
+The block publication $P_G$ has one row per block, with key $G$. Each grain
+column holds its own value; each numeric measure holds its sum within the
+block; each other non-text column holds its minimum within the block; each
+text column finer than the block holds a fixed placeholder. The publication
+pipeline creates $P_G$ from the frozen row copy, not from the live mart, and
+creates both as materialized views in one transaction; nothing refreshes them
+within the epoch, and a new epoch creates new views.
+\end{definition}
+
+The block values are therefore fixed for the epoch. This holds by construction
+of the pipeline and was established by reading it, not by a test.
+
+\begin{definition}[Participating rows and footprints]
+\label{def:footprints}
+For an admitted statement $q$ (a grouped or global aggregate over one
+declared-grain Product, possibly with \code{HAVING}, \code{ORDER BY}, and
+\code{LIMIT} over its groups), let $\operatorname{part}(q)$ be the rows that
+satisfy its predicate and belong to a group the statement outputs, and let
+$C(q)$ be the columns it filters, groups, or aggregates (its evidence
+columns). Write $\mathrm{row}(x)$ and $\mathrm{cell}(x,c)$ for the row fact
+and the cell fact of a row or block $x$. The row-grain and block-grain
+footprints are
+\begin{align*}
+\facts_D^{row}(q)&=\textstyle\bigcup_{r\in\operatorname{part}(q)}
+  \big(\{\mathrm{row}(r)\}\cup\{\mathrm{cell}(r,c)\mid c\in C(q)\}\big),\\
+\facts_D^{G}(q)&=\textstyle\bigcup_{r\in\operatorname{part}(q)}
+  \big(\{\mathrm{row}(\beta(r))\}\cup\{\mathrm{cell}(\beta(r),c)\mid c\in C(q)\}\big).
+\end{align*}
+\end{definition}
+
+For these statements $\facts_D^{row}(q)$ is the Dependency set of Eq.~(1) of
+the paper. By E-Select, E-Group, and the positive-output rule, the support of
+an output group row is the row facts, predicate cells, and group-key cells of
+its member rows, and the support of a visible aggregate cell is its members'
+argument cells; rows outside the output groups contribute nothing. Text
+columns finer than the block are evidence columns like any other when a
+statement reads them; at block grain the charged fact is the block's cell of
+that column.
+
+Let $h$ map facts of the row publication to facts of the block publication
+by $h(\mathrm{row}(r))=\mathrm{row}(\beta(r))$ and
+$h(\mathrm{cell}(r,c))=\mathrm{cell}(\beta(r),c)$. It is well defined because
+a row or cell FactID determines its entity key and field
+(Lemma~\ref{lem:fact-identity}), and it extends to sets pointwise.
+
+\noindent\textbf{Lemma~3.3 of the paper (Grain homomorphism).} \emph{For every
+admitted single-Product grouped statement $q$ on a declared-grain Product,
+$\facts_D^G(q)=h(\facts_D^{row}(q))$.}
+\begin{proof}
+Both footprints are unions over the same index set $\operatorname{part}(q)$.
+For each $r$, $h$ maps the term $\{\mathrm{row}(r)\}\cup\{\mathrm{cell}(r,c)\mid
+c\in C(q)\}$ of the first union onto the term $\{\mathrm{row}(\beta(r))\}\cup
+\{\mathrm{cell}(\beta(r),c)\mid c\in C(q)\}$ of the second, and the image of a
+union is the union of the images.
+\end{proof}
+
+\begin{corollary}[Conservation carries over]
+\label{cor:grain-conservation}
+If $\facts_D^{row}(q)=\bigcup_i\facts_D^{row}(q_i)$, then
+$\facts_D^{G}(q)=\bigcup_i\facts_D^{G}(q_i)$. Hence the split, page, overlap,
+and replay statements of Proposition~3.1 of the paper hold at block grain,
+and when the same statements settle under both grains, the block-grain
+ledger of a root family is $h$ of the row-grain ledger.
+\end{corollary}
+\begin{proof}
+Apply $h$ to both sides and use $h(X\cup Y)=h(X)\cup h(Y)$ and the lemma. The
+ledger is the union of the settled footprints (Property~1 of the paper), so the
+same identity applies to it. Join multiplicity does not arise, because joins
+are refused on such Products.
+\end{proof}
+
+\begin{corollary}[Coverage is conservative]
+\label{cor:grain-coverage}
+If $r\in\operatorname{part}(q)$, then $\mathrm{row}(\beta(r))\in\facts_D^G(q)$
+and $\mathrm{cell}(\beta(r),c)\in\facts_D^G(q)$ for every $c\in C(q)$: a block
+is charged in full as soon as one of its rows participates.
+\end{corollary}
+\begin{proof}
+Immediate from the definition of $\facts_D^G$.
+\end{proof}
+
+\begin{corollary}[Row novelty is not conservative]
+\label{cor:grain-novelty}
+For every set $X$ of row-grain facts, $|h(X)|\le|X|$. For every statement
+$q$ and row-grain ledger $K$,
+$|\facts_D^G(q)\setminus h(K)|\le|\facts_D^{row}(q)\setminus K|$, and the
+inequality can be strict, down to zero block-grain novelty when the row-grain
+novelty is positive.
+\end{corollary}
+\begin{proof}
+The first claim holds for any function. For the second, let
+$x\in h(\facts_D^{row}(q))\setminus h(K)$ and choose
+$y\in\facts_D^{row}(q)$ with $h(y)=x$; then $y\notin K$, because otherwise
+$x\in h(K)$. Hence $h(F)\setminus h(K)\subseteq h(F\setminus K)$ for
+$F=\facts_D^{row}(q)$, and the lemma gives the bound. For strictness, let $K$
+hold the facts of one row $r$ of a block, and let $q$ read only another row
+$r'$ of the same block on the same columns: the row-grain novelty is positive
+and the block-grain novelty is zero.
+\end{proof}
+
+This is the content of the declaration: the owner states that rows within a
+block are not separately sensitive, and once a block is in the ledger further
+rows of it are free. The paper states the corollary as its second reading of
+the lemma; FactGate does not check the declaration.
+
+\begin{corollary}[Row grain is the special case]
+\label{cor:grain-row}
+If $G=K$, then $\beta$ is injective, $h$ is a bijection, and
+$\facts_D^G=\facts_D^{row}$ up to that bijection (with equality when the block
+publication of $G=K$ is the row publication itself).
+\end{corollary}
+\begin{proof}
+The entity key identifies a row, so distinct rows have distinct blocks; $h$
+is then injective on row and cell facts and onto the block publication's
+facts.
+\end{proof}
+
+Property~1 of the paper (atomic root-family budget safety) is unaffected: its
+argument uses only the sets in the ledger and the compare-and-swap, not how
+facts are formed.
+
+\begin{remark}[Result identity at block grain]
+\label{rem:grain-result}
+A derived Result identity binds the snapshot bundle, the output-row key (the
+group-key values), the normalized expression, the SQL type, the canonical
+value, and the witness commitment (Section~3.2 of the paper); it does not bind
+the predicate. At block grain the companion returns one row per (group,
+block), so the witness ranges over blocks, each with multiplicity one. Two
+grouped outputs with the same group, expression, and value over the same
+blocks are therefore one Result fact even when different rows produced them
+(for example under two predicates that select different rows of the same
+blocks); at row grain their witnesses differ. The merge is harmless for the
+quota: it happens only when the values are equal, so the merged cell delivers
+the label and number already charged; a different value is a different fact
+and is charged; and the information that a changed predicate left the value
+unchanged is charged on the Outcome side, as the new predicate's atom and the
+new composite. Section~3.5 of the paper states this remark in one sentence.
+\end{remark}
+
+\paragraph{Companion at block grain}
+The companion of a grouped statement on a declared-grain Product groups by the
+statement's group keys plus the block key and reads each remaining evidence
+column through \code{MIN}: the Dependency program needs to know which block,
+which group, and which field's cell, not the per-row value. The gateway
+handles one companion row per (group, block) and binds it through a left join
+to the block publication, so a participating row whose block key has a NULL
+component or is not in the published snapshot yields a refusal rather than a
+smaller footprint. The companion may use \code{MIN} although the Product's
+approved aggregates need not include it; the visible statement is still
+authorized against the Product's approved aggregates. In the example of
+Section~4.2 of the paper the block-grain companion of $q_2$ returns two rows
+and six ordinals.
+
+\paragraph{Fail-closed rules and their status}
+The lemma and its corollaries assume that only admitted statements reach the
+derivation and that every participating row has a block in the published
+snapshot. The rules that make this so are checked by tests, not proved:
+\begin{enumerate}
+\item[F1] Statements that return detail rows, joins, and unions over a
+declared-grain Product are refused (tested).
+\item[F2] A declared-grain Product is answered only on the deployed V5 ordinal
+path; any other path refuses it, and Catalog validation refuses it unless the
+deployment's ordinal route profile is V5 (tested).
+\item[F3] A participating row whose block key has a NULL component or is not
+in the published snapshot is refused, not dropped (tested). An earlier port
+bound the companion through an inner join, which dropped such rows and
+under-counted; the left join replaced it.
+\item[F4] Publication refuses data in which the NULL placeholder occurs as a
+real value of a text grain column (the two would merge into one block, which
+under-counts) or a non-text grain column is NULL (tested).
+\end{enumerate}
+The fixed block values of Definition~\ref{def:block-publication} hold by
+construction of the publication pipeline (established by reading it). No
+Product of the v1.14 protocol has a declared grain; grain is measured in the
+deployment-free segments \code{grain} and \code{martload}
+(Sections~\ref{sec:grain-protocol} and~\ref{sec:martload-protocol}).
+
+\section{Restricted Semantic-View Front End}
+\label{sec:supp-view-front-end}
+
+\subsection{Registry and Expansion Boundary}
+
+Let $\mathcal R$ be a finite registry keyed by canonical schema-qualified
+relation names. A record contains a kind, ordered column contract, and either
+(i) an ordinary-View definition and sorted direct dependencies, or (ii) the
+Catalog Product identity of an opaque terminal publication. Discovery reads
+\code{pg_class}, \code{pg_rewrite}, \code{pg_depend},
+\code{pg_attribute}, type/collation metadata, and exact
+\code{pg_get_viewdef} output in one read-only \code{REPEATABLE READ}
+transaction. It also parses the definition independently; the parsed relation
+set must equal the catalog-derived dependency set. This second path exposes,
+and then rejects, recursive self references and unsupported built-in/object
+dependencies that a relation-only dependency walk could otherwise miss.
+
+DFS colors each ordinary View white/gray/black, so a gray back-edge rejects as
+a cycle. Ordinary Views recurse; a populated materialized View is a leaf only
+when mapped to an authorized Product. Raw/partitioned/foreign/system relations,
+temporary or nonpersistent relations, row-security/options, unpopulated
+materializations, and volatile, user-defined, or otherwise unsupported object
+dependencies reject. Stable names, exact definitions, ordered columns,
+dependency edges, and PostgreSQL major version form the registry revision;
+transaction-local OIDs are not serialized.
+
+For a successfully parsed View $v$, expansion computes a fragment
+\[
+ X(v)=\langle S,\Theta,F,G,A,O,b\rangle ,
+\]
+where $S$ is the occurrence-preserving sequence of governed base scans,
+$\Theta$ the typed equality predicates, $F$ the typed literal filters, $G$
+the group fields, $A$ the aggregate bindings, $O$ the ordered public outputs,
+and $b$ records whether an aggregate barrier has been crossed. A relation
+reference recursively obtains and clones its child fragment; alias-qualified
+columns are substituted by the child's stable field bindings. INNER JOIN
+concatenates child occurrences and equalities, selection appends conjuncts,
+and direct projection substitutes output bindings. A grouped definition sets
+$b$ and binds only direct group fields plus approved
+\code{COUNT(*)}/\code{COUNT(field)}/\code{SUM}/\code{MIN}/\code{MAX}
+expressions. If any child already has $b=1$, the parent must have exactly that
+one input and be only a direct projection/rename; a join, filter, group, or new
+aggregate is undefined.
+
+The source grammar additionally excludes \code{DISTINCT}, all set operations,
+CTEs/subqueries, \code{HAVING}, windows, row locking, ordering/paging,
+projection expressions and casts, non-AND conditions, and non-equality join
+conditions. Literal casts emitted by PostgreSQL's deparser are allowed only
+when the cast's canonical type equals the resolved field type. The expanded
+fragment must contain a connected equi-join graph and at most 16 distinct
+Product/stable-role scans; a shared DAG child is not silently deduplicated, so
+two occurrences that resolve to the same stable role reject. The implementation
+also caps View depth at 16, reachable nodes at 64, dependency edges at 128,
+expanded predicates at 128, and reachable definition text at 1~MiB.
+
+After these checks, the compiler constructs the same canonical $G_J$ used for
+direct SQL, emits existing \code{JoinMany}, attaches $F,G,A,O$, and invokes the
+shared typed normalizer. Hence transparent nesting is eliminated before the
+accounting semantics. This is a constructive mapping for the accepted AST
+fragment. It is neither a theorem about PostgreSQL's full rewrite system nor a
+semantic-equivalence decision procedure for rejected SQL.
+
+At query time the composer accepts an outer plan naming one semantic root and
+uses the artifact's ordered output bindings to replace public names by stable
+FieldIDs. For an ungrouped artifact it composes supported projection, literal
+filtering, grouping, and aggregation with the expanded input. For an artifact
+that has crossed the aggregate barrier, only projection/reordering of its
+already computed outputs is defined. A query-time join between the semantic
+root and another Product, and \code{ORDER BY}, \code{LIMIT}, or \code{OFFSET}
+above the root, are undefined in the current profile. These restrictions are
+above the root: they do not reduce the arbitrary connected topology or
+multi-equality edges accepted inside a closure of at most 16 sources/depth 16.
+The resulting plan is passed to the existing \code{CompileRelational} path, so
+its visible statement, provenance program, normal form, and terminal
+ordinal bindings share the non-View implementation.
+
+\subsection{Four Digests and Task Binding}
+
+Table~\ref{tab:view-digests-supp} separates exact change evidence from the
+expanded semantic identity. Every hash is SHA-256 over canonical,
+domain-separated input.
+
+\begin{table}[h]
+\centering
+\caption{Semantic-View contract digests.}
+\label{tab:view-digests-supp}
+\small
+\begin{tabular}{L{0.18\textwidth}L{0.70\textwidth}}
+\toprule
+Digest & Committed payload \\
+\midrule
+Definition & Exact root \code{pg_get_viewdef} bytes; no whitespace normalization \\
+Dependency & Sorted reachable nodes/edges, exact per-node definitions, compiled interfaces, kinds/Product leaves, and PostgreSQL major version \\
+Canonical plan & Shared typed query normal form of the fully expanded base-relation plan; syntactic View layers, relation aliases, and accepted join order are absent \\
+Interface & Ordered public output name, canonical SQL type, collation name, and collation version \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Catalog stores and compares all four. A task-set binding then sorts every
+originally requested Product contract of the form
+\[
+  (product,h_{plan},h_{dep},h_{iface})
+\]
+and hashes the canonical array under a separate domain. An ordinary non-View Product in the same request receives an
+opaque contract over its stable Product/publication/interface metadata, so
+authorization narrowing cannot introduce an unbound Product. The root exact
+definition remains separately checked and the dependency digest already
+commits every exact closure definition. Control stores the canonical bytes
+content-addressed, the binding digest on Grant and query record, and a reverse
+index from each task/Product to every reachable schema-qualified dependency.
+
+Task binding begins \code{ACTIVE}. Any current compile failure or mismatch of
+the persisted set makes \code{REQUIRE_REBIND} durable; database constraints
+prevent a transition back to \code{ACTIVE}. Exact terminal replay is looked up
+before this new-work gate. Otherwise the enforcement layer re-resolves the current set,
+reserves ordinary resources, and the connector rechecks the registry revision
+inside the same Business-PG snapshot used by visible and companion SQL. A
+connector mismatch releases the reservation and settles no exposure. Rebind
+creates a new root request and external approval from the old Grant's final narrowed
+scope; no Grant, settled query, result, or receipt is rewritten.
+
+The signed Grant remains at the semantic-root interface; expanded terminal
+Products are not silently added to its approved set. For each query the enforcement layer
+derives an ephemeral least-privilege policy grant for every terminal named by
+the bound artifact. Public scope outputs are resolved through
+\code{Artifact.Output.FieldID} to stable terminal role/column pairs, and every
+mandatory scope declared by every terminal Product must be covered by the
+approved root predicate. Missing, ambiguous, or conflicting mappings reject
+before reservation. The same terminal Products supply their immutable
+publication/sidecar bindings. The derived grants are neither signed as new
+authority nor persisted or returned to the client.
+
+\subsection{Compiler and Drift Test Evidence}
+
+Five independent, fixed-seed \code{testing/quick} properties each execute 64
+generated cases in the restricted grammar. Each generator constructs a
+connected graph of two to five governed relations, forces at least one
+two-equality edge, varies traversal priorities and aliases, and chooses one to
+three transparent wrappers for nested cases. The properties separately check:
+(i) complete-artifact determinism across repeated calls and registry/Product
+insertion orders; (ii) alias invariance; (iii) connected join-order invariance;
+(iv) direct-versus-nested equivalence; and (v) digest sensitivity that
+distinguishes semantic, public-interface, and transitive-dependency drift.
+Boundary tests additionally cover cycles, parsed/catalog dependency mismatch,
+schema mismatch, safe literal casts, forbidden projection casts, occurrence-
+preserving shared DAG expansion, depth 16/17, and source count 16/17.
+
+Separate PostgreSQL integration tests discover a three-level View chain ending
+at a materialized publication, verify transitive child replacement changes the
+registry revision while the root definition remains equal, reject unsafe and
+recursive definitions, and observe \code{repeatable read} on the query path.
+These tests support deterministic implementation behavior and fail-closed
+change detection. They are not a generated proof for every grammar term, a
+formal refinement of PostgreSQL parsing, a multi-source View-DAG performance
+study, or part of the digest-bound evidence counts of the paper.
+
+\section{Proofs}
+\label{sec:supp-proofs}
+
+Five statements of the paper are proved or sketched there: Proposition~3.1
+(split, page, and join conservation), Lemma~3.2 (normal-form soundness),
+Lemma~3.3 (grain homomorphism), Property~1 (atomic root-family budget
+safety), and Proposition~4.1 (probing bound). This section gives their full
+proofs (the grain lemma's is in Section~\ref{sec:grain-supp}) together with
+the auxiliary statements they use, which the paper does not state.
+``Effect extraction'' is Eq.~(1) of the paper; the operator rules are those of
+Section~\ref{sec:rules-supp}. These are paper-level,
+representation-independent arguments over the declared algebra. They do not
+prove the SQL parser, the complete AST, PostgreSQL row execution,
+cryptographic primitives, the network, or the ciphertext implementation, and
+they do not prove that the deployed derivation computes Eq.~(1): the paper
+treats that as an empirical claim (Section~3.4 of the paper), checked as
+described in Section~\ref{sec:mutation-protocol}.
+
+\begin{lemma}[Fact identity]
+\label{lem:fact-identity}
+The FactID encoding of Section~3.2 of the paper is deterministic, and two
+payloads have equal encodings only if they are equal up to PostgreSQL
+semantic-value equivalence; distinct payloads therefore have distinct
+FactIDs except under a hash collision.
+\end{lemma}
+\begin{proof}[Proof of Fact identity]
+Each scalar encoder is a canonical representative of its typed equivalence
+class: bounded integers use signed decimal, exact numerics reduced rationals,
+floats fixed-width hexadecimal with canonical NaN and zero, temporal values
+PostgreSQL microseconds (UTC for \code{timestamptz}), and NULL a disjoint token.
+Every tuple component is type tagged and length delimited; every list is count
+prefixed and sorted where its mathematical carrier is a set. Decoding first
+recovers the unique tag and component boundaries, then the unique scalar
+representatives. Therefore equal encodings imply equal typed payloads, and
+determinism follows from the unique representative and ordering functions.
+\end{proof}
+
+\begin{lemma}[Outcome separation and replay]
+\label{lem:outcome-separation}
+An exact replay, or a query whose typed normal form equals a settled one,
+yields the same atoms and composite and is charged no Outcome fact; changing
+any canonical predicate component, the normal form, the result observation,
+or the atom set yields a new atom or composite, except under a hash
+collision.
+\end{lemma}
+\begin{proof}[Proof of Outcome separation and replay]
+Every Outcome atom payload length-prefixes the predicate context, stable role and
+FieldID, resolved expression, type/collation, operator, and canonical literal.
+Changing any component changes the payload and, under the collision assumption,
+its FactID. The composite length-prefixes the normal-form and result-observation
+digests, row count, context, complete atom-set digest, and atom cardinality.
+Exact replay or a supported rewrite makes all these components equal; changing
+the normal form, result observation, or complete atom set changes the composite
+payload. Exact set difference therefore charges each novel atom/composite once
+and charges replay zero.
+\end{proof}
+
+\begin{lemma}[Representation closure and partial-function semantics]
+\label{lem:closure}
+For every well-typed term $e$ of the closed fragment and every snapshot $D$,
+evaluation yields at most one annotated bag, and every row and cell
+annotation $(S,W)$ in it satisfies $\operatorname{support}(W)=S$; a failed
+premise yields no bag.
+\end{lemma}
+\begin{proof}[Proof of Representation closure and partial-function semantics]
+For an operational join graph, first use induction over the deterministic fold:
+connectedness gives the next node at each step, and its nonempty $\Theta_i$
+contains all predicates on edges from that node to the accumulated component,
+so every edge is consumed exactly once. Then proceed by structural induction
+on the resulting $e$. Scan is fixed by $D$ and constructs singleton
+support/witness pairs. Select's three-valued predicate and dependency set are
+fixed by $\Pi$; Select, Project, and Page only take a deterministic subbag or
+copy annotations. Each binary Join enumerates a uniquely determined bag of
+matching child-row pairs; disjoint schemas and the canonical pair key make its
+output usable by the next fold step. Union first collapses an identical annotated branch only under
+the duplicate-free full-tuple premise, then has unique typed-tuple equivalence
+classes and uses deterministic same-proof union/addition within a candidate and
+alternative union/max across candidates; E-Union constructs each output cell
+$\langle v_a,\tau_a,\bigsqcup\alpha_a,N(\code{union}(x)),\rho_a\rangle$ from
+those classes. Group has unique not-distinct classes, the explicitly defined
+empty class, deterministic exact/numeric sum folds (floating-point SUM is
+excluded, so no order-dependent fold arises), and one complete PostgreSQL
+result per class. E-Group composes every group-key input into the row annotation
+and constructs both group-key and aggregate cells from that result. Set union
+with multiset sum or max preserves equal support. Total order makes Page's
+slice unique. Each case constructs the annotation invariant, and validation
+turns any range, collision, schema, oracle, or multiplicity violation into no
+derivation.
+\end{proof}
+
+\begin{lemma}[Dependency determinism]
+\label{lem:determinism}
+For a successful query, $\facts_R$ and $\facts_D$ of Eq.~(1) of the paper and
+their canonical encodings are functions of the term, the visible fields, and
+the snapshot.
+\end{lemma}
+\begin{proof}[Proof of Dependency determinism]
+Representation closure gives a unique $R$. Effect extraction ranges over its
+unique keyed occurrences and fields. $C_\tau$, expression normalization,
+bundle/key construction, witness commitment, Fact materialization, and final
+set normalization are deterministic functions. Therefore both finite Fact
+sets, and hence their ordered canonical encodings, are unique.
+\end{proof}
+
+\begin{lemma}[Group-key completeness]
+\label{lem:group-key}
+For every output row of $\gamma_{G;\mathcal A}$ and every member row of its
+group, the member's group-key cells are in $\facts_D$, whether or not a
+group key is visible.
+\end{lemma}
+\begin{proof}[Proof of Group-key completeness]
+E-Group includes $\bigoplus_{g\in G}\alpha_g(t)$ in the output row annotation.
+Projection preserves that annotation, and effect extraction includes every
+selected output row's $S_r$ independently of $V$.
+\end{proof}
+
+\begin{lemma}[Distinct-dependency completeness]
+\label{lem:distinct}
+For every output row of $e_1\cup_\delta e_2$, every candidate row of its
+class and every distinctness field of those candidates, hidden ones included,
+contribute to $\facts_D$.
+\end{lemma}
+\begin{proof}[Proof of Distinct-dependency completeness]
+E-Union first composes every schema-field annotation into $\beta_\Gamma(t)$,
+then alternative-composes all candidates into the output row annotation.
+Alternative max changes multiplicity but its support is the union, which
+effect extraction includes.
+\end{proof}
+
+\begin{lemma}[Conservative aggregate input]
+\label{lem:aggregate-input}
+For every output row of $\gamma_{G;\mathcal A}$, every argument cell of every
+member row is in $\facts_D$, including NULL arguments and \code{MIN}/\code{MAX}
+inputs that are not the extreme value.
+\end{lemma}
+\begin{proof}[Proof of Conservative aggregate input]
+This is the aggregate-cell clause of E-Group followed by effect extraction.
+PostgreSQL's scalar fold may ignore NULL or retain only an extreme value, but
+the dependency rule deliberately ranges over the complete argument bag.
+\end{proof}
+
+\begin{lemma}[Normalization]
+\label{lem:normalization}
+Set normalization of Fact sets is idempotent and commutative and produces
+one canonical byte sequence per set.
+\end{lemma}
+\begin{proof}[Proof of Normalization]
+By Fact identity well-definedness, a validated canonical payload has one map
+key; a same-digest unequal payload aborts rather than merges. Normalization is
+therefore finite-set insertion followed by lexical canonical-payload order.
+Idempotence and commutativity follow from $A\cup A=A$ and $A\cup B=B\cup A$;
+the fixed serialization order gives the same bytes in each case.
+\end{proof}
+
+\begin{lemma}[Restricted projection/selection invariance]
+\label{lem:proj-sel}
+If $F\subseteq A$ and $V\subseteq A$, then $\pi_A\sigma_{p;F}(e)$ and
+$\sigma_{p;F}\pi_A(e)$ have the same Result and Dependency sets over $V$.
+\end{lemma}
+\begin{proof}[Proof of Restricted projection/selection invariance]
+Because $F\subseteq A$, both selection predicates read identical typed cells
+and retain exactly the rows whose truth value is $\mathsf T$. By E-Select each
+retained row receives the same
+$\alpha_r(t)\oplus\bigoplus_{a\in F}\alpha_a(t)$; by E-Project both retain the
+same keys and cells in $A$. Effect extraction over $V\subseteq A$ therefore
+yields identical release and dependency sets. Field traversal order is absent
+from Fact payloads and removed by set normalization.
+\end{proof}
+
+\noindent\textbf{Lemma~3.2 of the paper (Normal-form soundness).} \emph{For
+queries $q_1,q_2$ in the closed fragment over the same task binding, if their
+typed normal forms are equal then their effects are equal.}
+\begin{proof}[Proof of Typed normal-form soundness]
+The SQL front end first resolves relation aliases to Catalog stable roles, so
+caller-chosen aliases are absent from graph nodes, fields, and derived
+expressions.  Canonical graph construction sorts nodes by Catalog semantic key,
+orients each endpoint pair by node rank, coalesces predicates for that pair,
+and sorts edges and their stable field-pair predicates.  The deterministic fold
+then chooses the first not-yet-joined node adjacent to the accumulated component
+and attaches every equality from that node to the component.  Consequently any
+accepted INNER JOIN AST with the same connected graph produces the identical
+binary term, regardless of source order, equality direction/order, or
+parenthesization.  This is not a reassociation rule for arbitrary SQL: it
+applies only after the AST has passed the equi-join graph boundary.
+
+The remaining typed normalizer can erase only derived display names,
+conjunction/set traversal order, binary join operand and predicate order, union
+operand order, an identical duplicate union branch whose child is proven
+full-tuple distinct, and alternate spelling of the same stable page suffix. A
+Scan carries no such distinctness proof; Union and Group produce it,
+Select/Page preserve it, and Project preserves it only for an unchanged schema.
+Set normalization removes traversal order. Each folded Join enumerates the same
+matching bag, hashes sorted child identities, and uses commutative and
+associative $\cup/\oplus$. Union classes are operand independent; same-proof
+member composition includes all equivalence fields, while alternative
+max-merge is commutative and idempotent. An identical materialized fact is
+retained, and relation-level union expressions are sorted before downstream
+composition. Group keys and witness commitments are sorted. The SQL compiler
+emits the same Catalog-canonical page suffix represented by the normal form.
+Every accepted graph spelling therefore denotes the same folded term. Per
+rule (R1--R6 are the six rewrites the paper lists after Lemma~3.2, in that
+order), the effect-preservation lemma and its side
+condition are: R1 (alias erasure) changes no Fact identity because
+identities are built from stable roles and canonical fields, never display
+names; R2 (canonical spellings and typed literals) preserves the evaluated
+predicate under the attested type, collation, and numeric mode; R3 (sorting
+commutative components) preserves the bag because AND, projection sets,
+aggregate lists, group-key sets, and union/join operand order are
+commutative in the algebra; R4 (join-graph fold) applies only after the
+equi-join graph boundary, where every spelling of one connected graph
+enumerates the same matching bag; R5 (duplicate union branch collapse)
+requires the child's full-tuple distinctness proof, since without it the
+duplicate branch changes witness multiplicity (Scan carries no proof; Union
+and Group produce one; Select and Page preserve it; Project preserves it
+only when the schema is unchanged, because a narrowing projection can merge
+distinct tuples); R6 (page suffix) preserves the total order the Catalog
+keys define. Structural induction over well-typed contexts proves the
+result.
+\end{proof}
+
+\noindent\textbf{Proposition~3.1 of the paper (Split, page, and join
+conservation).} \emph{For one result $R$, merging the effects of disjoint
+visible field sets $V_1\cup V_2=V$, or of a complete partition of $R$'s rows
+into pages, gives the effect of the complete query; overlapping pages and
+repeats charge each Result and Dependency FactID once; join fanout changes
+witness multiplicity but not the Dependency set.}
+\begin{proof}[Proof of split, page, and join conservation]
+For $V=V_A\cup V_B$, distribute both unions in effect extraction over
+$V_A,V_B$; this gives
+$\rieffect(R,V)=\operatorname{merge}(\rieffect(R,V_A),\rieffect(R,V_B))$.
+E-Page copies each selected keyed row and cell, so a complete disjoint slice
+partition distributes the same two unions over the row index set. Overlap and
+repetition disappear by set idempotence. E-Join adds witness multiplicities
+with $\oplus$, but effect extraction takes their support sets; repeated support
+membership consequently has dependency cardinality one. A changed derived
+witness may still change its release Fact, as required. Induction over the
+canonical fold length applies the same support-union argument to every node in
+an admitted join graph.
+\end{proof}
+
+\begin{proposition}[Exact bitmap refinement]
+\label{prop:bitmap}
+For canonical bitmaps $A$ and $B$ in one dictionary segment,
+$\operatorname{Decode}(A\mathbin{\mathrm{OR}}B)=
+\operatorname{Decode}(A)\cup\operatorname{Decode}(B)$,
+$\operatorname{Decode}(A\mathbin{\mathrm{ANDNOT}}B)=
+\operatorname{Decode}(A)\setminus\operatorname{Decode}(B)$, and
+$\operatorname{popcount}(A)=|\operatorname{Decode}(A)|$. For every successful
+query in the closed online algebra, decoding the bitmap components of the
+modeled companion stream yields exactly the release and dependency components
+of $\effect(q,D_s)$.
+\end{proposition}
+
+\begin{proof}[Proof of Exact bitmap refinement]
+The first three equalities follow pointwise from the dictionary bijection and
+exact bitmap membership. For query derivation, structural induction follows
+the same Scan, Select, Project, Join, Union, Group, and Page cases as effect
+extraction. Handles substitute singleton base FactIDs; bitmap union substitutes
+support-set union; sparse maps preserve witness addition/max; and hash-ordered
+merging preserves the canonical witness commitment. Every case therefore
+decodes to the oracle FactSet, while any missing premise aborts. For JoinMany,
+induction over the deterministic fold replaces a two-source handle pair by one
+handle per source in the companion tuple without changing these pointwise
+arguments.
+\end{proof}
+\noindent The proposition is about the paper-level model of the streamed
+derivation. That the Go implementation realizes the model is checked by
+tests, not proved (Section~3.4 of the paper; Section~\ref{sec:mutation-protocol}).
+
+
+\noindent\textbf{Property~1 of the paper (Atomic root-family budget
+safety).} \emph{Every committed head equals the componentwise union of the
+effects of exactly the queries whose swap succeeded, and $|K_X|\le B_X$ for
+all $X$.}
+\begin{proof}[Proof of Atomic root-family budget safety]
+Every descendant resolves to the same root head. Exact bitmap refinement for
+Release/dependency and exact Merkle-radix refinement for Outcome make each
+concrete candidate decode to $K_d\cup E_d$ and its charged count to
+$|E_d\setminus K_d|$. A successful epoch CAS linearizes all three candidate
+heads at one point; a conflicting transaction recomputes rather than publishing
+a stale difference. The precondition checks every Catalog bound and failure
+publishes no head. Induction over successful CAS order establishes the modeled
+union identity and all three bounds. The bounded TLA+ model separately checks
+instances of this abstract transition. Correspondence to the physical
+implementation is supported by executable evidence rather than by a mechanized
+refinement proof.
+\end{proof}
+
+\subsection{The probing bound}
+\label{sec:probing-proof}
+
+Section~4.4 of the paper states the bound with a proof sketch. This subsection
+states its assumptions, proves it, and separates what the admit/refuse
+pattern reveals from what settled answers reveal.
+
+\emph{Assumptions}, each a property of the protocol of Sections~4.3--4.4 and~5
+of the paper:
+(P1) every attempt of task $i$, settled or refused, consumes one unit of its
+request budget $B_Q^{(i)}$, so a root family of $k$ tasks makes at most
+$Q=\sum_{i\le k}B_Q^{(i)}$ attempts;
+(P2) a refused attempt charges no fact and no Outcome atom;
+(P3) every settled attempt that is not a replay of a settled query (an exact
+replay, or a query with the same typed normal form, which the gateway answers
+as a semantic replay) charges its composite Outcome fact (Lemma~\ref{lem:outcome-separation}), so
+at most $S\le B_O$ such attempts settle in the root family; if every such
+attempt is a single-atom threshold probe with a new literal, it charges an
+atom and a composite, and $S\le\lfloor B_O/2\rfloor$;
+(P4) a replay of a settled query settles at zero charge whatever the data,
+and returns the answer it returned before.
+A settlement that exceeds its deadline charges one request and no fact
+(Section~4.3 of the paper) and is counted here as a refusal; a strategy that
+could make such timeouts depend on the data would use the timing channel,
+which the bound does not cover.
+
+\begin{proposition}[Probing bound, full form]
+\label{prop:probing-full}
+Fix a deterministic adaptive strategy, and let $M$ bound the number of
+distinct responses (answer and returned counters) of one settled attempt.
+Under (P1)--(P4), the strategy's complete transcript takes at most
+$\sum_{j\le S}\binom{Q}{j}M^j$ values, so it reveals at most
+\[
+\log_2 N(Q,S)+S\log_2 M\ \text{bits},\qquad N(Q,S)=\textstyle\sum_{j\le S}\binom{Q}{j},
+\]
+about the data, and $\log_2N(Q,S)\le\min\{Q,\,S\log_2(eQ/S)\}$. The first
+term is the admit/refuse pattern; the second is the settled answers and
+charges. If the strategy chooses its next attempt from the admit/refuse
+outcomes only (or $M=1$), the pattern takes at most $N(Q,S)$ values.
+\end{proposition}
+
+\begin{proof}
+Represent the strategy as a tree: each node is an attempt, chosen from the
+transcript so far; a node branches into ``refused'' and, if settled, one
+branch per possible response. By (P4), a node that is a replay has a single
+branch. Map each leaf to the pair $(A,\rho)$, where $A\subseteq[Q]$ is
+the set of positions (attempt indices along the path) of settled attempts
+that are not replays and $\rho$ lists their responses. By (P1) a path has at
+most $Q$ attempts, and by (P3) $|A|\le S$. The map is injective: two
+distinct leaves share a path up to a first node where they take different
+branches; that node is not a replay, it has the same position on both paths,
+and either it is settled on one path and refused on the other, so the sets
+$A$ differ, or it is settled on both with different responses, so the lists
+$\rho$ differ. There are at most $\sum_{j\le S}\binom{Q}{j}M^j\le
+N(Q,S)M^S$ such pairs. The information the transcript carries about the data
+is at most the logarithm of the number of its values. If the strategy's
+choices depend only on admit/refuse outcomes, responses do not branch the
+tree and the same argument with $M=1$ counts patterns. Finally,
+$N(Q,S)\le2^Q$, and $\sum_{j\le S}\binom{Q}{j}\le(eQ/S)^S$ for $1\le S\le Q$
+by the standard estimate.
+\end{proof}
+
+\emph{Data-independent refusals.} If whether each attempt is refused is a
+function of the transcript that does not depend on the data (for example,
+threshold bisection that reads no counters, so it is refused exactly when
+$B_O$ or $B_Q$ is exhausted), the pattern adds nothing to what the responses
+reveal, and the strategy learns at most $S\log_2M$ bits; a strategy that reads
+each settled answer as one threshold bit learns at most $S=\min(Q,S)$ bits
+(since $S\le Q$).
+This is the case the plain-bisection cells of the adversary experiment
+observe (Section~\ref{sec:e6-protocol}; Table~6 of the paper). A \code{count(*)} answer over
+$n$ rows has up to $n+1$ values, so a strategy that reads the count itself
+can learn more than one bit per settled probe; that is release through the
+answer, which $B_R$ counts, not through refusal.
+
+\emph{Data-dependent refusals.} A settled response returns the per-dimension
+charge and the used and limit counters. An adversary that reads them can
+first settle secret-independent queries until one dimension has zero
+remaining; afterwards a probe whose answer would be non-empty is refused and
+only an empty one settles, so the refusal itself depends on the data. The
+proposition still bounds what the pattern reveals. The simulated informed adversary of the paper's Table~6 and its live
+version (Section~\ref{sec:e6-protocol}) exercise this case.
+
+\emph{Response size.} Each settled response returns three charges in
+$[0,B_X]$, so $M$ includes a factor of at most $\prod_X(B_X+1)$, that is
+$\sum_X\log_2(B_X+1)$ bits per settled response for the counters.
+
+\emph{Calibration.} With $B_Q^{(i)}$ set to the expected settled queries of
+task $i$ plus a small margin, $Q$ is close to $S$ and $\log_2N(Q,S)$ is close
+to $S$, the data-independent case; delegation still adds one request budget
+per task. The tight-$B_Q$ tier of Section~\ref{sec:e6-protocol} tests the rule.
+
+\section{Outcome Set and Radix Refinement}
+\label{sec:outcome-supp}
+
+The current Outcome effect is $A(q)\cup\{c_q\}$. The atomizer expands \code{IN} to
+typed equality atoms and \code{NOT IN} to typed inequality atoms, removes exact
+duplicates, and binds every atom to the predicate context. The composite binds
+the canonical normal form, result observation, row count, context, sorted atom
+set digest, and atom count. Signed limits bound raw literals, unique atoms, one
+payload, and total payload before Business SQL.
+
+The exact SHA-256 set partitions members by prefix16 into deterministic
+4096-member chunks. A prefix8 block commits ordered leaf references, and the
+root commits at most 256 block references and total cardinality. For a
+candidate, settlement reads only its prefix8 blocks and prefix16 leaf families,
+compares full hashes, rebuilds only affected leaf families/blocks, and reuses
+all other digests. Hence the physical work is
+$O(k\log k+h+\ell+b)$ for candidate cardinality $k$, hashes loaded $h$, leaf
+chunks $\ell$, and blocks $b$, plus a root manifest bounded by 256 references;
+the algorithm never scans untouched radix partitions. Its worst-case cost is
+linear in the membership and manifest references of candidate-touched
+partitions, which may approach total root size under adversarially concentrated
+prefixes. The source-controlled PostgreSQL regression commits a
+\VFiveRootCardinality{}-member object graph before an independent merge
+transaction; the \VFiveSamePrefixMembers{}-member same-prefix regression covers
+multi-chunk boundary shifts and missing-chunk failure. These regressions, not
+the abstract TLA+ model, cover radix partitioning, touched-branch reconstruction,
+object reuse, and malformed-object rejection.
+
+\begin{table}[h]
+\centering
+\caption{Outcome-set reproducibility bindings. The implementation base identifies
+the code lineage; for schema~3, the bounded source manifest is rehashed from the
+recorded submission-commit blobs rather than the current working tree.}
+\label{tab:outcome-reproducibility}
+\small
+\begin{tabular}{L{0.29\columnwidth}L{0.64\columnwidth}}
+\toprule
+Binding & Identity \\
+\midrule
+Implementation base commit & \VFiveImplementationCommit \\
+Evidence snapshot commit & Schema-3 \code{submission_commit} in \code{evaluation/v5-outcome/evidence.json} \\
+Implementation source-set SHA-256 & \VFiveImplementationSourceHash \\
+Raw \code{go test -json} SHA-256 & \VFiveRawLogHash \\
+Required tests passing & \VFiveRawTestsPassed{}; zero skipped and zero failed \\
+Randomized root-family sequences & \VFiveFamilyPropertySeeds{} seeds, \VFiveFamilyPropertyTasks{} tasks, \VFiveFamilyPropertyQueries{} settlements (\VFiveFamilyPropertyCommitted{} committed, \VFiveFamilyPropertyRefused{} refused; \VFiveFamilyPropertySaturatedSeeds{} seeds reach a limit) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Randomized root-family sequences.} The same raw log carries
+\code{TestOrdinalRootFamilyRandomSequences}\allowbreak\code{ConserveExactNovelty}
+(\filepath{internal/control/ordinal_family_property_test.go}). For each of
+\VFiveFamilyPropertySeeds{} seeds it approves a root with random limits
+(6--41 Result, 8--63 Dependency, 3--8 Outcome facts), grows a random
+delegation tree of up to \VFiveFamilyPropertyMaxTasks{} tasks whose
+descendants share the root ledger and each sign a ceiling drawn uniformly
+at or below their parent's in every dimension
+(\VFiveFamilyPropertyNarrowedTasks{} descendants narrower than their
+parent in all), and settles up to twenty rounds of random
+observations (random subsets of a 24-ordinal row segment and a 24-ordinal
+cell segment, one Outcome fact from a six-payload pool) against the live
+Control store; one round in three is a concurrent burst of two to four tasks
+settling at once. The oracle is an ordinary Go map of the committed
+observations, independent of the bitmap and radix code. After every round
+the committed root head must equal the map's union in all three dimensions
+and never exceed the root's ceiling; a settlement is admitted exactly when
+the family total after it stays within both the root's and the settling
+task's ceiling (the narrowed-child rule of Section~5 of the paper); for
+sequential steps the head delta must equal
+the observation's novelty against the union at that moment (zero for
+replays from any task in the family), and a sequential step is refused
+exactly when a dimension it adds to would exceed the root's or the settling
+task's ceiling. Refusals inside a concurrent burst are not re-judged
+afterwards: a sibling committing later can shrink the refused observation's
+novelty, so the final union says nothing about the state the refusal was
+decided against.
+Over \VFiveFamilyPropertyQueries{} settlements
+(\VFiveFamilyPropertyCommitted{} committed, \VFiveFamilyPropertyRefused{}
+refused) no check failed. The test drives the retired V4 ordinal settlement
+engine that V5 Outcome sets build on; it does not exercise the deployed V5
+settlement entry point, the SQL lowering, or the companion statement, and it
+is therefore not evidence for the deployed settlement path.
+
+\textbf{V5 counterpart.} \code{TestV5RootFamilyRandomSequences}\allowbreak\code{ConserveExactNovelty}
+drives the deployed V5 settlement entry point over \PMutVSettleSeeds{}
+random delegation trees, sequentially and in concurrent bursts, against a
+plain-set model kept by the test, and checks after every step that the head
+equals the model's union in all three dimensions, every ceiling holds, a
+replay charges nothing, and a refusal changes only the request budget; its
+runs exercised \PMutVSettleRefusals{} refusals and \PMutVSettleConcurrent{}
+concurrent steps. It needs a Control PostgreSQL, was added for the mutation
+study, and is one of its three oracle suites
+(Section~\ref{sec:mutation-protocol}); its counts are pilot class.
+
+\section{Publication Epoch Descriptor}
+\label{sec:epoch-supp}
+
+A publication epoch is
+$P_e=\langle datasource, schema, snapshot\_bundle, catalog, dictionary\rangle$,
+where \emph{snapshot\_bundle} maps every stable role to its immutable
+reporting publication, \emph{catalog} binds the bundle's schema, policy, and
+lineage, and \emph{dictionary} is the set of ordinal dictionaries; $h_e$ is
+the digest of a canonical descriptor of these five components.
+
+\section{Ordinal/Bitmap Refinement}
+
+For each immutable dictionary segment $j$, the publication compiler checks a
+bijection $D_j:F_j\leftrightarrow[0,n_j)$ between canonical FactIDs and 32-bit
+ordinals. Let
+\[
+ \operatorname{Decode}_j(A)=\{D_j^{-1}(x)\mid x\in A\}.
+\]
+The concrete OR and ANDNOT operators are ordinary exact set operations on
+canonical Roaring bitmaps, so decoding commutes with union and difference and
+popcount equals decoded cardinality. Dynamic release/outcome dictionaries obey
+the same invariant after exact hash/payload collision checks. Segments are
+disjointly tagged by dictionary and segment identity; cross-segment decoding is
+their disjoint union.
+
+The streamed companion replaces each singleton Scan annotation with its
+publication ordinal. For one canonical output group the engine preserves the
+support bitmap and stores only multiplicities above one. Same-proof
+composition adds multiplicities, alternative-proof composition takes maximum,
+and a hash-ordered k-way merge emits the identical witness sequence used by the
+canonical commitment. Consequently decoding the three bitmap components
+recovers $(F_r,F_i,F_o)$ exactly; no approximation or probabilistic membership
+test appears in the safety path.
+
+The root state is one tuple $(H_r,H_i,H_o,e)$ of three immutable set-manifest
+digests and an epoch. A transaction based on epoch $e$ computes exact novelty
+with ANDNOT, checks all decoded cardinalities, and can publish the three
+candidate heads only together at epoch $e+1$. A stale candidate refreshes all
+three dimensions. This simulates the abstract transition
+$K'_d=K_d\cup F_d$ for every $d\in\{r,i,o\}$ and preserves Property~1 of
+the paper. The finite model \code{ExposureBitmapRefinement.tla} specifies this
+commuting relation and configured invariants for bounded dictionaries,
+requests, replay, and CAS conflicts; it is not a mechanized proof of the Go
+implementation and is not itself performance evidence. The accompanying
+action/transaction/test correspondence is an auditable refinement map, not a
+machine-checked refinement theorem.
+
+The source-controlled ordinal/bitmap campaign measures
+\RQFourVFourSamples{} operations on \RQFourVFourRoots{} fresh roots in one
+fixed-host deployment. All
+\RQFourVFourGatesPassed{}/\RQFourVFourGatesTotal{} implemented report gates
+pass; at \RQFourVFourReleaseFacts{} Release,
+\RQFourVFourInfluenceFacts{} dependency, and \RQFourVFourOutcomeFacts{} Outcome
+facts, novel p50/p95 is
+\RQFourVFourNovelMedianS{}/\RQFourVFourNovelTailS{}~s and replay p50/p95 is
+\RQFourVFourReplayMedianMS{}/\RQFourVFourReplayTailMS{}~ms. This end-to-end report
+checks exact cardinalities and set/observation digests. A distinct,
+source-bound supplementary campaign covers the obligations that report did not imply:
+\RQFourVFourDistributionCells{} dense/clustered/random-sparse--overlap cells,
+public-path same-root batches of widths \RQFourVFourConcurrencyWidths{} through
+\RQFourVFourConcurrencyGateways{} enforcement-layer replicas, and an offline
+derivation-independent comparison of all \RQFourVFourOracleFacts{} facts.
+
+The layout result is a bitmap-kernel measurement, not FactGate end-to-end
+latency: \RQFourVFourDistributionRoundTrips{} exact portable complete-set
+round-trip checks pass at their actual cardinalities, and the worst
+ANDNOT--popcount--OR p95 is
+\RQFourVFourDistributionWorstTailMS{}~ms. The contention result uses a frozen
+ten-row publication with a one-row query effect, not a high-cardinality load
+test: exactly one contender per
+cell advances $B-1$ to $B$, all \RQFourVFourConcurrencyZeroNovelty{} aggregate
+losers add zero novelty, and all four $B+1$ attempts fail with released
+reservations and no partial content/result/observation. All
+\RQFourVFourRootLockWaiters{} requests across the four cells enter transitive
+PostgreSQL lock-wait chains before blocker release. This demonstrates exercised
+contention and the subsequent single-epoch linearization, but does not identify
+the exact awaited statement and is not evidence of a stale read, CAS conflict,
+or retry count. A separate store-level regression deterministically queues two
+conditional head updates, observes the exported retry counter, and checks that
+all three dimensions are recomputed from the fresh head; it is test coverage,
+not a public-path measurement. The offline oracle reports
+\RQFourVFourOracleMismatches{} mismatches while checking every hash, payload,
+and witness multiplicity; it shares the canonical FactID specification and
+encoder and therefore supports a derivation-independent, not fully
+implementation-independent, claim.
+
+An excluded diagnostic run found that the original failure path carried a
+success-only ordinal materialization into failure settlement. The budget check
+still withheld result and ledger changes, but the reservation remained pending
+and readiness degraded. The fixed path sanitizes that settlement, preserves the
+budget-exhaustion terminal code, and is covered by both a targeted regression
+and the final fresh concurrency campaign. The earlier 560-operation
+success-path report remains reproducible from its source snapshot; the final
+concurrency report is likewise bound to a fixed source identity. Source
+divergence is reported and is not attributed to either campaign.
+
+\subsection{Implementation Coverage}
+
+Table~\ref{tab:coverage-supp} distinguishes formal semantics, oracle coverage,
+online lowering, and PostgreSQL end-to-end exposure checks. ``Online'' is the
+public structured-plan path, not arbitrary SQL acceptance.
+
+\begin{table}[h]
+\centering
+\caption{Operator coverage. PG E2E executes the paired statements and derives
+the exposure observation rather than checking result equality alone.}
+\label{tab:coverage-supp}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.18\textwidth}L{0.14\textwidth}L{0.16\textwidth}L{0.25\textwidth}L{0.20\textwidth}}
+\toprule
+Operator & Formal semantics & Independent oracle & Online lowering & PG E2E exposure check \\
+\midrule
+Scan/Select/Project & yes & yes & one Catalog product & paired output/evidence and hidden keys \\
+Group + aggregates + HAVING & yes & yes & above either online input & hidden group key and aggregate membership \\
+Inner equijoin & yes & yes & connected graph of 2--16 distinct Catalog roles; one or more typed equalities per edge; canonical fold & representative two-source operand exchange, fanout, downstream SUM \\
+Union-distinct & yes & yes & two filtered branches of one product; explicit full distinct schema & all members, hidden field, exchange, downstream COUNT \\
+Page & yes & yes & one-product plan with stable Catalog suffix & offset/tie-break and withholding \\
+Semantic View DAG & only after expansion to a typed core term & inherited from that expanded term & one-root composition into \code{CompileRelational}; depth/source 16; multi-equality INNER equijoin; one aggregate barrier & three-level discovery, drift, and transaction regressions; no separate View-DAG performance campaign \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The online-lowering column states the accepted capability, whereas the PG E2E
+column states the measured coverage.  The latter's two-source graph is a
+representative exercise of the binary join/effect step generated by the fold,
+not a limit on admitted graph width or topology; the sealed ProvSQL
+nonce-join cells additionally drive a three-source equijoin (orders,
+lineitem, nonce) through the same end-to-end pipeline at all three measured
+scales.  We do not report a source-count or topology performance campaign.
+
+Separate source-level tests, outside the digest-bound PG campaign, exercise
+five-source left-/right-deep AST equivalence, a ten-source chain with two
+equalities per edge, star and cyclic graphs, shuffled node/edge/predicate order
+and direction, acceptance at the 16-source boundary, and rejection at 17
+sources.  They are implementation tests, not
+multi-source PG E2E evidence, performance measurements, or a mechanized proof.
+
+\subsection{Receipt Persistence-Time Semantics}
+
+The normal production enforcement path creates a \emph{co-committed receipt}: receipt
+signing and insertion occur in the same Control-PG transaction as resource and
+exposure settlement, terminal and artifact-registration audit evidence, and
+the PENDING artifact row.  The implementation also retains a compatibility
+recovery path for a terminal query, artifact row, and registration event that
+already exist while the receipt row is absent.  This path first validates the
+original registration event against the immutable audit chain and then emits a
+\emph{recovered attestation}. Such an attestation authenticates the same
+PENDING intent, but its \code{signed_at} can postdate the original
+settlement and the receipt itself was not co-committed with that settlement.
+Both forms prove intent rather than availability; the normal Compose path
+produces the co-committed form. They share one wire format and verification
+rule rather than carrying a recovery-mode flag.
+
+\section{Worked Policy}
+\label{sec:worked-policy-supp}
+
+The campaign's bounded trace profile binds every
+exposure dimension before any counter: for ``review this department's
+receipts'' it grants
+$B_R/B_D/B_O=\FinalVFivePublicationRLSBudgetRelease{}/\FinalVFivePublicationRLSBudgetDependency{}/\FinalVFivePublicationRLSBudgetOutcome{}$
+next to a request budget of 110 and a row budget of 1,000, so on the
+\FinalVFivePublicationRLSQueries{}-query trace the counters admit
+everything (\FinalVFivePublicationRLSRowsRLS{} rows in
+\FinalVFivePublicationRLSQueries{} queries) while the Dependency budget
+refuses at query \FinalVFivePublicationRLSBoundedRefusalIndex{}, the first
+equivalent predicate that reads new base facts. The ladder shows $B_O$
+binding (\FinalVFivePublicationAttackThresholdCeiling{} atoms and
+composites refuse the third count probe); $B_R$ binds in the sweep case:
+under the default low route ($B_R=2{,}000{,}000$, $B_O=B_Q=128$) paging a
+$10^5\times16$ Product in 100 pages releases $1.6\times10^6$ Facts and 100
+composites, each page legal under any row limit, a repeat of the same pages
+is a zero-novelty replay, and a sweep of a second such Product is refused
+at $B_R$ (budget arithmetic, not a measured cell); $B_D$ sized to
+rows times aggregable fields bounds the \emph{distinct} base facts any
+aggregate sequence touches, not how many run (Proposition~4.1 of the paper
+bounds what the admit/refuse pattern of settled and refused probes reveals;
+Section~\ref{sec:probing-proof}). Ranking a hidden field is not admitted: an \code{ORDER BY} column that is
+not selected is rejected (\code{ORDER_FIELD_NOT_SELECTED}), so
+\code{SELECT id ... ORDER BY salary} must release \code{salary}.
+
+\section{Profile Calibration Boundary}
+
+The three budgets are human-governed declarations of distinct FactID
+capacity. Table~\ref{tab:profile-calibration} (Section~\ref{sec:supp-receipts-archetypes})
+states what each budget governs and what it does not represent; unit weights
+enable exact set union, not harm or differential-privacy accounting.
+
+\section{Control Boundaries of the Closest Systems}
+\label{sec:system-comparison-supp}
+
+Table~\ref{tab:system-comparison} lists, for the closest systems, the
+controlled object and decision, the horizon and persistent subject, and the
+enforcement/release coupling: data-flow control and its Passant
+artifact~\cite{summers2026dataflow,summers2026passant},
+GAAP~\cite{stanley2026gaap}, GProM and
+ProvSQL~\cite{arab2018gprom,senellart2018provsql}, a data-product MCP
+server~\cite{tonnarelli2026dataproductmcp}, and
+SafeNLIDB~\cite{liu2026safenlidb}. It is a boundary table drawn from the
+cited artifacts' modeled or paper-reported scopes, not a feature score.
+
+\begin{table*}[h]
+\centering
+\caption{Representative control boundaries from the cited artifacts (modeled
+or paper-reported scopes, not a feature score).}
+\label{tab:system-comparison}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.0}
+\begin{tabular}{L{0.13\textwidth}L{0.27\textwidth}L{0.25\textwidth}L{0.25\textwidth}}
+\toprule
+System/family & Controlled object and decision & Horizon and persistent subject & Enforcement/release coupling \\
+\midrule
+FactGate & Declared Result, Dependency, and Outcome FactID set novelty:
+does the next release fit the budget? & One signed, publication-bound root
+family; descendants share its persistent ledger & One three-dimensional
+root-head CAS co-commits ledger, audit, receipt, and PENDING intent; availability
+is recoverable \\
+DFC/Passant & Aggregate policy
+predicate over a bag of provenance monomials: is this flow compliant? & One
+SQL execution; relational context may include identity, delegation, or system
+state; trajectory policy is future work & REMOVE/transform/KILL; source,
+required-source, and sink write policies \\
+GAAP & Permission-consistent disclosure of IFC-labeled
+private data & Persistent state across execution steps and tasks separated in
+time & Deterministic disclosure confinement at agent/tool sinks \\
+GProM/ProvSQL & General query provenance representation, rewriting, and circuits & Query-result
+derivations; no root-family budget & Capture and evaluate provenance; no
+cumulative release decision \\
+Data Product MCP & Purpose-versus-contract
+compliance and pre-execution contract guards: may this query run for this
+purpose? & Per query; an audit chain links question, purpose, policy, SQL, and
+result & Reject or run before execution; no settlement or availability
+protocol \\
+SafeNLIDB & Learned safety decision and SQL generation
+from schema, constraints, and interaction history & Multi-turn history
+supplied to the model; no persisted ledger & Reject or generate SQL at the
+model/NLIDB layer \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Clearance-Accounting Obligations and Evidence}
+\label{sec:supp-clearance-accounting}
+
+The claim of the paper (Section~1 and Section~3.1 of the paper) decomposes
+into six accounting obligations; O1--O4 concern the effect, O5 release, and
+O6 binding. The paper does not name them.
+
+\begin{enumerate}
+\item[\textbf{O1}] \textbf{Output coverage.} Every selected cell
+$(t,a)\in R\times V$ of a successful result satisfies
+$\operatorname{mat}(R,t,a)\in\facts_R(R,V)$ (Eq.~(1) of the paper);
+normalization may merge equal identities, so coverage is not row count.
+\item[\textbf{O2}] \textbf{Positive dependency coverage.} $\facts_D^\varpi$
+is exactly the declared inductive footprint (retained predicate fields,
+join-key annotations, group keys, complete aggregate arguments), excluding
+rejected rows and non-output pages.
+\item[\textbf{O3}] \textbf{Conservation.} The listed normal-form rewrites,
+projection splits, complete page partitions, idempotent overlaps/retries, join
+support, and root-ledger delegation cannot reduce cumulative charge; arbitrary
+SQL equivalence is not covered.
+\item[\textbf{O4}] \textbf{Probe capacity.} Each success creates one composite
+and canonical predicate atoms; exact replay reuses them, while a changed
+canonical predicate component or normalized query/result observation changes the corresponding
+identity except for collision. Zero/empty results remain outcomes; a rejected
+attempt creates none and is charged only against the request budget.
+Cardinality is governance capacity, not entropy; one atom is not one bit of
+privacy loss.
+\end{enumerate}
+
+Fix an approved root $T=(P,S,B,C)$ whose contract binds versioned profile
+$\varpi$. Let $K_X(T)$ denote the decoded Fact set in the corresponding committed
+root-family head, that is, its accounted set. We write
+$\facts_X^\varpi(q)$ for the Result, Dependency, or Outcome
+component of the effect of Eq.~(1) of the paper under $S$ and $C$, and
+$\Delta_T^X(q)=\facts_X^\varpi(q)\setminus K_X(T)$.  This notation exposes the
+profile parameter; it does not add a second exposure algebra.  A selected
+visible cell is exactly a pair $(t,a)$ with $t$ in the successful result bag
+and $a$ in its requested visible field set.
+
+\textbf{O1---Output coverage.} Every selected visible cell contributes its
+validated materialized Result identity. Equal semantic identities may collapse
+under set normalization, so coverage is neither returned-row count nor one
+distinct FactID per wire-cell occurrence. Changing the selected field set changes the
+covered cells.
+
+\textbf{O2---Positive dependency coverage.} The Dependency set is exactly the
+support selected by E-Scan, E-Project, E-Select, E-Page, E-Join, E-Union, and
+E-Group: retained predicate fields, join keys, group keys, distinctness fields,
+and complete aggregate arguments are included. It is not minimal causal
+provenance or a physical-read trace, and it omits rejected rows and non-output
+pages under this profile.
+
+\textbf{O3---Conservation.} Only the listed typed normal-form rewrites,
+disjoint projection splits, complete page partitions, overlaps/retries,
+canonical join folds, and root-family delegation are covered. Their Fact-set
+union cannot be reduced by changing the admitted representation; arbitrary SQL
+equivalence is not claimed.
+
+\textbf{O4---Probe capacity.} A successful query contributes canonical
+predicate atoms and one normalized query/result composite, even for zero or
+empty output. Exact replay reuses both; a changed canonical predicate or
+normalized query/result observation separates the corresponding identity
+except for collision. Cardinality is governance capacity, not entropy or
+privacy bits.
+
+\textbf{O5---No unaccounted governed release.} If a canonical artifact for $q$
+is \code{AVAILABLE}, then each $\facts_X^\varpi(q)$ must already be included in
+$K_X(T)$ and every $|K_X(T)|\leq B_X$. Settlement can precede availability, so
+the reverse implication is false. Staging, failed settlement, and a bare
+settlement receipt do not cross this boundary.
+
+\textbf{O6---Profile binding.} Query derivation, settlement, semantic replay,
+receipt verification, and audit must agree on the task, Grant, Catalog,
+publication/dictionary, profile, normal form, View contract, type/collation,
+and result handling. The receipt directly records the profile version and
+observation/component digests; the complete environment is transitively bound,
+not represented by a \code{profile_digest} field.
+
+Table~\ref{tab:soundness-evidence-supp} is the claim-evidence matrix. ``TLA+''
+means a bounded invariant in the stated finite configuration. A blank semantic
+extraction in TLA+ is not repaired by calling an implementation test a proof.
+
+\begin{table}[h]
+\centering
+\caption{Clearance soundness obligations and assurance layers.}
+\label{tab:soundness-evidence-supp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.16\textwidth}L{0.21\textwidth}L{0.29\textwidth}L{0.25\textwidth}}
+\toprule
+Claim & Paper semantics/theorem & Bounded TLA+ or transaction & Executable evidence \\
+\midrule
+O1 & Result extraction and representation closure & TLA+ accepts abstract candidate sets; it does not derive visible cells & Independent hand-case oracle (RQ1); ordinal-versus-algebra derivation tests \\
+O2 & Complete operator rules; dependency determinism; group/distinct/aggregate completeness proofs & TLA+ copies abstract Dependency candidates without modeling the rules & hand-case (RQ1) memberships and hidden predicate/join/group/aggregate PostgreSQL checks \\
+O3 & Lemma~3.2, Proposition~3.1, Lemma~3.3, and Property~1 of the paper; Outcome replay & \code{ExposureLedger} set novelty/family invariants; bitmap CAS refresh; no SQL rewrite model & rewrite cases (RQ2); split/page/retry/delegation/concurrency cases (RQ3); V5 settlement property test \\
+O4 & Atom/composite definition and Outcome separation (Section~\ref{sec:supp-proofs}) & Outcome shape and exact-set invariants only; no predicate payload or entropy model & zero/empty predicate separation, replay, full-hash and radix tests \\
+O5 & Settlement definition and the one-way release Property & Separate \code{ExposureLedger} budget and \code{ArtifactPublication} availability/hash invariants; Control settlement and AVAILABLE transactions link them & over-budget withholding, promotion failure/recovery, V8 intent, availability-inclusion, final-campaign receipt/object composition, and fault-injection tests \\
+O6 & Approved-task/profile definition and replay descriptor & No profile/Catalog/publication variables in these TLA+ models & replay-key binding, foreign-Catalog dictionary, View drift, receipt-signature, and publication-separation regressions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:tlc-configs-supp} records the finite configuration and the TLC
+run behind each bounded model cited above; the checked configuration digests
+and complete logs are retained under \code{formal/results/}.
+
+\begin{table}[h]
+\centering
+\caption{Bounded TLC configurations (TLC 1.7.1, all invariants passed,
+checked 2026-08-09). Bounds are the \code{.cfg} constants; states are
+generated/distinct with the search depth.}
+\label{tab:tlc-configs-supp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.17\textwidth}L{0.31\textwidth}L{0.29\textwidth}L{0.15\textwidth}}
+\toprule
+Model & Finite bounds & Checked invariants & States (depth) \\
+\midrule
+\code{ExposureLedger} & one root and one child task; 2 requests; 2 Release, 2
+Dependency, 2 Outcome facts (1 atom, 1 composite); limits $1/1/2$; 1 replay &
+TypeOK, TripleBudgetSafety, AccountedIffSettled, ExactNovelCharge,
+NoChargeWithoutSettlement, RejectedResultsStayBuffered,
+DerivedEvidenceMatchesBuffer, NovelChargesDoNotOverlap,
+TaskFamilyNonAmplification, SettledQueriesExecutedOnce &
+\ExposureFormalStates{} / \ExposureFormalDistinct{} (\ExposureFormalDepth{}) \\
+\code{ExposureBitmap}\allowbreak\code{Refinement} & 2 requests; 3 dimensions; 2 facts and 2
+ordinals over a base and a dynamic segment; 1 fact per request; 1 replay &
+DictionaryBijection, TypeOK, DecodeOrRefinement, DecodeAndNotRefinement,
+PopcountRefinement, DerivationRefinement, LedgerRefinement, ExactNovelCharge,
+TripleBudgetSafety & \BitmapFormalStates{} / \BitmapFormalDistinct{} (\BitmapFormalDepth{}) \\
+\code{OutcomeSet}\allowbreak\code{AbstractRefinement} & 3 hashes; candidates $\{f_1,f_2\}$ and
+$\{f_2,f_3\}$; Outcome limit 3 & TypeOK, ExactDifference, NoDoubleCharge,
+BudgetSafety & \OutcomeFormalStates{} / \OutcomeFormalDistinct{} (\OutcomeFormalDepth{}) \\
+\code{Artifact}\allowbreak\code{Publication} & 2 requests; one expected canonical hash; 2
+promotion retries & TypeOK, AvailableImpliesSettledCanonicalHashMatch,
+AbsentCanonicalHasZeroHash, RejectedNotAvailable, RetryRequiredStaysPending,
+RecoveryHasZeroLedgerDelta & \ArtifactFormalStates{} / \ArtifactFormalDistinct{} (\ArtifactFormalDepth{}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No single row asserts a formally verified implementation. In particular,
+\code{ArtifactPublication.tla} checks only that its abstract AVAILABLE state
+implies its local settled flag and a matching canonical hash; the separate
+ledger models check novelty and bounds. The implementation correspondence is
+the Control-PG sequence that co-commits root observation/effect settlement,
+terminal and registration audits, a \code{PENDING} artifact intent, and the V8
+receipt, followed by canonical-object verification and a second transaction
+that co-commits \code{AVAILABLE} with
+\code{QUERY_RESULT_CONSUMED}. The source-controlled final-campaign adapter
+uses one fail-closed verifier to compare the signed Grant/Catalog/profile and
+effect fields with an independent Control projection, prove the terminal,
+registration, and availability events on one audit path, re-hash the raw
+canonical ciphertext, and check the delivered Parquet size, identity, and
+normalized schema. This is combined executable evidence, not a public audit
+SDK, mechanized cross-module refinement, or liveness guarantee.
+
+\begin{table}[h]
+\centering
+\caption{Three-way reconciliation.}
+\label{tab:three-way-reconciliation-supp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.16\textwidth}L{0.29\textwidth}L{0.29\textwidth}L{0.17\textwidth}}
+\toprule
+Layer & Bound evidence & Required reconciliation & Insufficient alone \\
+\midrule
+Effect manifest & Three candidate sets, \code{observation_sha256}, component digests, profile and publication context & Same query observation must be the effect settled under the bound root & Does not prove ledger commit or availability \\
+Root-family ledger & Three committed heads, exact novelty/cardinalities, root epoch, settlement and terminal audit & Head transition and query observation must identify the manifest and remain within all bounds & Does not prove object promotion \\
+Artifact and receipt & Parquet/object hashes, registration/PENDING intent, V8 receipt, canonical verification, availability audit & One final-campaign verifier reconciles the same query, signed intent, Control projection, canonical bytes, Parquet schema, and AVAILABLE event & Receipt alone proves PENDING intent; availability event cannot replace settlement \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The receipt uses \ident{observation_sha256} together with the component
+digests \ident{release_set_sha256}, \ident{influence_set_sha256}, and
+\ident{outcome_set_sha256} (the wire and macro name \code{influence}
+denotes the paper's Dependency dimension throughout); it has no field named
+\ident{candidate_digest}, \ident{effect_digest}, or
+\ident{profile_digest}.
+Hash, binding, or audit mismatch fails closed. Residual quantities and channels
+remain outside the manifest: differential privacy, total/background knowledge,
+timing, uncharged refusal, information content of
+rich predicates, fresh-root capacity, and cross-publication durable knowledge
+or deduplication.
+
+\section{Evidence Classes and Measurement Host}
+\label{sec:evidence-classes}
+\label{sec:host-supp}
+
+The classes, as in Section~8 of the paper:
+\emph{sealed} (the sealed campaign: fresh deployments of one submission
+commit, three executions per profile, frozen cells);
+\emph{regenerated regression} (tracked result files recomputed by the listed
+command at the evidence commit);
+\emph{pilot}$^\dagger$ (single executions on the measurement host, outside the
+sealed protocol);
+\emph{simulated}$^\dagger$ (executed on the ledger model, not the gateway);
+\emph{code-derived}$^\dagger$ (read from code, from a committed result file,
+or computed from sealed values);
+\emph{deployment observation}$^\dagger$ (a pre-production deployment of a
+forked build, outside the protocol; counts only);
+and \emph{admission arithmetic} (replays of recorded charges, not executed).
+Numbers marked $^\dagger$ come from the paper's provisional layer; each
+section or caption names the class of its unmarked numbers.
+
+\textbf{Measurement host.} One WSL2 guest (Ubuntu 22.04) of a mini PC with
+\PHostThreads{} threads and \PHostMemGiB{}~GiB visible to the guest, ext4
+virtual disk, PostgreSQL 16.14 from a digest-pinned image. The result object
+store is built from source at pinned releases, because the pinned upstream
+images were withdrawn; the campaign's environment manifest records the two
+local image identifiers. Each deployment compiles only the snapshot indexes
+its profile closure needs. Measurements use warm caches; no other hardware,
+bare-metal Linux, or multi-node setup is measured.
+
+\textbf{Timing clock.} Every duration is read from \code{CLOCK_MONOTONIC}.
+The campaign's preflight refuses to start unless the kernel tick is at its
+nominal value, no time-synchronisation daemon adjusts the clock, and over 60~s
+the ratio of \code{CLOCK_MONOTONIC} to \code{CLOCK_MONOTONIC_RAW} (the
+unadjusted hardware clock) stays within $1\pm0.0005$. During the campaign a
+monitor samples the same ratio every minute and flags any excursion or any
+backward step of the wall clock, and each deployment's environment record
+stores the tick, the daemon state, and the ratio.
+
+\section{Number-to-Evidence Map}
+\label{sec:number-map-supp}
+
+Table~\ref{tab:number-map-supp} maps every group of reported numbers to the
+commit it was measured at, the retained file it is recomputed from, and the
+command that regenerates it, and its last column gives the evidence class.
+Every unmarked evidence macro is emitted by
+\code{paper/tkde/generate_evidence.py}, \code{paper/tkde/generate_p10_evidence.py},
+or, for the v1.14 experiments of Section~\ref{sec:new-protocols},
+\code{paper/pvldb/generate_sealed_evidence.py}, which reads the sealed campaign
+through the same digest-checking loaders; all fail closed when a file, digest,
+or commit binding disagrees. Numbers
+marked $^\dagger$ are defined in \code{paper/pvldb/provisional.tex}, where a
+comment beside each names its source and evidence class; no generator checks
+them. The groups keep the names RQ1--RQ5 of the evidence pipeline (and
+of its macros); they are not the paper's questions Q1--Q5.
+
+\begin{table}[h]
+\centering
+\caption{Reported number groups, their commits, retained files, and regeneration commands.}
+\label{tab:number-map-supp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.16\textwidth}L{0.17\textwidth}L{0.34\textwidth}L{0.26\textwidth}}
+\toprule
+Numbers & Commit & Retained file(s) & Regeneration \\
+\midrule
+RQ1--RQ3 (Table~\ref{tab:soundness-evidence-supp}) & tracked at \EvidenceChainCommit{} & \filepath{evaluation/exposure/results.json}, \filepath{corpus.json} (digest \ExposureCorpusHash{}) & \code{make eval-exposure} \\
+RQ5 publication and routing & tracked at \EvidenceChainCommit{} & \filepath{evaluation/daily-publication/evidence/}, \filepath{daily-publication-online/evidence/} & \code{make eval-daily-publication}, \code{-online} \\
+V5 outcome-set regressions and randomized root-family sequences & \VFiveImplementationCommitShort{} & \filepath{evaluation/v5-outcome/evidence.json}, \filepath{raw/go-test.jsonl}, \filepath{compose-receipt.json} & \code{scripts/} \code{record-compose-e2e.sh} \\
+Sealed campaign (Section~8 of the paper) & \FinalVFivePublicationCommit{} & \filepath{evaluation/final-v5-wsl2/publication-evidence-v1.json} $\to$ \filepath{campaign-evidence.json}, \filepath{deployments/*/raw/*.jsonl} & \filepath{scripts/run-profile-campaign.sh}; macros: \code{make paper-evidence} \\
+Generated-plan campaign (Section~\ref{sec:generated-supp}) & tracked at \EvidenceChainCommit{} & \filepath{evaluation/generatedalgebra/results.json} (digest \GeneratedResultsDigest{}) & \code{make eval-generated-algebra} \\
+TPC-H lowerability (Section~\ref{sec:tpch-lowerability-supp}) & tracked at \EvidenceChainCommit{} & \filepath{evaluation/tpchlowerability/results.json} (digest \TPCHResultsDigest{}) & \code{make eval-tpch-lowerability} \\
+SSB lowerability (Section~\ref{sec:ssb-lowerability-supp}) & tracked at \EvidenceChainCommit{} & \filepath{evaluation/ssblowerability/results.json} (digest \SSBResultsDigest{}) & \code{make eval-ssb-lowerability} \\
+Agent-written workload (Section~\ref{sec:agent-workload-supp}) & tracked at \EvidenceChainCommit{} & \filepath{evaluation/agentworkload/results.json} (digest \AgentWorkloadResultsDigest{}) & \code{make eval-agent-workload-lowerability} \\
+TLC (Table~\ref{tab:tlc-configs-supp}) & tracked at \EvidenceChainCommit{} & \filepath{formal/results/*.json}, \filepath{*.log} & \code{make formal} \\
+Held-out workload (Section~\ref{sec:heldout-supp}) & questions frozen at \HeldoutFreezeCommit{} & \filepath{evaluation/agentworkload-heldout/results.json} (digest \HeldoutResultsDigest{}) & static lowering, not executed \\
+ProvSQL base-tuple cross-check (Section~\ref{sec:provsql-leaves-supp}) & 37879f65 & \filepath{evaluation/final-v5-wsl2/raw/pilot-provsql-leaf-newhost-01} & pilot \\
+Accounting-off ablation (Table~2 of the paper) & 37879f65 & \filepath{evaluation/final-v5-wsl2/raw/b5-ablation-newhost-\{iv,i\}-01} & pilot \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Protocols of the v1.14 Experiments}
+\label{sec:new-protocols}
+
+This section describes the protocols of the experiments the sealed campaign
+added, as the contract amendment
+\filepath{evaluation/final-v5-wsl2/contracts/AMENDMENT-v1.14.md} and the tools
+it names define them. Results are in the paper (cited per experiment) and are
+generated from the sealed campaign; where a number is a pilot or simulated
+instead, it carries $^\dagger$ and the text says so. None is repeated here as
+a new result.
+
+\textbf{Campaign shape.} The v1.14 protocol derives the campaign shape from
+the protocol, the workload manifest, and the profile registry instead of
+literals (the committed \filepath{profiles/publication-campaign-shape-v1.json}).
+Besides the core profiles it contains the $10^7$ SUM ladder \code{scale7} and
+its DP-shape comparison \code{compare7}, the counter comparators
+\code{counter}, the frozen adversary strategies \code{adversary} (threshold
+bisection and greedy extraction), and \code{throughput}, and the
+deployment-free segments \code{grain},
+\code{naiveledger}, \code{mutation}, and \code{martload}, and the informed
+adversary and legitimate-task cells below. The sealed campaign realized the
+planned shape: \PShapeProfileDeployments{} profile deployments in three fresh
+executions (\PShapeDeploymentRecords{} deployment records), \PShapeCells{}
+cells, and \PShapeSamples{} measured samples. Every cell has passed unit and validator
+tests before the campaign.
+
+\textbf{Warmups and failures.} Warmups are recorded and counted, never judged
+as measurements: every warmup outcome is retained in the raw records, and
+each cell reports how many warmups ran and failed, with the failed ones named.
+A failed warmup does not by itself fail a cell whose pre-registered measured
+samples are all present and pass. A failed or invalid measured sample is
+retained and counted and fails its cell and its group; in a deployment-free
+segment the remaining executions and segments still run, and the launcher then
+refuses to seal the campaign. Nothing is re-run inside an execution, dropped,
+or overwritten, and no sample is retried. Any failure inside a profile
+deployment other than a failed warmup stops the campaign, and profile
+deployments are never re-run. If every profile deployment has passed and a
+deployment-free group fails, the deployment-free half (all segments, never a
+chosen segment or cell) may be re-run once on the same commit, plan, binding,
+and binaries; the failed half is retained and referenced from the sealed
+record, and a second failure ends the campaign. The sealed campaign did not
+use that re-run (\PSealedDeploymentFreeReruns{} re-runs; \PSealedWarmupsFailed{}
+of \SealedWarmupsTotal{} warmups failed).
+
+\subsection{Row versus block grain (segment \texttt{grain})}
+\label{sec:grain-protocol}
+
+\textbf{Data.} A deterministic synthetic mart of the shape of Section~6 of
+the paper: one fact table in monthly partitions, each row already an
+aggregate over month, region, channel, account type, and finer segment
+dimensions, with additive measures; generic names, no real column, value, or
+figure (\PMartRows{} rows, \PMartBlocks{} blocks of \PMartRowsPerBlock{} rows
+at \PMartMonths{} months). The block grain is month $\times$ region $\times$
+channel $\times$ account type.
+
+\textbf{Cells.} Block grain at 1, 4, 12, and 23 months (narrow) and 1 month
+(wide); row grain at 1 month (narrow); row grain at 4 months (narrow) and
+1 month (wide), each under the default size caps and with the caps lifted:
+10 cells. Contract \code{grain}: no warmup, one sample, one process, three
+fresh executions. Row grain at 12 and 23 months is not a sealed cell: with the
+caps lifted a pilot ended in an out-of-memory kill of the snapshot
+compiler at the \PGrainRowOOMGiB{}~GiB memory limit, that is, at the host's
+memory rather than at a cap, and repeating it would risk the campaign host.
+
+\textbf{One sample} is one arm in its own disposable environment: its own
+Control and Business PostgreSQL and object store; the mart is loaded and
+fingerprinted, published through the declared-grain pipeline with both
+publication checks (rule F4 of Section~\ref{sec:grain-supp}), compiled by the
+snapshot compiler (timed, peak resident memory, bundle bytes), and its sidecar
+installed; the approval adapter and a gateway start on that one publication
+(resident memory and resident dictionary bytes after load); a task is
+approved through the request and approval path; the fixed workload runs (one
+month grouped by region, the same month grouped by channel, and a trend over
+up to twelve months grouped by month, each with the mandatory scope
+predicate); and every Dependency charge is compared with an independent SQL
+count on the frozen row copy (rows at row grain, distinct block keys at block
+grain). Each statement is then replayed (5 warmups, up to 30 samples within
+the arm). Every binary runs in its own memory-limited cgroup; a cap, an
+out-of-memory kill, or a timeout ends the arm as a recorded outcome.
+
+\textbf{Pinned outcomes and caps.} Every block arm and row grain at 1 month
+pass under the default caps (\PCapDictGiB{}~GiB per dictionary,
+\PCapBundleGiB{}~GiB per bundle, \PCapGatewayGiB{}~GiB resident per
+gateway); row grain at 4 months and at 1 month wide end refused by a size cap
+at compile time under the default caps (a recorded outcome; the sample
+passes) and pass with the caps lifted. The lifting switch is
+experiment-only: it is refused in a publication-class run unless the
+experiment is \code{grain}, and the validator requires the lifted flag in the
+cell, the arm record, the evidence, and the gateway's activation diagnostic
+for exactly the two lifted cells. Pilot results: Table~5 of the paper.
+
+\subsection{Reporting-mart workload and budget grid (segment \texttt{martload})}
+\label{sec:martload-protocol}
+
+\textbf{Cells.} Admission at block grain over \PMartMonths{} months and at
+row grain over one month, and three budget grids at block grain over
+\PMartMonths{} months (Dependency, Outcome, Release): 5 cells. Contract
+\code{martload}: no warmup, one sample, one process, one fresh execution
+(the run is deterministic). Each cell is one run of the tool in its own
+environment: Control and Business PostgreSQL, object store, the mart extended
+with three finer dimensions, a fourth measure, and a status relation, two
+publications (the metrics Product at the requested grain, the status Product
+at row grain), the snapshot compiler, the sidecar installer, the approval
+adapter, and the production gateway. Every task is obtained through the
+request and approval path.
+
+\textbf{Admission.} The \PMartStatements{} statements (\PMartShapes{}
+shapes, \PMartCalls{} tool calls) that the assistant's templates produce over
+the synthetic mart are each issued under the governed path; every result is
+compared row by row with the same SQL run directly on the business relation,
+and every Dependency charge with an independent SQL count. The
+\PMartNegatives{} negative controls (an unapproved column, a disallowed
+aggregate, a non-Product relation, a detail-row statement, a comparison
+filter on a measure) have pinned outcomes.
+
+\textbf{Budget grids.} Dependency budgets at 1, 2, 5, 10, 20, 40, 70, and
+100\% of the mart's Dependency facts; Outcome budgets from 2 to 256; Release
+budgets of 1{,}000, 2{,}000, 3{,}000, 3{,}704, 4{,}000, 5{,}000, 8{,}000,
+16{,}000, and 34{,}500 facts. At each point the \PMartTasks{} legitimate
+tasks (status checks, monthly breakdowns, a quarter's trend, year over year,
+a full-year overview, and which months are loaded) each run under a fresh
+task, and four whole-mart sweeps (one statement; month by month; region by
+region; month by region) each run under a separate task. A point records the
+tasks completed and each sweep's share of the blocks at its first refusal.
+A cell passes if every charge equals the independent count, the tool's
+admission model agrees with the gateway in the Dependency regime, the ledger
+is unchanged by every refusal, the grid is complete, and no answer is left
+unsettled. The settlement deadline is fixed at 120~s, and only an answer
+with status \code{COMPLETED} and a result identifier counts as admitted.
+Results: Section~6 and Figure~2 of the paper; in the executed Release
+sweep no multi-statement sweep passed \PMartReleaseSweepMax\% of the blocks
+at its first refusal.
+
+\subsection{Mutation study (segment \texttt{mutation})}
+\label{sec:mutation-protocol}
+
+\textbf{Catalogue.} \PMutants{} mutants, each a frozen patch pinned by
+SHA-256 in \filepath{evaluation/mutation/mutants.json}, seed accounting
+faults into production code (the fault classes of Table~1 of the paper). The
+driver applies one patch at a time to a scratch copy of the tree and reverts
+it with a byte-for-byte check; production code is never edited in place. A
+mutant that does not compile is excluded; a suite whose dependency closure
+does not contain the mutated package is reported unreachable without running.
+
+\textbf{Suites.} The hand cases (RQ1, \RQOneCases{} cases against the
+independent oracle); the closed-language rewrite invariance (RQ2); the deterministic
+conservation cases and outcome probing (RQ3) and their five PostgreSQL
+integration tests; the generated-plan campaign (\GeneratedPlans{} plans
+against the reference evaluator); the frozen campaign-oracle expectations;
+and three suites added in this study without changing production code:
+\code{v5settle}, the V5 settlement property test of
+Section~\ref{sec:outcome-supp} (PostgreSQL, against a plain-set model);
+\code{v5derive}, the V5 derivation differential over \PMutVDerivePlans{}
+generated single-Product plans against the reference evaluator and
+plan-derived Outcome expectations; and \code{nfident}, which requires every
+identity component of the normal form (\code{LIMIT}, \code{OFFSET},
+operators, literals, \code{IN} sets) to change the digest and every listed
+rewrite not to, and pins that the V5 replay key separates pages. Package
+unit tests also run but are not counted as oracles. A mutant is
+\emph{detected} if any oracle suite fails on it.
+
+\textbf{Contract.} \code{mutation}: no warmup, one sample, one process, one
+fresh execution, run once as the last deployment-free segment of the
+campaign (it is deterministic and untimed). The evidence requires PostgreSQL
+connections for every suite (no skipped suite), a passing unmutated control,
+a verified apply and revert of every built mutant, and a per-mutant table
+(status, first detecting suite, all detecting suites) equal to its
+derivation from the driver's report. A surviving mutant is a result, not a
+failure. Mutants in the companion SQL generator, the sidecar binding, and
+the replay lookup need a deployment to be detected and are not in this
+segment and were not run. Results: Table~1 of the paper.
+
+\subsection{Informed adversary (cells \texttt{adversary-informed-v1})}
+\label{sec:e6-protocol}
+
+\textbf{Tiers and cells.} The fixture is a ten-row expense Product with an
+\PAdvSecretBits{}-bit hidden value. Five tiers: \emph{owner-wide} (the owner
+tier, whose task additionally approves the \code{department} column besides
+\code{receipt_no} and \code{amount}, because the owner tier's Release channel
+pages department cells), \emph{owner} (the owner tier under the frozen owner
+grant, \code{receipt_no} and \code{amount} only, where the planner sends no
+department page), \emph{tightened}, \emph{drain} (the owner tier with
+$B_D$ cut to the secret-independent evidence; profile \code{adversary-drain}
+with two never-queried decoy relations), and \emph{tight-$B_Q$} (the drain
+tier with $B_Q=S+2=\PAdvTightQBQ$, where $S$ is the settlements the strategy
+needs on the drain tier, one filler and three settled probes). Each tier runs
+with $k=1$ and $k=2$ tasks: 10 cells. The loosened tier has no informed cell,
+because there the strategy chooses plain bisection, which already recovers
+the value. Under the frozen owner grant the Release channel can be drained
+only through receipt-prefix counts, whose capacity (4.32 and 5.46 bits at
+$k=1,2$) is below plain bisection's, so the simulated strategy keeps plain
+bisection and recovers \PAdvOwnerFrozenInformed{} bits at $k=1$ and $k=2$
+(refusal-channel bound 17.54 and 23.76 bits), and the sealed live runs recovered
+the same \PAdvOwnerFrozenInformed{} bits; with the department column approved
+the same budgets yield all \PAdvSecretBits{} bits, so the grant, not only the
+budgets, decides what the refusal channel yields.
+Table~6 of the paper reports both rows, ``Owner-wide'' and ``Owner
+(frozen)''.
+
+\textbf{One sample.} A task tree of $k$ tasks (the root and delegated
+children); the plan's secret-independent fillers on the root; then threshold
+probes, children first and the root last (a child may query only while the
+root is active, and the root archives at its own last charged attempt). Every
+threshold is chosen from the returned outcome class, the released count, and
+the used and limit counters read before each decision. A separate fresh root
+then runs fixed assumption checks (a whole-scope \code{count(*)} and a
+two-row receipt-prefix count). The strategy's decisions are separated from
+the ledger that answers them: the simulator answers from the structural
+ledger model, the adapter from the real gateway, with the same decision code.
+
+\textbf{Assumptions.} The simulation rests on eight assumptions that reading
+the code did not settle; a live run judges each as confirmed, refuted, or not
+exercised:
+(A1) the empty aggregate (count 0, empty witness) is one Release fact reused
+across thresholds, so only the first settled empty count charges $B_R$;
+(A2) a page of \code{receipt_no} and \code{department} ordered by
+\code{receipt_no} is admitted, releases its rows' receipt and department cells
+not yet released, and charges their row, receipt, and department facts not yet
+charged to Dependency (every visible cell's witness enters Dependency). This is
+the corrected form: the first live run sent a page of \code{department} alone,
+which ordering by an unselected column puts outside the fragment, and the
+model had charged that page no Dependency;
+(A3) receipt-prefix and whole-scope counts charge as modelled;
+(A4) a page's visible rows equal its \code{LIMIT} within the granted rows;
+(A5) no time, rate, or concurrency limit intervenes: every attempt ends
+settled, refused on exposure, or turned away by an archived task (a
+\code{SETTLEMENT_TIMEOUT} or any reply marked \code{terminal_failure} ends the
+run as a terminal failure of that attempt and refutes A5);
+(A6) the row count is learnable with one count costing one Release and one
+Outcome fact;
+(A7) a delegated child signs the parent's full budget vector;
+(A8) a settled single-atom threshold probe costs exactly two Outcome facts
+(the cheaper combined-predicate probe, one Outcome fact, is not exercised).
+
+\textbf{Evidence and validation.} Per attempt: the statement digest, the
+outcome class and code, root-ledger snapshots and charges, latency, the
+counters read before the decision, the recovered interval and bits, the
+simulator's predicted run for the cell with the first divergence, and the
+verdicts on A1--A8. The validator replays the recorded answers through the
+strategy (the adapter must have followed it), recomputes every derived field,
+the prediction, and the verdicts, and requires every refusal to be uncharged.
+It does not require the run to match the prediction: a refuted assumption is
+a sealed result, while a transport, provisioning, or result-verification
+failure fails the sample, which keeps the attempts already made. A
+statement-level gate lowers every statement the planner can send, under each
+tier's grant, through the production lowering, plan compiler, and SQL policy
+before any deployment. The simulator's grid report lists, next to each
+cell, the refusal-channel term $\log_2\sum_{j\le S}\binom{Q}{j}$ of the bound,
+with $Q=k\cdot B_Q$ and $S=\lfloor B_O/2\rfloor$ (Section~\ref{sec:probing-proof});
+the settled answers are not in that column. Simulated results:
+Section~8.5 and Table~6 of the paper; the live run is \PAdvLive.
+
+\subsection{Counter arms and legitimate tasks (experiment \texttt{counter})}
+\label{sec:counter-protocol}
+
+The frozen adaptive trace of the RLS profile runs as 9 sealed cells: three orders (natural, shuffled, novelty-first) times three arms
+(exact set floors, released-row counter, query counter), under the security
+contract (no warmup, three samples, one process). The Release-set-only arm
+stays a pilot cell. Three new cells run \PLegitStatements{} benign statements
+within the granted scope on their own fresh root under each arm: three pages
+of receipt numbers, one listing of all of them, counts of receipts at or above four
+amount thresholds and of all receipts, and the receipt numbers at or above three of
+those thresholds. They return only receipt numbers or counts; they are a
+benign baseline for the counters, not an analyst workload, which is the mart
+workload's eleven tasks (Section~\ref{sec:martload-protocol}). Their a-priori expectation table, generated before execution, admits all
+\PLegitStatements{} under the row and query counters and
+\PLegitExactAdmitted{} under the exact arm, whose Dependency floor the three
+pages already fill. The adapter and validator pin both traces like the
+comparator trace. There is no sealed accounting-off arm: it would need a
+deployment kind without ordinals, which the protocol does not have, so the
+accounting-off ablation runs as a pilot: the common path takes
+\PAblationCommonPct{} of the governed server time (median of the
+accounting-free arm over median of the governed arm, one fresh deployment per
+arm, 10 novel samples per cell). S1/SF1 and S6/100k-x16 are all this
+ablation can measure. S2/SF10 joins two Products, and the gateway admits a
+multi-Product plan only under an exposure profile with fact accounting (V2 to
+V5); the twin Catalog has none, so every S2/SF10 request of the
+accounting-free arm is refused before execution with
+\code{SQL_NOT_LOWERABLE} (reason
+\code{RELATIONAL_EXPOSURE_PROFILE_UNSUPPORTED}). This is a property of the
+arm, not a failure: S2 has no accounting-free counterpart. Results: Table~2 of the paper.
+
+\subsection{Naive-ledger pairing (experiment \texttt{naiveledger})}
+\label{sec:naive-protocol}
+
+A deployment-free experiment at the ledger level only (contract
+\code{ledgerpair}: 2 warmups, 10 samples, one process). \emph{Outcome cells}
+($10^4$, $10^5$, $10^6$): one sample settles the same deterministic
+Outcome-hash footprint through the production V5 Outcome-set ledger (radix
+difference, union, and persistence) and through the naive ledger (one
+PostgreSQL row per fact, novelty by insert conflict) in one fresh Control
+PostgreSQL: a history of $N$ facts, a candidate of $N$ facts half in the
+history (budget $1.5N$, admitted), and one fresh probe (refused).
+\emph{Bitmap cells} ($10^4$, $10^5$, $10^6$, each at 0 and 100\% overlap):
+one sample compiles and publishes a real ordinal snapshot dictionary of
+$2N+1$ rows and settles a history of $N$ rows (Release: their cells;
+Dependency: their row facts), a candidate of $N$ rows (limit exactly history
+plus novelty, admitted), and one fresh probe (refused) through the gateway's
+Control settlement entry point, and the same facts through the naive ledger.
+A sample passes if both ledgers reproduce the fixture's novelty and decisions,
+the production head's stored set digests equal the model unions' digests, and
+the naive sets read back have the same digests. Each sample records each
+ledger's candidate settlement latency, stored rows or objects and bytes,
+novelty, and decisions. The bitmap cells charge $N$ Release and $N$ Dependency facts per candidate
+(the naive ledger inserts $2N$ rows) and time the whole Control settlement
+transaction in process. Results: Table~2 of the paper.
+
+\subsection{Throughput under an ample budget (experiment \texttt{throughput})}
+\label{sec:throughput-protocol}
+
+Contract \code{throughput}: one warmup round and 10 measured rounds per cell,
+one process; one sample is one concurrent round. Cells: eight combinations of
+$K$ roots and $N$ contenders per root, from one root with 10 contenders to four
+roots with 50, times three modes
+(\emph{disjoint}, \emph{identical}, \emph{disjoint with up to three
+resubmissions}): 24 cells on the benign-x4 Products. Every request has the
+same statement shape, \code{SELECT amount FROM final_v5_result_heavy WHERE
+row_id = }$r$, so the cells measure settlement throughput and contention
+under one shape, not a mix of tasks. Every round provisions
+fresh roots ($K$ roots with $N$ delegated contenders each), so no round
+inherits a head, ledger, or budget; all $K\cdot N$ calls are released together
+by a start barrier, and the drain runs from the release to the last return;
+disjoint contender $i$ reads row $b+i$ and identical contenders read row
+$b+1$, with $b$ advanced per round so that no two rounds of a deployment send
+the same statement; the nested overlap is dropped; the resubmitting mode
+resubmits a \code{CONFLICT} under a fresh request identifier up to three times
+after a 50--150~ms jittered pause; p50 and p95 are Type-7 quantiles over the
+pooled requests of a cell's measured rounds. Definitions: a novel request is a
+settled request that charged a fact; settled and novel requests per second
+are counts over the round's drain; a \code{CONFLICT} is a request whose final
+attempt returned that code. Every round asserts exactly $K\cdot N$ requests,
+each (root, contender) once; \code{CONFLICT}s uncharged and only after the
+permitted resubmissions; one returned row per settled request; disjoint rows
+all novel with equal charges; exactly one novel settlement per root in
+identical rounds; and, per fresh root, a ledger that moves by exactly the
+summed charges of its settled requests and a head epoch that advances once
+per novel settlement. Any refusal other than \code{CONFLICT}, including a
+settlement-deadline failure (which returns its own terminal code,
+Section~4.3 of the paper), or a call that does not complete,
+fails the sample. The \code{CONFLICT} rate is reported pooled over three
+deployments and ten rounds with numerator and denominator. Results: Table~4
+of the paper.
+
+\section{Descriptive Baseline Contrast}
+
+For one grouped sum/count fixture, Table~\ref{tab:baselines} reports six
+descriptive accounting baselines. Their units differ, so the table is not a
+ranking. It demonstrates why row count alone misses dependency facts and why
+history is required for zero incremental replay.
+
+\begin{table}[t]
+\centering
+\caption{Charges for one auditable fixture, not performance results.}
+\label{tab:baselines}
+\small
+\begin{tabular}{lr}
+\toprule
+Baseline & Charge \\
+\midrule
+Query count & \BaseQueryCount{} \\
+Returned rows & \BaseRows{} \\
+Serialized bytes & \BaseBytes{} \\
+Weighted cells & \BaseCells{} \\
+Provenance without history & \BaseNoHistory{} \\
+Full, first execution $(r,i)$ & \BaseFirst{} \\
+Full, replay $(r,i)$ & \BaseReplay{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{ProvSQL Base-Tuple Cross-Check (Pilot)}
+\label{sec:provsql-leaves-supp}
+
+The oracles of Q1 are written from our own specification. One check is not:
+ProvSQL~\cite{senellart2018provsql} computes its own provenance circuit for
+the same statement inside PostgreSQL. A pilot on this host (profile
+\code{provsql-nonce-join}, one deployment) expands, in each of
+\PProvsqlLeafCells{} cells of 1k, 10k, and 45k orders, every input gate of the
+ProvSQL circuit to the base tuple it stands for, maps those tuples to row
+facts, and compares that set with the independent oracle's row-fact set by
+digest. The cells have \PProvsqlLeafGatesOneK{}, \PProvsqlLeafGatesTenK{},
+and \PProvsqlLeafGatesMax{} input gates; \PProvsqlLeafUnmapped{} gates are
+unmapped, and the two sets are equal in every cell. It is a pilot, not a
+sealed cell.
+
+\section{Daily Publication and Retained-Publication Routing}
+\label{sec:rq5-supp}
+
+Publication retention follows live root references. The current epoch and any
+older epoch with a live root retain complete HOT, COLD, sidecar, and dictionary
+artifacts locally. After the last bound root terminates, COLD payloads may move
+to audit object storage, while manifests, digests, receipts, and audit-chain
+evidence remain for the policy audit period. Local artifacts and replay entries
+may be reclaimed only after both the last reference and retention deadline.
+The prototype does not evaluate archival bandwidth or automated collection.
+
+\textbf{Offline publication campaign.}
+The source-controlled campaign builds four \RQFiveRows-row,
+\RQFiveFacts-Fact publications from a deterministic, TPC-H-shaped fixture; it
+is not an official TPC-H benchmark. Day~0 is the base. Relative to its
+predecessor, Day~1 updates the sorted-prefix 3,450 rows (1\%), Day~2 updates
+17,250 rows (5\%), and Day~3 updates the sorted-prefix 34,500 rows (10\%),
+deletes the terminal 3,450 base rows (1\%), and inserts the next 3,450-key range
+(1\%). Thus the schedule is exact and reproducible, rather than a claim about
+randomly distributed production changes.
+
+For each day, one excluded calibration run obtains the candidate digests and
+constructs the exactly bound approved input; it is neither a timed build nor a
+human-approval measurement. The subsequent \RQFiveBuildRunsPerDay{} measured
+cycles each invoke the production offline build, strict verifier, and
+receipt-bound activation path. Verification reads the artifact directory from
+a read-only mount and streams the manifest, HOT, COLD, and sidecar; activation
+accepts the same artifact plus the exact verification receipt and receipt
+SHA-256. Table~\ref{tab:rq5-publications-supp} reports Type-7 summaries over
+those measured runs only. ``Cycle max'' is the largest per-sample sum of the
+three phase wall times, not elapsed pipeline or publication-calendar time.
+
+\begin{table}[t]
+\centering
+\caption{Offline publication results (evidence group RQ5). Build columns are p50/p95; verify and
+activate are p50. All times are seconds and artifact size is GiB.}
+\label{tab:rq5-publications-supp}
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Publication & Change from predecessor & \multicolumn{2}{c}{Build} & Verify & Activate & Cycle max & Artifact \\
+ & & p50 & p95 & p50 & p50 & & \\
+\midrule
+Day 0 & base & \RQFiveDayZeroBuildMedianS{} & \RQFiveDayZeroBuildTailS{} &
+  \RQFiveDayZeroVerifyMedianS{} & \RQFiveDayZeroActivateMedianS{} &
+  \RQFiveDayZeroCycleMaxS{} & \RQFiveDayZeroArtifactGiB{} \\
+Day 1 & 1\% update & \RQFiveDayOneBuildMedianS{} & \RQFiveDayOneBuildTailS{} &
+  \RQFiveDayOneVerifyMedianS{} & \RQFiveDayOneActivateMedianS{} &
+  \RQFiveDayOneCycleMaxS{} & \RQFiveDayOneArtifactGiB{} \\
+Day 2 & 5\% update & \RQFiveDayTwoBuildMedianS{} & \RQFiveDayTwoBuildTailS{} &
+  \RQFiveDayTwoVerifyMedianS{} & \RQFiveDayTwoActivateMedianS{} &
+  \RQFiveDayTwoCycleMaxS{} & \RQFiveDayTwoArtifactGiB{} \\
+Day 3 & 10\% update; 1\% insert/delete & \RQFiveDayThreeBuildMedianS{} &
+  \RQFiveDayThreeBuildTailS{} & \RQFiveDayThreeVerifyMedianS{} &
+  \RQFiveDayThreeActivateMedianS{} & \RQFiveDayThreeCycleMaxS{} &
+  \RQFiveDayThreeArtifactGiB{} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+All \RQFiveTotalBuildRuns{} measured cycles satisfy the declared five-minute
+local daily-cycle gate; the observed maximum is \RQFiveMaxCycleS{}~s. The
+largest recorded builder peak is \RQFiveBuilderPeakGiB{}~GiB. The largest
+measured HOT artifact is \RQFiveHotArtifactMiB{}~MiB, well below the
+compiler's 2~GiB total-artifact and 1024~MiB HOT limits. The memory value is the direct
+offline compiler child process's Linux \code{VmHWM}, sampled at 1~ms; it is not
+a cgroup, PostgreSQL, page-cache, swap, or full-system peak. It exceeds the
+configured builder envelope; this run instead has a 6~GiB Compose
+phase-container declaration, but no retained cgroup \code{memory.max}, peak,
+swap, or OOM record. Timings similarly
+exclude Compose/container startup, orchestration, and calibration, and sum
+three non-contiguous child intervals. The OS and PostgreSQL caches were not
+reset, so these are sequential warm operational-path measurements. The compact
+evidence pack retains manifests, receipts, byte counts, and transport digests
+but omits HOT/COLD/sidecar payload bytes; consequently a fresh clone can verify
+the retained chain but cannot independently re-hash those omitted payloads.
+
+\textbf{Online transition campaign.}
+This is a separate \RQFiveRows-row campaign over four retained,
+Catalog-bound enforcement-layer services and frozen PostgreSQL snapshots, sharing an
+isolated Control database. An experiment-only approval-time router changes
+which concrete service new root approvals select; it neither adds a query-time
+\code{latest} alias nor measures a production router. Table~\ref{tab:rq5-online-supp}
+therefore scopes switch latency to that pointer operation, while first-query
+and replay timings cover the public query path on the newly selected retained
+service.
+
+\begin{table}[t]
+\centering
+\caption{Client-wall transition measurements (ms; evidence group RQ5). Aggregate rows use
+Type-7 summaries over the \RQFiveTransitions{} transitions.}
+\label{tab:rq5-online-supp}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Transition & Router switch & First query & Replay \\
+\midrule
+Day 0 $\rightarrow$ Day 1 & \RQFiveDayZeroToOneSwitchMS{} &
+  \RQFiveDayZeroToOneFirstQueryMS{} & \RQFiveDayZeroToOneReplayMS{} \\
+Day 1 $\rightarrow$ Day 2 & \RQFiveDayOneToTwoSwitchMS{} &
+  \RQFiveDayOneToTwoFirstQueryMS{} & \RQFiveDayOneToTwoReplayMS{} \\
+Day 2 $\rightarrow$ Day 3 & \RQFiveDayTwoToThreeSwitchMS{} &
+  \RQFiveDayTwoToThreeFirstQueryMS{} & \RQFiveDayTwoToThreeReplayMS{} \\
+\midrule
+p50 & \RQFiveSwitchMedianMS{} & \RQFiveFirstQueryMedianMS{} &
+  \RQFiveReplayMedianMS{} \\
+p95 & \RQFiveSwitchTailMS{} & \RQFiveFirstQueryTailMS{} &
+  \RQFiveReplayTailMS{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The validator derives \RQFiveChecksPassed{}/\RQFiveChecksTotal{} passing checks
+from raw digests and response fields rather than accepting asserted pass flags.
+For every transition it checks: (1) the pre-existing root keeps the old
+publication and its before/after result equals the direct old-snapshot oracle;
+(2) a newly approved root binds the target publication and equals its direct
+oracle; (3) the old root-ledger digest is unchanged across the switch and new
+traffic; (4) the target publication's first request has a distinct cache key
+and is not a semantic replay, while a distinct second request reuses that key
+and is a semantic replay; and (5) a delegated child's persisted root, parent,
+and publication bindings agree with the target root. These checks support only
+the experiment's retained-service routing model; they do not establish
+single-service hot swapping, multi-node routing, or online snapshot building.
+Because the new publication necessarily uses a new approved root and TaskID is
+also a key component, condition~(4) establishes end-to-end cache non-reuse; it
+does not isolate the publication digest's causal contribution. The separate
+key-construction audit verifies the Catalog/schema/dictionary-set components.
+
+
+\section{Broad SQL Result-Equivalence Stress Test}
+
+This section reports a campaign intentionally separated from the paper's
+exposure-invariance evidence.  It asks only whether each generated
+PostgreSQL rewrite returns the same rows as its baseline.  Most templates lie
+outside FactGate's closed structured-plan algebra; therefore the campaign does
+\emph{not} establish equal release FactSets, equal positive-output-dependency
+FactSets, equal incremental charges, or online compiler coverage.
+
+The generator instantiates \RQTwoTemplates{} structural templates over 128
+predicate scenarios and a 12-row fixture.  It emits \RQTwoPairs{} attempts,
+collapses SQL whitespace, hashes each ordered statement pair and the sorted
+pair set, rejects duplicate normalized pairs, and executes all
+\RQTwoUnique{} unique pairs on PostgreSQL~16. Expected rows come from an
+independent Go fixture evaluator.  The templates cover predicate reordering,
+derived projection, CTE pushdown, De Morgan rewriting, correlated
+\code{EXISTS}, a one-row \code{VALUES} join, and two page partitions.
+
+\begin{table}[h]
+\centering
+\caption{Supplementary result-equivalence campaign.}
+\small
+\begin{tabular}{L{0.58\columnwidth}r}
+\toprule
+Measure & Result \\
+\midrule
+Generated attempts & \RQTwoPairs{} \\
+Unique normalized pairs executed & \RQTwoUnique{} \\
+Structural templates & \RQTwoTemplates{} \\
+Result mismatches & \RQTwoMismatches{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The source-controlled report retains every pair signature, the pair-set
+SHA-256, PostgreSQL version, oracle fixture digest, differential and
+metamorphic check counts, and statement count.  These controls make the stress
+test reproducible without enlarging its evidentiary meaning. The rewrite
+evidence the paper cites in Q1 rests instead on the closed-language
+FactSet/charge checks.
+
+\section{Generated-Plan Differential Campaign}
+\label{sec:generated-supp}
+
+\filepath{evaluation/generatedalgebra} draws random fixtures (an
+\code{expenses} relation of \GeneratedRowsMin{}--\GeneratedRowsMax{} rows
+with text, numeric, and bigint fields and occasional NULLs, and a
+\code{departments} dimension) and random plans in the closed fragment:
+selections with one or two three-valued conjuncts (equality and
+inequality on text and numeric fields), projections, the
+departments--expenses equijoin, grouped aggregates (\code{count(*)},
+\code{count(distinct)}, \code{sum}, \code{min}, \code{max}, exact
+\code{avg}, with the group key visible or hidden, optionally under a
+\code{HAVING} predicate on an aggregate output), global aggregates, and
+pages over the canonical order. As in the Gateway, the production
+evaluation restricts a grouped plan's input to the rows of its returned
+groups before annotating, and the reference witnesses each group row's key
+cell accordingly. Each plan is
+evaluated by the retired V2 algebra (\code{internal/exposure}), the production
+derivation when the campaign was first run, and by a reference evaluator
+written from the operator rules of
+Section~\ref{sec:rules-supp} in the semantic-fact vocabulary of the hand-case (RQ1)
+oracle (\code{evaluation/exposureoracle}, which imports no production
+package): base-row and base-cell facts for surviving rows, predicate and
+join-key cells in the dependency footprint, and derived facts whose witness
+commitments are recomputed from the members. Result and Dependency sets must
+agree fact for fact, every production FactID hash must equal the reference
+hash of its semantic fact, and for projection plans the union of the
+single-field projections and the union of a page partition must equal the
+complete query. Seed \GeneratedSeed{}, \GeneratedPlans{} plans
+(\GeneratedProjectPlans{} projections, \GeneratedGroupPlans{} grouped and
+\GeneratedGlobalPlans{} global aggregates; \GeneratedJoinPlans{} with a
+join, \GeneratedSelectPlans{} with a selection, \GeneratedPagePlans{} paged):
+\GeneratedMismatches{} set mismatches, \GeneratedHashMismatches{} hash
+mismatches, \GeneratedSplitChecks{} split checks and \GeneratedPageChecks{}
+page checks passed, \GeneratedReleaseFacts{} Result and
+\GeneratedDependencyFacts{} Dependency Facts compared (results digest
+\GeneratedResultsDigest{}; \code{make eval-generated-algebra}).
+
+The reference follows the V5 definition of the grouped \code{COUNT(*)}
+witness (Section~\ref{sec:rules-supp}). V2 is checked strictly against its
+own documented definition (the same reference with the group-key cell folded
+into that witness), and the campaign counts separately where the two
+definitions differ, failing if they differ anywhere else: they differ on
+\PGenCountStarPlans{} plans, by \PGenCountStarFacts{} grouped \code{COUNT(*)}
+Result facts of the \GeneratedReleaseFacts{} compared, with identical
+Dependency sets (\filepath{evaluation/generatedalgebra/results-v5-count-star-witness.json}).
+The digest-bound \filepath{results.json} that the macros above recompute was
+produced with the earlier reference that imitated V2; its plan, fact, and
+check counts equal those of the new file. The deployed V5 derivation is
+checked against the same reference by the V5 derivation differential over
+\PMutVDerivePlans{} generated single-Product plans
+(Section~\ref{sec:mutation-protocol}). The campaign covers the algebra, not
+the Gateway path; unions and nested Views are not generated.
+
+\section{TPC-H Lowerability of the Closed Fragment}
+\label{sec:tpch-lowerability-supp}
+
+To quantify the closed fragment against a standard ad-hoc analytical workload,
+the 22 TPC-H query templates (validation substitution parameters, hand
+transcribed; TPC-derived, not an official run) were lowered through the
+production \code{internal/sqllowering} package against a synthetic eight-table
+Catalog exposing every TPC-H column with \code{count}, \code{sum}, \code{min},
+\code{max}, and \code{avg} approved
+(\filepath{evaluation/tpchlowerability},
+results digest \TPCHResultsDigest{}). As written,
+\TPCHLowerableAsWritten{} of \TPCHQueries{} lower; \TPCHCommaJoinQueries{}
+stop at the comma-join FROM shape, which the lowerer marks
+retryable-after-rewrite. After the one purely syntactic normalization of those
+comma joins to explicit \code{JOIN ... ON}, \TPCHLowerableExplicitJoin{} lower;
+Table~\ref{tab:tpch-lowerability} lists the first semantic rejection per
+query. The lowerer stops at the first rejection, so each row names the first
+construct met, not every unsupported one. The result is a boundary statement,
+not a deficiency the paper claims to close: the fragment serves governed
+reporting Products, and TPC-H's subqueries, arithmetic inside aggregates
+and projections, non-literal comparisons, and multi-product pagination are
+outside it.
+
+\begin{table}[t]
+\centering
+\caption{First rejection reason of each TPC-H template after explicit-join
+normalization.}
+\label{tab:tpch-lowerability}
+\footnotesize
+\begin{tabular}{llrp{0.2\textwidth}}
+\toprule
+Construct & Reason code & Queries & TPC-H \\
+\midrule
+\LowerabilityTPCHTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{SSB Lowerability: a Star-Schema Reporting Workload}
+\label{sec:ssb-lowerability-supp}
+
+The same procedure was applied to a reporting/BI workload: the
+\SSBQueries{} Star Schema Benchmark queries (Q1.1--Q4.3, hand transcribed;
+SSB-derived, not an official run) against a synthetic five-table star
+Catalog (\code{lineorder}, \code{customer}, \code{supplier}, \code{part},
+\code{dwdate}) exposing every column with the admitted aggregates
+(\filepath{evaluation/ssblowerability}, results digest \SSBResultsDigest{}).
+As written, \SSBLowerableAsWritten{} of \SSBQueries{} lower
+(\SSBCommaJoinQueries{} stop at the comma-join FROM shape); after explicit
+\code{JOIN ... ON} normalization, \SSBLowerableExplicitJoin{} lower
+(\SSBLoweredQueries{}: four-source star joins with a grouped \code{SUM}),
+so multi-source star joins are inside the fragment at the lowerer.
+Table~\ref{tab:ssb-lowerability} names the first rejection of the others:
+arithmetic inside the aggregate (\code{lo_extendedprice * lo_discount},
+\code{lo_revenue - lo_supplycost}; \SSBArithmeticAll{} queries, each
+over a multi-product join, which the single-Product derived-cell rule does
+not cover), an
+\code{OR} disjunction in \code{WHERE} (\SSBDisjunctionQueries{}),
+\code{ORDER BY} on an aggregate alias (\SSBOrderByQueries{}), and
+\code{BETWEEN} over text literals. Derived measures would have to be
+published as Product columns (or admitted as multi-Product typed arithmetic,
+which changes the Dependency rule) for the profit and discounted-revenue queries to lower;
+this is a boundary statement, not a deficiency the paper claims to close.
+
+\begin{table}[t]
+\centering
+\caption{First rejection reason of each SSB query after explicit-join
+normalization.}
+\label{tab:ssb-lowerability}
+\footnotesize
+\begin{tabular}{llrp{0.17\textwidth}}
+\toprule
+Construct & Reason code & Queries & SSB \\
+\midrule
+\LowerabilitySSBTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Agent-Written Workload Lowerability}
+\label{sec:agent-workload-supp}
+
+To test the fragment on SQL not written by the authors, an off-the-shelf LLM
+assistant (Claude, invoked through Claude Code as a text-to-SQL agent) was
+given only the campaign Products as \code{describe_data_product} exposes them
+(fields, types, entity keys, approved aggregates and operators;
+\filepath{evaluation/agentworkload/products.md}) and \AgentWorkloadQueries{}
+natural-language reporting questions over the expense, orders/line-item, and
+result-heavy Products (\filepath{questions.md}), and asked for one
+PostgreSQL statement per question with no hint of the closed fragment. Its
+statements were lowered unedited through the production lowerer
+(results digest \AgentWorkloadResultsDigest{}):
+\AgentWorkloadLowerable{} of \AgentWorkloadQueries{}
+(\AgentWorkloadLowerablePct\%) lower as written, including grouped
+aggregates, two-source equijoins, and multi-column filters.
+Table~\ref{tab:agent-workload} names the first rejection of the others:
+a scalar function such as \code{to_char} in the projection
+(\AgentWorkloadFunctionQueries{}), division or a scalar subquery inside a
+derived projection (\AgentWorkloadArithmeticQueries{}), a comparison whose right-hand side is
+a column, an expression, or a scalar subquery rather than a literal
+(\AgentWorkloadLiteralQueries{}), a \code{BETWEEN} predicate
+(\AgentWorkloadPredicateQueries{}; the statement, Q10, also has a \code{LIKE}
+conjunct, which the fragment admits), an \code{OR} disjunction
+(\AgentWorkloadDisjunctionQueries{}), a \code{LEFT JOIN}
+(\AgentWorkloadOuterJoinQueries{}), and \code{LIMIT} over a join
+(\AgentWorkloadPaginationQueries{}). \code{HAVING}, \code{SELECT *},
+exact-numeric \code{AVG}, and \code{COUNT(DISTINCT)} were rejected by the
+first pass of this study; their Dependency rules already existed (Select's
+above the group, the Product's column list, SUM/COUNT's argument column) and
+the lowerer, compiler, algebra, and oracle now admit them. A later pass
+added the derived-cell rule, admitting single-Product exact-typed
+$\{+,-,\times\}$ arithmetic projections; that is where the
+\AgentWorkloadLowerable{} of \AgentWorkloadQueries{} stands.
+Table~\ref{tab:constructs-supp} classifies the constructs still rejected:
+those whose Dependency rule already exists in the fragment (engineering
+gaps) and those that would need a new rule (fundamental to the accounting).
+The questions were written by the authors; the SQL was not; no rewrite loop
+was run.
+
+\subsection{Held-Out Agent-Written Workload (Frozen Language)}
+\label{sec:heldout-supp}
+
+The workload above is a development set: \code{HAVING}, exact \code{AVG},
+\code{COUNT(DISTINCT)}, and derived cells were admitted after its first
+pass, so its \AgentWorkloadLowerablePct\% measures fit after adaptation.
+To measure fit without adaptation, \HeldoutQueries{} new questions over the
+same three Product families, in the same style and Product mix (20 expense,
+8 orders/line-item, 7 result-heavy, 5 mixed), were written and committed
+(\filepath{evaluation/agentworkload-heldout/questions.md}, digest
+\HeldoutQuestionsDigest{}, commit \HeldoutFreezeCommit{}) before any SQL was
+generated, with the language and lowerer frozen from that commit on. The same
+off-the-shelf assistant (Claude via headless Claude Code, one call per
+question, given only the unchanged product sheet and the question, no hint of
+the fragment, output unedited) wrote one statement each; the frozen lowerer
+admits \HeldoutLowerable{} of \HeldoutQueries{} (\HeldoutLowerablePct\%;
+results digest \HeldoutResultsDigest{}). Table~\ref{tab:heldout-supp} names
+the first rejection of the rest.
+
+Of the \HeldoutRejected{} rejections, \HeldoutEngineeringGaps{} are
+engineering gaps whose Dependency rule already exists: typed date literals
+(\code{DATE '2026-04-01'}), which the literal parser does not yet spell;
+\code{to_char}/\code{date_trunc} bucketing, which the product sheet handed to
+the agent advertises as allowed functions although the closed fragment has no
+scalar-function rule (a sheet/lowerer mismatch this study exposed; the sheet
+likewise advertises \code{/}); and the alias rules (a derived projection
+needs an alias, a \code{HAVING} or \code{ORDER BY} aggregate must be
+selected). \HeldoutNewRule{} need a new rule (column-to-column and
+arithmetic comparisons, division and conditional arithmetic in projections,
+a correlated subquery), and \HeldoutAgentDefects{} statement failed to parse
+because the assistant appended prose to its SQL. The held-out rate is the
+number to cite for generalization; the development-set rate is not.
+
+The rate answers one of three questions that should not be merged.
+\emph{Expressibility}, whether the fragment has some statement for the
+question, is not measured: a rejection shows that the agent's one spelling is
+outside the fragment, not that no admitted spelling exists, and no rewrite
+loop was run. \emph{Generation}, whether an unaided agent writes an admitted
+statement at its first attempt, is what the \HeldoutLowerablePct\% measures,
+and the instrument confounds it: \HeldoutSheetAdvertised{} of the
+\HeldoutRejected{} first rejections fall on a construct the product sheet
+lists as allowed (\code{to_char}, \code{date_trunc}, \code{/}), so they
+fall on a wrong instruction as well as on the language boundary. The rerun
+below compares the original sheet with one that drops the three false
+statements, with the model, the prompt template and the lowerer held fixed;
+it does not apportion the rejections among their causes. \emph{Correctness},
+whether an admitted statement answers its question, is not measured either:
+the \HeldoutLowerable{} admitted statements were lowered, not executed, and
+none was graded against a reference answer. The figure is an admission rate
+of first-attempt statements, not a task-completion rate.
+
+\paragraph{The sheet's share (pilot)}
+To compare the two sheets, the same \HeldoutQueries{} questions
+were generated again in two arms that differ only in the sheet: the original
+one, and one with its two false lines corrected (the expense Products lose
+\code{date_trunc}, \code{to_char} and \code{/}; nothing is added, so the
+agent still gets no hint of the fragment). Both arms use the model of the
+held-out run (\SheetModel{}), one fixed prompt, \SheetReps{} repetitions,
+unedited output and the frozen lowerer: \SheetStatements{} statements, no
+harness retry; design, priors and stop rule were committed before generation
+(\filepath{evaluation/agentworkload-heldout-sheet/README.md}, results digest
+\SheetResultsDigest{}). The generation script of the held-out run was not
+retained, so the original arm repeats its condition under a new prompt and
+client version rather than replaying it; it admits \SheetOriginalAdmitted{}
+of \HeldoutQueries{} in its three repetitions (the held-out run:
+\HeldoutLowerable{}), which is also the first measurement of generation
+noise: \SheetOriginalUnstable{} questions are admitted in some repetitions
+and not in others.
+
+With the corrected sheet, the outputs whose first rejection falls on one of
+the three removed constructs drop from \SheetOriginalAtRemoved{} to
+\SheetCorrectedAtRemoved{} per repetition. That counts first rejections, not
+uses: a statement can contain such a construct and be rejected elsewhere
+first. Of the \SheetSevenStatements{} statements written in the two arms for
+the \HeldoutSheetAdvertised{} questions that the held-out run rejected at an
+advertised construct, \SheetSevenAdmitted{} are admitted as generated, and
+\SheetSevenAdmittedUnfenced{} with an enclosing code fence removed (the post
+hoc view below). In the corrected arm these statements are first rejected on
+a typed date literal, a cast or an arithmetic projection, or do not parse;
+the fragment has no rule for bucketing a date or for division. For these
+questions the place of first rejection changed in this generation while no
+output became admitted as generated; that does not show that the sheet has
+no effect on their chance of admission.
+
+The corrected arm admits \SheetCorrectedAdmitted{} of \HeldoutQueries{}
+(\SheetCorrectedTotal{} of \SheetArmStatements{} statements) against
+\SheetOriginalTotal{} of \SheetArmStatements{} for the original arm. In both
+arms \SheetFencedRange{} statements per repetition fail to parse only
+because the agent wrapped its SQL in a Markdown code fence despite the
+prompt; with an enclosing fence removed and nothing else changed (a post hoc
+view that is not part of the frozen design, digest \SheetPosthocDigest{})
+the arms admit \SheetOriginalUnfenced{} and \SheetCorrectedUnfenced{}. Split
+by Product family in that view, the \SheetExpenseQuestions{} questions over
+the expense Products give \SheetOriginalUnfencedExpense{} against
+\SheetCorrectedUnfencedExpense{} and the others
+\SheetOriginalUnfencedOther{} against \SheetCorrectedUnfencedOther{}. The
+split is descriptive only: every prompt contains the whole sheet, so the
+questions over the other Products also received the changed text and are
+not an untreated control. \SheetGainedEveryRep{} question is gained in every
+repetition (\SheetGainedEveryRepNames{}, a \code{HAVING} aggregate the agent
+now also selects); none is lost in every repetition.
+
+Reading. In this two-arm, three-repetition pilot, correcting the three false
+statements reduced the outputs whose first rejection falls on those
+constructs; the admitted total moved from \SheetOriginalTotal{} to
+\SheetCorrectedTotal{} of \SheetArmStatements{}; and the statements written
+for the \HeldoutSheetAdvertised{} questions concerned stayed at
+\SheetSevenAdmitted{} of \SheetSevenStatements{} admitted
+(\SheetSevenAdmittedUnfenced{} with fences removed). Correcting these three
+statements alone therefore did not remove the main rejections observed here.
+The pilot does not bound the sheet's effect and does not separate the
+contributions of the sheet, of generation randomness, and of whether the
+questions are expressible in the fragment at all. Of the priors, the
+corrected arm's rejections on the removed constructs (expected 0--3 per
+repetition) held; the original arm was expected at 19--25 and two
+repetitions gave 18; the median difference was expected between 0 and $+4$
+and is $+\SheetMedianDiff{}$. The $+6$ written beforehand as the sign of a
+dominant sheet effect was a decision threshold for this study, not a
+statistical bound, and staying below it is not evidence that the effect is
+small. One prior
+was wrong in its mechanism: the two year-filter questions were expected to
+become admissible as date ranges, and the agent wrote typed \code{DATE}
+literals, which the fragment rejects. The fence defect was not anticipated:
+unparsable output, nearly all of it fenced, is the largest single rejection
+class of every repetition here and appeared once in the held-out run. As
+before,
+this is admission only; no statement was executed and no answer graded.
+
+\begin{table}[t]
+\centering
+\caption{Held-out agent-written workload: first rejection reason per
+statement (frozen lowerer).}
+\label{tab:heldout-supp}
+\small
+\begin{tabular}{lrl}
+\toprule
+Reason code & Count & Statements \\
+\midrule
+\HeldoutReasonTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Closure of the Fragment for a Governed Reporting Tier, and a Design Path}
+\label{sec:closure-supp}
+
+The fragment is not a subset of ad-hoc SQL chosen for convenience; it is
+closed under the operations a governed reporting tier performs on published
+Products. Such a tier serves curated Products with attested stable keys, so
+every join a report needs is an equi-join on those keys (connected graphs of
+2--16 roles are admitted); measures are published as Product columns, so
+derived measures that TPC-H and SSB compute inline
+(\code{lo_extendedprice * lo_discount}) become columns or single-Product
+exact derived cells; reporting filters are literal comparisons on published
+fields; and reporting aggregation is grouping with the admitted aggregates,
+\code{HAVING}, bounded union, and pagination. Under these operations the
+fragment is closed: every term built from admitted terms by an admitted
+operator is again admitted, and every such term has a total Dependency rule.
+What the fragment excludes is what a reporting tier delegates upstream to
+ETL (arbitrary expressions, subqueries, outer joins that materialize absence)
+or forbids (comparisons of one Product's cell with another's).
+
+Three excluded constructs dominate the rejections of all workloads and each
+has a rule sketch consistent with the algebra:
+\begin{itemize}
+\item \textbf{\code{OR} (disjunctive witnesses).} $b_1\vee b_2$ keeps a row
+when either disjunct is $\mathsf T$; its Dependency footprint is the
+predicate cells of every \emph{satisfied} disjunct (positive-output rule),
+merged by alternative union/max, and its Outcome atoms are those of both
+disjuncts plus a composite binding the disjunction. Conservation follows the
+union-distinct argument: one query per disjunct settles the same support.
+\item \textbf{Non-literal comparisons (two-cell atoms).} $a\;op\;b$ over two
+fields reads both cells, so both enter the footprint; the Outcome atom binds
+both field identities and no literal, so varying the compared pair is a new
+atom while re-spellings are not.
+\item \textbf{Outer joins (null-extended rows).} A preserved row without a
+match carries the preserved side's support only; null-extended cells release
+nothing and depend on nothing, and the row identity binds the absence of a
+match so that a later inner-join re-issue is a distinct Outcome.
+\end{itemize}
+Each sketch keeps $\operatorname{support}(W)=S$, the representation-closure
+induction, and the base-ledger conservation argument; none is implemented or
+evaluated here.
+
+\begin{table}[t]
+\centering
+\caption{Rejected constructs across the TPC-H, SSB, and agent-written
+workloads: whether admitting them is an engineering gap (existing
+Dependency rule applies) or needs a new rule.}
+\label{tab:constructs-supp}
+\small
+\begin{tabular}{p{0.27\textwidth}lp{0.42\textwidth}}
+\toprule
+Construct & Class & Dependency rule \\
+\midrule
+scalar functions in projections & engineering (per function) & the argument columns; only attested deterministic functions \\
+division / multi-source arithmetic & new rule & the single-Product exact $\{+,-,\times\}$ case is admitted as derived cells; division's scale semantics and cross-source expressions remain open \\
+comparison to a column, expression, or subquery & new rule & two-cell predicate atoms; a scalar subquery is a nested effect \\
+\code{OR} in \code{WHERE} & new rule & disjunctive witnesses: predicate-cell facts per satisfied disjunct \\
+\code{BETWEEN} over text & new rule & collation-dependent range atoms \\
+outer joins & new rule & null-extended rows have no matching witness \\
+subqueries, \code{LIMIT} over joins & new rule & nested effects and multi-product page order \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{First rejection reason of each agent-written statement. Q10's
+\code{WHERE} clause has a \code{BETWEEN} and a \code{LIKE} conjunct;
+\code{LIKE} is admitted (held-out q10 and q34 lower with it), so the rejected
+construct is \code{BETWEEN}.}
+\label{tab:agent-workload}
+\small
+\begin{tabular}{llrl}
+\toprule
+Construct & Reason code & Count & Statements \\
+\midrule
+\AgentWorkloadReasonTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Budget Calibration, Receipts, and Failure Semantics}
+\label{sec:supp-receipts-archetypes}
+
+\textbf{Excluded constructs and typing judgment of the core syntax.}
+No implicit SQL construct is hidden in $e$: outer joins, difference,
+negation beyond the listed scalar predicates, windows, recursion,
+subqueries, volatile functions, and \code{UNION ALL} are not terms. The
+partial judgment $\Pi\vdash e:\Gamma$ enforces child-local fields,
+role-disjoint typed joins, identical distinctable union schemas, typed
+grouping, and a proven total page order; undefined premises reject.
+
+\textbf{Receipt binding and failure semantics.}
+A signed Ed25519 settlement receipt binds accounting evidence, result/object
+hashes, the \code{PENDING} intent, and registration audit without exposing
+values or FactIDs; availability separately requires the hash-chained
+\code{QUERY_RESULT_CONSUMED} inclusion, and a dedicated receipt domain
+prevents cross-identity replay. Failures before connector invocation release
+reservations, over-budget settlement creates no object or AVAILABLE row,
+ambiguous connector outcomes charge resources but no exposure, and terminal
+replay returns the first status without re-executing. A settlement that
+exceeds its deadline rolls back, is recorded as a failed query that charges
+one request and no fact, and returns a dedicated terminal code
+(Section~4.3 of the paper). Refusals and settled responses are channels.
+Proposition~4.1 of the paper bounds what the admit/refuse pattern reveals by
+$\log_2\sum_{j\le S}\binom{Q}{j}$, with $Q$ the summed request budgets of the
+task tree and $S$ the settled novel queries (Section~\ref{sec:probing-proof});
+the bound grows with the approved task tree because request budgets, unlike
+exposure budgets, are per task and not pooled at the root. Charging Outcome
+atoms on refusal would fold this capacity into $B_O$ at the cost of
+penalizing legitimate near-boundary queries, and is not implemented; the
+calibration rule below narrows the channel instead. The protocol is not a
+simulatable auditor and makes no denial-noninterference claim.
+
+\begin{table}[h]
+\centering
+\caption{Profile calibration boundary.}
+\label{tab:profile-calibration}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{L{0.16\columnwidth}L{0.42\columnwidth}L{0.30\columnwidth}}
+\toprule
+Budget & Governs & Does not represent \\
+\midrule
+$B_R$ & Distinct accounted Result Fact identities selected for publication & Knowledge value or privacy loss \\
+$B_D$ & Distinct profile-declared positive-output Dependency Facts (at declared grain: blocks times fields) & Minimal causes or all physical reads \\
+$B_O$ & Distinct canonical predicate atoms and query/result composites & Bits, entropy, or DP $\epsilon$ \\
+$B_Q$ & Attempts per task, settled or refused; summed over the task tree it bounds the refusal channel (Proposition~4.1 of the paper) & Semantic novelty or exposure deduplication \\
+Rows, DB time & Resource availability & Semantic novelty or exposure deduplication \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Which dimension binds, by purpose archetype.}
+\emph{Detail review} (release named rows): $B_R$, sized as permitted rows
+times fields, binds, and $B_D$ tracks it. \emph{Single-Product aggregate
+reporting}: $B_D$ sized to the largest admitted aggregate's footprint equals
+the Product's fact count, so within that Product it degenerates and protects
+only against reading further Products or columns; $B_O$ (expected pages plus
+distinct predicates) is then the binding dimension. On a pre-aggregated
+Product with a declared grain, $B_D$ counts blocks times fields instead, and
+the case study of Section~6 of the paper shows that no single value of it
+both admits the broad legitimate tasks and holds a sweep to a small share.
+\emph{Cross-Product join}: the joined footprint exceeds any single
+Product's, so $B_D$ binds again. In every archetype what refusals and
+settled responses reveal is bounded by Proposition~4.1 of the paper, not by
+$B_O$ alone, and the paper's calibration rule applies: set $B_Q$ to the
+expected number of settled queries plus a small margin, so that $Q$ is close
+to $S$ and the refusal channel close to the data-independent case
+(Section~4.4 of the paper; the tight-$B_Q$ tier of
+Section~\ref{sec:e6-protocol}). The accounting is compliance accounting and
+quota, not extraction resistance.
+
+\section{Enterprise Integration and Governance Vision}
+\label{sec:supp-enterprise-vision}
+
+This section describes a brownfield-compatible, incremental deployment vision,
+not an evaluated production deployment. FactGate preserves existing enterprise
+systems and places a shared logical data-egress contract after curated products
+at the governed serving tier. Table~\ref{tab:supp-enterprise-interfaces}
+separates the inputs FactGate consumes, the contract checks it adds, and
+responsibilities that remain with each system and its operators.
+
+\begin{table}[h]
+\centering
+\caption{Enterprise interface division. These are architectural boundaries,
+not production-integration evidence.}
+\label{tab:supp-enterprise-interfaces}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{L{0.13\textwidth}L{0.23\textwidth}L{0.27\textwidth}L{0.27\textwidth}}
+\toprule
+Existing system & Supplies to FactGate & FactGate validates or adds & Outside FactGate responsibility \\
+\midrule
+Lake / warehouse & Curated snapshot or governed serving Product & Immutable publication and version binding & Raw-lake access, ETL, source quality, and stewardship \\
+Data Catalog & Product, schema, owner, lineage, classification, and candidate business keys & Structural and version binding of attested stable identities and the signed Product, field, profile, and supported-semantics contract & Business ownership, classification, and business-key stability \\
+IAM / HR & Authenticated subject, department, region, and role & Task-subject and mandatory organizational-scope binding & Identity lifecycle and attribute correctness \\
+OA / BPM & Purpose, approver, expiry, chain, and decision & Immutable signed Grant & Approval appropriateness and workflow design \\
+Object store & Private staging, canonical storage, and access control & Hash-bound intent and PENDING/AVAILABLE protocol & Durability, key custody, and storage operations \\
+Audit / SIEM & Enterprise evidence destination & Settlement, receipt, and availability evidence & Correlation, retention, and incident response \\
+Agent platform & Plans, retries, pages, delegation, and tool calls & Untrusted-client enforcement boundary & Model/prompt behavior and cross-tool information flow \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Illustrative scenarios (not evaluated as production deployments).}
+In an enterprise with regional units, a central marketing team could analyze
+nationwide aggregate metrics while a regional marketer's mandatory regional
+scope limits the same Product to one region. Customer contact data, names,
+and government identifiers would not enter the marketing Product. Where
+small-cohort disclosure matters, a separate policy, such as a
+minimum-contributor threshold, statistical disclosure control, differential
+privacy, or DFC, remains necessary. An enterprise-wide salary query would
+require a separate HR-leader-approved task. Operations personnel could use a
+distinct equipment-and-facility Product, but the present analytical FactGate path would not
+control operational systems in real time. In banking, branch staff
+could analyze regional aggregates, while risk or fraud casework uses a
+short-lived, high-sensitivity, independently approved task. This does not make
+FactGate a regulatory-compliance decision maker. In an electric utility, regional
+load, loss, and equipment-health Products could remain
+separate from marketing and finance domains; FactGate would not perform subsecond
+control, protection actions, or equipment-configuration writes. The scenarios
+only illustrate how Product, scope, approval, and the task-bound root-family
+Exposure Ledger compose.
+
+\textbf{Future Policy Studio (not implemented).}
+A future governance plane could move a profile through
+Draft $\rightarrow$ metadata discovery $\rightarrow$ stable-key validation
+$\rightarrow$ sensitive-field inheritance $\rightarrow$ generated negative
+tests $\rightarrow$ shadow execution $\rightarrow$ multi-role approval
+$\rightarrow$ signed profile publication. Data owners would decide purpose and
+releasable scope; security/privacy teams would define sensitive boundaries;
+IAM/OA would attest identity and approval; DBAs/data engineers would validate
+database facts and performance mappings; FactGate would compile and enforce the
+published contract; and auditors would reconcile approval, settlement, and
+AVAILABLE evidence. Multi-engine connectors, DFC/Passant composition,
+principal/tenant-wide policy, differential privacy, and cross-tool IFC remain
+separate future work. The present prototype does not implement this complete
+governance platform.
+
+\bibliographystyle{abbrv}
+\bibliography{references}
+
+\end{document}

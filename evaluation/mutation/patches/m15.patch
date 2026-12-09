@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -845,7 +845,7 @@
+ 		end = start + limit
+ 	}
+ 	result := cloneRelationShapeV2(input)
+-	for _, row := range input.Rows[start:end] {
++	for _, row := range input.Rows[0:end] {
+ 		result.Rows = append(result.Rows, cloneRowV2(row))
+ 	}
+ 	return result, ValidateRelationV2(result)

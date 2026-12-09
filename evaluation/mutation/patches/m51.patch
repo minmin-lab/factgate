@@ -1,0 +1,14 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -841,8 +841,8 @@
+ 	}
+ 	start := minInt(offset, len(input.Rows))
+ 	end := len(input.Rows)
+-	if limit > 0 && start+limit < end {
+-		end = start + limit
++	if limit > 0 && start+limit+1 < end {
++		end = start + limit + 1
+ 	}
+ 	result := cloneRelationShapeV2(input)
+ 	for _, row := range input.Rows[start:end] {

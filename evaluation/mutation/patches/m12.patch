@@ -1,0 +1,12 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -357,7 +357,7 @@
+ 	// constructor, which reports that failure where it always did.
+ 	result.builders = make(map[string]map[string]*exposure.BaseCellFactBuilder, len(program.Sources))
+ 	for _, source := range program.Sources {
+-		result.leafFields[source.SourceAlias] = uniqueOrdinalPredicateFields(source.LeafPredicates)
++		result.leafFields[source.SourceAlias] = uniqueOrdinalPredicateFields(source.LeafPredicates[:0])
+ 		columns := make(map[string]*exposure.BaseCellFactBuilder, len(source.EvidenceFields))
+ 		for _, binding := range source.EvidenceFields {
+ 			if builder, err := exposure.NewBaseCellFactBuilder(source.SourceNamespace, source.Snapshot, binding.FieldID, binding.SQLType); err == nil {

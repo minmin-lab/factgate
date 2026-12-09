@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "captured_by": "operator-supplied environment manifest; copy this shape into an ignored local file with real values",
+  "host": {
+    "cpu_model": "record exact CPU model or cloud instance type",
+    "logical_cpus": "record integer logical CPU count",
+    "memory_bytes": "record integer memory capacity",
+    "kernel": "record uname -a",
+    "storage": "record device, filesystem, and relevant volume class",
+    "co_located_workload_policy": "record isolation policy"
+  },
+  "software": {
+    "docker_client_version": "record docker version client",
+    "docker_server_version": "record docker version server",
+    "evaluation_image_digest": "record runner image digest",
+    "go_version": "record runner Go version"
+  },
+  "database": {
+    "postgresql_versions": {
+      "direct_postgresql": "record SELECT version()",
+      "native_view": "record SELECT version()",
+      "ast_only_gateway": "record SELECT version()",
+      "resource_taskgate": "record SELECT version()"
+    },
+    "image_digests": {
+      "direct_postgresql": "record database image digest",
+      "native_view": "record database image digest",
+      "ast_only_gateway": "record database image digest",
+      "resource_taskgate": "record database image digest"
+    },
+    "parameters": {
+      "shared_buffers": "record value",
+      "work_mem": "record value",
+      "effective_cache_size": "record value",
+      "other_overrides": "record complete override list"
+    },
+    "cache_policy": "warm"
+  },
+  "datasets": {
+    "tpch_sf1": {
+      "lineage": "TPC-derived",
+      "generator": "record generator",
+      "generator_version": "record version",
+      "generator_seed": "record seed",
+      "manifest_sha256": "record dataset manifest SHA-256",
+      "import_fingerprint": "record post-import row counts/checksums"
+    },
+    "tpcds_sf1": {
+      "lineage": "TPC-derived",
+      "generator": "record generator",
+      "generator_version": "record version",
+      "generator_seed": "record seed",
+      "manifest_sha256": "record dataset manifest SHA-256",
+      "import_fingerprint": "record post-import row counts/checksums"
+    },
+    "tpch_sf10": {
+      "lineage": "TPC-derived",
+      "generator": "record generator",
+      "generator_version": "record version",
+      "generator_seed": "record seed",
+      "manifest_sha256": "record dataset manifest SHA-256",
+      "import_fingerprint": "record post-import row counts/checksums"
+    },
+    "tpcds_sf10": {
+      "lineage": "TPC-derived",
+      "generator": "record generator",
+      "generator_version": "record version",
+      "generator_seed": "record seed",
+      "manifest_sha256": "record dataset manifest SHA-256",
+      "import_fingerprint": "record post-import row counts/checksums"
+    }
+  }
+}

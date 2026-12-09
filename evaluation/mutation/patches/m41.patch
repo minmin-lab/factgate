@@ -1,0 +1,12 @@
+diff --git a/internal/control/ordinal_exposure_v5.go b/internal/control/ordinal_exposure_v5.go
+--- a/internal/control/ordinal_exposure_v5.go
++++ b/internal/control/ordinal_exposure_v5.go
+@@ -1143,7 +1143,7 @@
+ 	if err != nil {
+ 		return nil, metrics, err
+ 	}
+-	deltaInfluence, err := differenceOrdinalSet(normalized.dictionarySet, normalized.influence, rootInfluence)
++	deltaInfluence, err := differenceOrdinalSet(normalized.dictionarySet, normalized.influence, rootRelease)
+ 	if err != nil {
+ 		return nil, metrics, err
+ 	}

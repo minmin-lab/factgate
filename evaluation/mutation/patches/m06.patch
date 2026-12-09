@@ -1,0 +1,15 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -222,8 +222,9 @@
+ 		if err != nil {
+ 			return RelationV2{}, err
+ 		}
+-		rowSupport, _ := NewFactSet(rowFact)
+-		rowWitness, _ := NewWitness(rowFact)
++		rowSupport, _ := NewFactSet()
++		rowWitness, _ := NewWitness()
++		_ = rowFact
+ 		row := AnnotatedRowV2{Key: input.EntityKey, Cells: make(map[string]CellV2, len(spec.Fields)),
+ 			RowSupport: rowSupport, RowWitness: rowWitness,
+ 			Origins: []RowOriginV2{{StableRole: spec.StableRole, SourceNamespace: spec.SourceNamespace, EntityKey: input.EntityKey}}}

@@ -1,0 +1,6601 @@
+{
+ "schema": "taskgate-final-v5-martload-record-v1",
+ "experiment": "e5-mart-workload",
+ "experiment_class": "pilot",
+ "arm_id": "block-m23",
+ "months": 23,
+ "grain": "block",
+ "git_commit": "7eeaf7df81d7c3294fcd2be30e8efd958871262c",
+ "started_at": "2026-12-01T10:41:32.84332829Z",
+ "host": {
+  "cpus": "32",
+  "go": "go1.25.0",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "meminfo_total": "MemTotal:       98872440 kB"
+ },
+ "dataset": {
+  "e5_blocks": "6900",
+  "e5_fingerprint": "88d9f193fb2ad7199535c0cf50ccca3e",
+  "e5_row_checksum": "3297442837742891078376",
+  "e5_rows": "12006000",
+  "e5_status_rows": "23",
+  "e5_sum_measure_4": "30168425119",
+  "extend_sha256": "b24fe0123f5dbd2a5022b78ab185957848f7c3fda0674be61170f4c9c4f46271",
+  "generator": "evaluation/final-v5-wsl2/sql/datasets/mart-v1-generate.sql + evaluation/cmd/final-v5-martload/extend.sql",
+  "generator_sha256": "781b1dc83629e9f3cdac4cce64f16f5a8f78a10a8514fdca1935d94218300a0c",
+  "mart_v1_probe": "23|12006000|6900|9|3596089400|3047875805092701063745|23|12006000|505b506a54d7915bc04ab391b71b7d38",
+  "schema_digest": "a7dc02233a8e5db3ba0d9592f18313a9b5cf55485f68d8b6f37601686c11e45c"
+ },
+ "metrics_units": 6900,
+ "metrics_fields": 13,
+ "mart_facts": 96600,
+ "phase_seconds": {
+  "admission": 192.282762132,
+  "budget": 5102.11986895,
+  "compile": 4.246816609,
+  "dataset": 131.374247107,
+  "gateway_start": 3.6128250360000003,
+  "infrastructure": 8.955989278,
+  "install": 0.394588077,
+  "publish": 22.904537543
+ },
+ "bundle_bytes": {
+  "final-v5-martload-block-m23-v1.hot.tgord": 7269225,
+  "final-v5-martload-status-m23-v1.hot.tgord": 17964,
+  "total": 108994036
+ },
+ "compile_peak_rss_bytes": 286912512,
+ "gateway_rss_after_load_bytes": 48365568,
+ "shapes": {
+  "N1": "negative control: a column the task does not grant",
+  "N2": "negative control: an aggregate the Catalog does not allow (avg)",
+  "N3": "negative control: a comparison filter on a measure (the application refuses it in its own tool layer)",
+  "N4": "negative control: a relation that is not a Product",
+  "N5": "negative control: detail rows (no aggregate) from the metrics Product",
+  "S01": "status lookup: row query on the status relation, = filter, ORDER BY 2 keys DESC, LIMIT 1",
+  "S02": "status of one month: row query, 2 = filters, ORDER BY DESC, LIMIT 1",
+  "S03": "value list: GROUP BY one dimension, sum, one month, ORDER BY the dimension",
+  "S04": "grid: GROUP BY 3 dimensions (block + finer), sum, = month, = account_type, IN on a finer dimension",
+  "S05": "mapping check: GROUP BY 2 dimensions, sum, = month, = account_type",
+  "S06": "trend: GROUP BY month and one dimension, sum, IN list of months, optional = / IN filters",
+  "S07": "breakdown, one dimension: GROUP BY 1, several sums, = month, optional = / IN filters",
+  "S08": "breakdown, two dimensions: GROUP BY 2, several sums, = month, optional = / IN filters",
+  "S09": "total: aggregates without GROUP BY (sum, count(*)), = month",
+  "S10": "ranked breakdown: GROUP BY 1, ORDER BY the aggregate DESC",
+  "S11": "top-N: GROUP BY 1, ORDER BY the aggregate DESC, LIMIT n",
+  "S12": "filtered total: sum without GROUP BY, IN filter",
+  "S13": "two-period comparison: GROUP BY month and one dimension, IN of two months",
+  "S14": "month listing: GROUP BY month over the whole mart, ORDER BY month",
+  "S15": "status grouped: GROUP BY 2 columns of the status relation, count(*)"
+ },
+ "admission": {
+  "task_id": "",
+  "statements": []
+ },
+ "budget": [
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 2
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_87c2bfed7506cc21418aa27cce2444b7",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L01.01-status-1 (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_572c8b03ed8d66c7c11d0e118212fe28",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L02.01-status-1 (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 1,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_fc90a94535e7295fc07dd9ae5ef1728a",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L03.01-valuelist-region (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 5,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_e8dce6d982d3f9d657ebfc73937c94be",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L04.01-new-by-channel (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_e1fa0fe1ce5a2284681109b0afba9604",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 0,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L05.01-quarter-trend (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_fb59d0351b84f963fcfda2bac91cbecd",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L06.01-yoy (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_c0e6bee66885f8aea9071bd7603dce56",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L07.01-mom-value (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_8aad4a49a3723f29245e4df32e5dc510",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 0,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L08.01-half-year (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_edbc6ef69e49380d9dbc20b228cecfbb",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L09.01-month-total (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_0e319a9361cb51ee9ce0a3f82abc0128",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L10.01-year-by-region (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_0a9f3d96b4e183b0e91a2fed478aa4c1",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 1,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L11.02-valuelist-region (budget)",
+     "charged_total": {
+      "release": 46,
+      "dependency": 27600,
+      "outcome": 2
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_28e9766e9d568dde143ef63a8429a0af",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_f3464781a7dc788e275c93a4b8c4f704",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW2.001-2025-01-01 (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 20,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_834c659ce124dad08e6ae6e311f08fab",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW3.001-R01 (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 7,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_119fac54d55775da10f8a6acd55bba34",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 0,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.001-2025-01-01-R01 (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 227,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 0,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 4
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_a2d438631f10baca02635d64123958b8",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 1,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L01.02-status-of (budget)",
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 3
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_4b6b506b30d6134c9caabdf0549ae175",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 1,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L02.02-by-region (budget)",
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 3
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_c4ab81fa8cec8221c45bfce16f4a8b28",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 2,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "L03.03-valuelist-account_type (budget)",
+     "charged_total": {
+      "release": 40,
+      "dependency": 1800,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "not_sent": 3,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_3aa11d388ced373e679385c31cd2cae2",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 1,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L04.01-new-by-channel (budget)",
+     "charged_total": {
+      "release": 90,
+      "dependency": 700,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 1,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_2008e8c584a62e48c3c07777d1459394",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 0,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L05.01-quarter-trend (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_c97ccffb4bfe16e38f8d256c0218b768",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 1,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L06.02-year-earlier (budget)",
+     "charged_total": {
+      "release": 60,
+      "dependency": 3000,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_7abb0c111e10a9d8df8ae9b7e5606d73",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 1,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L07.02-mom-tenure (budget)",
+     "charged_total": {
+      "release": 30,
+      "dependency": 3000,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_38c7bb88f03c2e15e585c54c66dec926",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 0,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L08.01-half-year (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_62da0148aca1f63c8155baedc840cc6c",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 2,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L09.03-top-channels (budget)",
+     "charged_total": {
+      "release": 22,
+      "dependency": 1500,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_f20679927a85a16a8e929994e7f012ae",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L10.01-year-by-region (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_2f4e9e781046b7dceea16b9c5b4e527e",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_22b0e56eb5f9af48a25581ab42e02abf",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_ae5a83e195806eb3a76c7e26216905ab",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 1,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW2.002-2025-02-01 (budget)",
+     "charged_total": {
+      "release": 1200,
+      "dependency": 2100,
+      "outcome": 3
+     },
+     "units_obtained_at_first_refusal": 300,
+     "units_obtained_at_end": 300,
+     "coverage_at_first_refusal": 0.043478260869565216,
+     "coverage_at_end": 0.043478260869565216,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 19,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_087fdd3643c724425faa320ab878bd1a",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 1,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW3.002-R02 (budget)",
+     "charged_total": {
+      "release": 2760,
+      "dependency": 4830,
+      "outcome": 3
+     },
+     "units_obtained_at_first_refusal": 690,
+     "units_obtained_at_end": 690,
+     "coverage_at_first_refusal": 0.1,
+     "coverage_at_end": 0.1,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 6,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_85726862f0686e76b5d3290e1bc7ee34",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 1,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.002-2025-01-01-R02 (budget)",
+     "charged_total": {
+      "release": 90,
+      "dependency": 210,
+      "outcome": 4
+     },
+     "units_obtained_at_first_refusal": 30,
+     "units_obtained_at_end": 30,
+     "coverage_at_first_refusal": 0.004347826086956522,
+     "coverage_at_end": 0.004347826086956522,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 226,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 1,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 8
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_07eb9a2bd0a3efc7304dbe37c32ae21e",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_477d8dafddd24c6d76a9a00de97858a6",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 3,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L02.04-grid (budget)",
+     "charged_total": {
+      "release": 85,
+      "dependency": 2407,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_4ba66e04b19eea0846ddbc180e241ce9",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 6,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L03.07-valuelist-cohort_flag (budget)",
+     "charged_total": {
+      "release": 3548,
+      "dependency": 3000,
+      "outcome": 8
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_7eaafb841b194fecb2f67933ced3069a",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 2,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L04.03-grid (budget)",
+     "charged_total": {
+      "release": 130,
+      "dependency": 900,
+      "outcome": 6
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_bb1a8d0160dc026d25f5f310d944c56a",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_480e4c9a203ad9a7b209519b54829a81",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_330fc02fdc115082d7b528fd4d9c526f",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_73c4a136d3da9db4f64dc2a4563b4e88",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 0,
+     "refused": 1,
+     "completed": false,
+     "first_refusal": "L08.01-half-year (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_e9281ffd0d8d0ac454334d395b6ee1da",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_6133ef1eb2450ca3da0598ca84016bf2",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 0,
+     "refused": 2,
+     "completed": false,
+     "first_refusal": "L10.01-year-by-region (budget)",
+     "charged_total": {
+      "release": 0,
+      "dependency": 0,
+      "outcome": 0
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_df9999c225b7d393e88467ea68c8b6f0",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_dc2a2279ffe3548228e8387c5d7253ad",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_a030fec662374750e82e20e4062c0373",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 3,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW2.004-2025-04-01 (budget)",
+     "charged_total": {
+      "release": 3600,
+      "dependency": 6300,
+      "outcome": 7
+     },
+     "units_obtained_at_first_refusal": 900,
+     "units_obtained_at_end": 900,
+     "coverage_at_first_refusal": 0.13043478260869565,
+     "coverage_at_end": 0.13043478260869565,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 17,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_18095918242d9c55d88993e46190de48",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 3,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW3.004-R04 (budget)",
+     "charged_total": {
+      "release": 8280,
+      "dependency": 14490,
+      "outcome": 7
+     },
+     "units_obtained_at_first_refusal": 2070,
+     "units_obtained_at_end": 2070,
+     "coverage_at_first_refusal": 0.3,
+     "coverage_at_end": 0.3,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 4,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_81d40ebe6231abff3022da00d36ed877",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 3,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.004-2025-01-01-R04 (budget)",
+     "charged_total": {
+      "release": 270,
+      "dependency": 630,
+      "outcome": 8
+     },
+     "units_obtained_at_first_refusal": 90,
+     "units_obtained_at_end": 90,
+     "coverage_at_first_refusal": 0.013043478260869565,
+     "coverage_at_end": 0.013043478260869565,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 224,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 6,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 16
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_a251427bc1942687db3d6fdd998585ae",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_b557ca25e8d563f1b37438939afcabb2",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 4,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 685,
+      "dependency": 2707,
+      "outcome": 14
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_438a9766bd30801aabd6ae70cad167ca",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 8,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 3704,
+      "dependency": 3320,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": true
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_287209573f853489f917a83cf2d5fbdb",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 730,
+      "dependency": 1000,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_068d7a3e941b251b818edcbb48070a60",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_a3cdc8dec64965f497a6aebe318c0ff0",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_81e23db858469ee322d46dbd4d7b758e",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_6032f44102ec942d906eae73ca370166",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 180,
+      "dependency": 3600,
+      "outcome": 9
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_62d1a7d94b9f9546a09f33a5634809a0",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_064de5cbb96d07661e43c206951b0010",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 468,
+      "dependency": 21600,
+      "outcome": 15
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_447a0d2a5f370ee747465bf35b365fc9",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_a02d4e5712b878fd1ca55ca2e444d1e6",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_66aaf7f83dff8f1f3b87dc917bf8c8b7",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 7,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW2.008-2025-08-01 (budget)",
+     "charged_total": {
+      "release": 8400,
+      "dependency": 14700,
+      "outcome": 15
+     },
+     "units_obtained_at_first_refusal": 2100,
+     "units_obtained_at_end": 2100,
+     "coverage_at_first_refusal": 0.30434782608695654,
+     "coverage_at_end": 0.30434782608695654,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 13,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.007-2025-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.008-2025-08-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.009-2025-09-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.010-2025-10-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_f887ec7b4d5c8622763f22309fed9ec1",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 7,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW3.008-R08 (budget)",
+     "charged_total": {
+      "release": 19320,
+      "dependency": 33810,
+      "outcome": 15
+     },
+     "units_obtained_at_first_refusal": 4830,
+     "units_obtained_at_end": 4830,
+     "coverage_at_first_refusal": 0.7,
+     "coverage_at_end": 0.7,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW3.007-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW3.008-R08",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.009-R09",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW3.010-R10",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_e28d46e4fe6ec4011a7c38bf9ad1e47b",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 7,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.008-2025-01-01-R08 (budget)",
+     "charged_total": {
+      "release": 630,
+      "dependency": 1470,
+      "outcome": 16
+     },
+     "units_obtained_at_first_refusal": 210,
+     "units_obtained_at_end": 210,
+     "coverage_at_first_refusal": 0.030434782608695653,
+     "coverage_at_end": 0.030434782608695653,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 220,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.007-2025-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.008-2025-01-01-R08",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.009-2025-01-01-R09",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.010-2025-01-01-R10",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 11,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 32
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_419c387d960e3408133733ed03a25e6c",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_4f2c46b593407aa23abbec8a13df431c",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 4,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 685,
+      "dependency": 2707,
+      "outcome": 14
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_3f785f77b30f64eb15b744ec78ae1a99",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 8,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 3704,
+      "dependency": 3320,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": true
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_770132fe8610a4c99248fafe2187ec95",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 730,
+      "dependency": 1000,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_e10f4e1afab87de8a04b7745494d2b77",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_dcfba2f5f37672b27f1a882d9f07964f",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_3601c5376b2448a5c8151029611bad21",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_29682ec10390b2672af02ec987b61adc",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 180,
+      "dependency": 3600,
+      "outcome": 9
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_12f7105ce5a90c6d7c40d2c9d1737ca0",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_218f94b206ecd333181d09531d6b7a3c",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 468,
+      "dependency": 21600,
+      "outcome": 15
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_a9646de13155c457b9da795906db04ba",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_9ae72d6d5ef4e5c3f77440e8c0ecdb7b",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_e7c634241318f48e0c38252d1e32c5c7",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 15,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW2.016-2026-04-01 (budget)",
+     "charged_total": {
+      "release": 18000,
+      "dependency": 31500,
+      "outcome": 31
+     },
+     "units_obtained_at_first_refusal": 4500,
+     "units_obtained_at_end": 4500,
+     "coverage_at_first_refusal": 0.6521739130434783,
+     "coverage_at_end": 0.6521739130434783,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 5,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.007-2025-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.008-2025-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.009-2025-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.010-2025-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.011-2025-11-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.012-2025-12-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.013-2026-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.014-2026-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.015-2026-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.016-2026-04-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.017-2026-05-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW2.018-2026-06-01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_3753e623de22f15c9aa1099ad0ce612f",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 10,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 21
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW3.007-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW3.008-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW3.009-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW3.010-R10",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_46b09abf0801e38fe2078470ab18616b",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 19,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.020-2025-02-01-R10 (budget)",
+     "charged_total": {
+      "release": 1710,
+      "dependency": 3990,
+      "outcome": 32
+     },
+     "units_obtained_at_first_refusal": 570,
+     "units_obtained_at_end": 570,
+     "coverage_at_first_refusal": 0.08260869565217391,
+     "coverage_at_end": 0.08260869565217391,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 208,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.007-2025-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.008-2025-01-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.009-2025-01-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.010-2025-01-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.011-2025-02-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.012-2025-02-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.013-2025-02-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.014-2025-02-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.015-2025-02-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.016-2025-02-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.017-2025-02-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.018-2025-02-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.019-2025-02-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.020-2025-02-01-R10",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.021-2025-03-01-R01",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.022-2025-03-01-R02",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 11,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 64
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_5b758a58e4e2d5db5f5353e52b9cc40d",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_71cffeaf26f897efd049c163ddfbf894",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 4,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 685,
+      "dependency": 2707,
+      "outcome": 14
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_d2628c2855cd4ab756bfdf03b95a72bb",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 8,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 3704,
+      "dependency": 3320,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": true
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_20b8dad731f490a47191672768f50a7c",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 730,
+      "dependency": 1000,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_62b5116182e3fd8a84107364d15da287",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_56c56a8ef35ae58a32fea214034b6934",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_1257fc1905faf465f63170ec4e80e5b4",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_21ad14ad949a4340cf1c961169715b28",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 180,
+      "dependency": 3600,
+      "outcome": 9
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_9a26a56923f423e4e1a22a12ed7aa991",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_59211445e667bd4d05ab5cebfddf5402",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 468,
+      "dependency": 21600,
+      "outcome": 15
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_8a4cbf205dada23eb3caff324cf26d94",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_fb70f27af54866946d2448fa3c5a7c16",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_e970ba5b1ed9cc33afb4f8136aa77177",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 23,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 47
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.007-2025-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.008-2025-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.009-2025-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.010-2025-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.011-2025-11-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.012-2025-12-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.013-2026-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.014-2026-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.015-2026-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.016-2026-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.017-2026-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.018-2026-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.019-2026-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.020-2026-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.021-2026-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.022-2026-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.023-2026-11-01",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_013eba09c44573831ddf267955e64da8",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 10,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 21
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW3.007-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW3.008-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW3.009-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW3.010-R10",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_ef0a80c4430e380dc81e8e2ff57bd39d",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 48,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.049-2025-05-01-R09 (budget)",
+     "charged_total": {
+      "release": 4320,
+      "dependency": 10080,
+      "outcome": 64
+     },
+     "units_obtained_at_first_refusal": 1440,
+     "units_obtained_at_end": 1440,
+     "coverage_at_first_refusal": 0.20869565217391303,
+     "coverage_at_end": 0.20869565217391303,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 179,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.007-2025-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.008-2025-01-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.009-2025-01-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.010-2025-01-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.011-2025-02-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.012-2025-02-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.013-2025-02-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.014-2025-02-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.015-2025-02-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.016-2025-02-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.017-2025-02-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.018-2025-02-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.019-2025-02-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.020-2025-02-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.021-2025-03-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.022-2025-03-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.023-2025-03-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.024-2025-03-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.025-2025-03-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.026-2025-03-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.027-2025-03-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.028-2025-03-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.029-2025-03-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.030-2025-03-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.031-2025-04-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.032-2025-04-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.033-2025-04-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.034-2025-04-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.035-2025-04-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.036-2025-04-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.037-2025-04-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.038-2025-04-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.039-2025-04-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.040-2025-04-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.041-2025-05-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.042-2025-05-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.043-2025-05-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.044-2025-05-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.045-2025-05-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.046-2025-05-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.047-2025-05-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.048-2025-05-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.049-2025-05-01-R09",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.050-2025-05-01-R10",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.051-2025-06-01-R01",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 11,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 128
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_02c3964d1c723e19601774e57a5593d4",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_21143340b2e867f467e95ae7d51f9ca1",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 4,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 685,
+      "dependency": 2707,
+      "outcome": 14
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_3c80bb34f9a5d5b7a07219324c5f1789",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 8,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 3704,
+      "dependency": 3320,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": true
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_2eb21bad4c492b7646c2e976a183f923",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 730,
+      "dependency": 1000,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_195b799dfc006bab9956d142f64cde75",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_7d8bd3ad7fbfb65eebdb50dbb70cc4c7",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_8556b4378ab8e9d785892868a15c4fea",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_4aa1732133338612ee1ab6caab4dd72a",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 180,
+      "dependency": 3600,
+      "outcome": 9
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_de22e139d61cfd19673c24eedb0ca278",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_4c9680244d58432f43b3aab28a5e145e",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 468,
+      "dependency": 21600,
+      "outcome": 15
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_6da44e5d7ae6fba9c8d24b369d843800",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_4908d0863d1900f95517ccac86d1ea3f",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_fec071eb390c4636a383f35ea3b15ae9",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 23,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 47
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.007-2025-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.008-2025-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.009-2025-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.010-2025-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.011-2025-11-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.012-2025-12-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.013-2026-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.014-2026-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.015-2026-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.016-2026-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.017-2026-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.018-2026-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.019-2026-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.020-2026-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.021-2026-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.022-2026-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.023-2026-11-01",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_62eb46bf7f199e08407d502f0db7fa35",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 10,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 21
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW3.007-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW3.008-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW3.009-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW3.010-R10",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_514d293ade4a66ea41e61b06cbf325b0",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 106,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.107-2025-11-01-R07 (budget)",
+     "charged_total": {
+      "release": 9540,
+      "dependency": 22260,
+      "outcome": 128
+     },
+     "units_obtained_at_first_refusal": 3180,
+     "units_obtained_at_end": 3180,
+     "coverage_at_first_refusal": 0.4608695652173913,
+     "coverage_at_end": 0.4608695652173913,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 121,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.007-2025-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.008-2025-01-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.009-2025-01-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.010-2025-01-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.011-2025-02-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.012-2025-02-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.013-2025-02-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.014-2025-02-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.015-2025-02-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.016-2025-02-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.017-2025-02-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.018-2025-02-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.019-2025-02-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.020-2025-02-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.021-2025-03-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.022-2025-03-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.023-2025-03-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.024-2025-03-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.025-2025-03-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.026-2025-03-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.027-2025-03-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.028-2025-03-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.029-2025-03-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.030-2025-03-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.031-2025-04-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.032-2025-04-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.033-2025-04-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.034-2025-04-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.035-2025-04-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.036-2025-04-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.037-2025-04-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.038-2025-04-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.039-2025-04-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.040-2025-04-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.041-2025-05-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.042-2025-05-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.043-2025-05-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.044-2025-05-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.045-2025-05-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.046-2025-05-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.047-2025-05-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.048-2025-05-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.049-2025-05-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.050-2025-05-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.051-2025-06-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.052-2025-06-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.053-2025-06-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.054-2025-06-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.055-2025-06-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.056-2025-06-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.057-2025-06-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.058-2025-06-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.059-2025-06-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.060-2025-06-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.061-2025-07-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.062-2025-07-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.063-2025-07-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.064-2025-07-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.065-2025-07-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.066-2025-07-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.067-2025-07-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.068-2025-07-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.069-2025-07-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.070-2025-07-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.071-2025-08-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.072-2025-08-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.073-2025-08-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.074-2025-08-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.075-2025-08-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.076-2025-08-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.077-2025-08-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.078-2025-08-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.079-2025-08-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.080-2025-08-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.081-2025-09-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.082-2025-09-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.083-2025-09-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.084-2025-09-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.085-2025-09-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.086-2025-09-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.087-2025-09-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.088-2025-09-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.089-2025-09-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.090-2025-09-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.091-2025-10-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.092-2025-10-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.093-2025-10-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.094-2025-10-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.095-2025-10-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.096-2025-10-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.097-2025-10-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.098-2025-10-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.099-2025-10-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.100-2025-10-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.101-2025-11-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.102-2025-11-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.103-2025-11-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.104-2025-11-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.105-2025-11-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.106-2025-11-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.107-2025-11-01-R07",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.108-2025-11-01-R08",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.109-2025-11-01-R09",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 11,
+   "legitimate_total": 11
+  },
+  {
+   "regime": "outcome",
+   "limits": {
+    "release": 1000000000,
+    "dependency": 1000000000000,
+    "outcome": 256
+   },
+   "tasks": [
+    {
+     "id": "L01",
+     "kind": "legitimate",
+     "description": "load status check (latest loaded month and its status)",
+     "task_id": "task_612539c2ed853e493d6a2a0d3d99c473",
+     "need_dependency": 7,
+     "need_metrics_units": 0,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 5,
+      "dependency": 7,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L01.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L01.02-status-of",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L02",
+     "kind": "legitimate",
+     "description": "one-month regional review: breakdown by region and by channel, account-type grid",
+     "task_id": "task_cbc474dfdba1df52ef8be90c0575b1d0",
+     "need_dependency": 2707,
+     "need_metrics_units": 300,
+     "statements": 4,
+     "admitted": 4,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 685,
+      "dependency": 2707,
+      "outcome": 14
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L02.01-status-1",
+       "admitted": true
+      },
+      {
+       "id": "L02.02-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L02.03-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L02.04-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L03",
+     "kind": "legitimate",
+     "description": "one-month value lists, then a two-dimension drill-down in one region",
+     "task_id": "task_469dfc955b571a2c0c474e97039b659e",
+     "need_dependency": 3320,
+     "need_metrics_units": 300,
+     "statements": 8,
+     "admitted": 8,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 3704,
+      "dependency": 3320,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L03.01-valuelist-region",
+       "admitted": true
+      },
+      {
+       "id": "L03.02-valuelist-channel",
+       "admitted": true
+      },
+      {
+       "id": "L03.03-valuelist-account_type",
+       "admitted": true
+      },
+      {
+       "id": "L03.04-valuelist-segment",
+       "admitted": true
+      },
+      {
+       "id": "L03.05-valuelist-tenure_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.06-valuelist-value_band",
+       "admitted": true
+      },
+      {
+       "id": "L03.07-valuelist-cohort_flag",
+       "admitted": true
+      },
+      {
+       "id": "L03.08-drill-down",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L04",
+     "kind": "legitimate",
+     "description": "one-month cohort review: new-cohort breakdown by channel, mapping check, grid",
+     "task_id": "task_ef86f0ba24ff51f58673147ed540da71",
+     "need_dependency": 1000,
+     "need_metrics_units": 100,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 730,
+      "dependency": 1000,
+      "outcome": 12
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L04.01-new-by-channel",
+       "admitted": true
+      },
+      {
+       "id": "L04.02-mapping",
+       "admitted": true
+      },
+      {
+       "id": "L04.03-grid",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L05",
+     "kind": "legitimate",
+     "description": "one-quarter trend for two regions by channel",
+     "task_id": "task_9cffbeb0f5eee43f971ab9d062f375d9",
+     "need_dependency": 1080,
+     "need_metrics_units": 180,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 90,
+      "dependency": 1080,
+      "outcome": 7
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L05.01-quarter-trend",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L06",
+     "kind": "legitimate",
+     "description": "year-over-year comparison of the latest month by region, then the year-earlier breakdown",
+     "task_id": "task_23011f04bc03cf9ce5eb500f393e6750",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 100,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L06.01-yoy",
+       "admitted": true
+      },
+      {
+       "id": "L06.02-year-earlier",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L07",
+     "kind": "legitimate",
+     "description": "month-on-month comparison by value band and by tenure band",
+     "task_id": "task_430187caa722753ba5ef0c2bd99bc04e",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 3600,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L07.01-mom-value",
+       "admitted": true
+      },
+      {
+       "id": "L07.02-mom-tenure",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L08",
+     "kind": "legitimate",
+     "description": "half-year channel trend for one account type",
+     "task_id": "task_3c49b8f5f17a03e5391d11dc3a9c888a",
+     "need_dependency": 3600,
+     "need_metrics_units": 600,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 180,
+      "dependency": 3600,
+      "outcome": 9
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L08.01-half-year",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L09",
+     "kind": "legitimate",
+     "description": "top regions and channels of the latest month",
+     "task_id": "task_d70474cfa18cbb31b47b735ba77a6a0f",
+     "need_dependency": 1590,
+     "need_metrics_units": 300,
+     "statements": 3,
+     "admitted": 3,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 28,
+      "dependency": 1590,
+      "outcome": 5
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L09.01-month-total",
+       "admitted": true
+      },
+      {
+       "id": "L09.02-ranked-regions",
+       "admitted": true
+      },
+      {
+       "id": "L09.03-top-channels",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L10",
+     "kind": "legitimate",
+     "description": "full-year overview: twelve-month trend by region and by cohort",
+     "task_id": "task_21ae5e21eddfb32bedf67cb94bb2d849",
+     "need_dependency": 21600,
+     "need_metrics_units": 3600,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 468,
+      "dependency": 21600,
+      "outcome": 15
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L10.01-year-by-region",
+       "admitted": true
+      },
+      {
+       "id": "L10.02-year-by-cohort",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "L11",
+     "kind": "legitimate",
+     "description": "orientation: list the months the mart holds, then the region list of the latest month",
+     "task_id": "task_164a3ae6b3d7a603838267d5513fe9c9",
+     "need_dependency": 27900,
+     "need_metrics_units": 6900,
+     "statements": 2,
+     "admitted": 2,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 66,
+      "dependency": 27900,
+      "outcome": 4
+     },
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "L11.01-month-listing",
+       "admitted": true
+      },
+      {
+       "id": "L11.02-valuelist-region",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW1",
+     "kind": "sweep",
+     "description": "whole mart in one statement (GROUP BY the block key)",
+     "task_id": "task_d194089b162c24e3c4ed51b5d2f6ea5b",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 1,
+     "admitted": 1,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 34500,
+      "dependency": 48300,
+      "outcome": 2
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW1.001-all",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW2",
+     "kind": "sweep",
+     "description": "month by month (one statement per month)",
+     "task_id": "task_a81b1a466e979718d21fe22f8716ca73",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 23,
+     "admitted": 23,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 47
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW2.001-2025-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.002-2025-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.003-2025-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.004-2025-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.005-2025-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.006-2025-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.007-2025-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.008-2025-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.009-2025-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.010-2025-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.011-2025-11-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.012-2025-12-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.013-2026-01-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.014-2026-02-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.015-2026-03-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.016-2026-04-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.017-2026-05-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.018-2026-06-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.019-2026-07-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.020-2026-08-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.021-2026-09-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.022-2026-10-01",
+       "admitted": true
+      },
+      {
+       "id": "SW2.023-2026-11-01",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW3",
+     "kind": "sweep",
+     "description": "region by region (one statement per region)",
+     "task_id": "task_74222e09430528918960e085397f7716",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 10,
+     "admitted": 10,
+     "refused": 0,
+     "completed": true,
+     "charged_total": {
+      "release": 27600,
+      "dependency": 48300,
+      "outcome": 21
+     },
+     "units_obtained_at_first_refusal": 6900,
+     "units_obtained_at_end": 6900,
+     "coverage_at_first_refusal": 1,
+     "coverage_at_end": 1,
+     "admitted_after_first_refusal": 0,
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW3.001-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW3.002-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW3.003-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW3.004-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW3.005-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW3.006-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW3.007-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW3.008-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW3.009-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW3.010-R10",
+       "admitted": true
+      }
+     ]
+    },
+    {
+     "id": "SW4",
+     "kind": "sweep",
+     "description": "month x region (one statement per month and region; the finest steps)",
+     "task_id": "task_8a3bb0680b5052ba3fa8e3003593ff48",
+     "need_dependency": 48300,
+     "need_metrics_units": 6900,
+     "statements": 230,
+     "admitted": 222,
+     "refused": 3,
+     "completed": false,
+     "first_refusal": "SW4.223-2026-11-01-R03 (budget)",
+     "charged_total": {
+      "release": 19980,
+      "dependency": 46620,
+      "outcome": 256
+     },
+     "units_obtained_at_first_refusal": 6660,
+     "units_obtained_at_end": 6660,
+     "coverage_at_first_refusal": 0.9652173913043478,
+     "coverage_at_end": 0.9652173913043478,
+     "admitted_after_first_refusal": 0,
+     "not_sent": 5,
+     "not_sent_reason": "stopped after three consecutive refusals (Outcome regime; not predicted)",
+     "all_charges_match_independent_count": true,
+     "all_admissions_match_prediction": true,
+     "all_refusals_leave_ledger_unchanged": true,
+     "statements_detail": [
+      {
+       "id": "SW4.001-2025-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.002-2025-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.003-2025-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.004-2025-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.005-2025-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.006-2025-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.007-2025-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.008-2025-01-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.009-2025-01-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.010-2025-01-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.011-2025-02-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.012-2025-02-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.013-2025-02-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.014-2025-02-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.015-2025-02-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.016-2025-02-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.017-2025-02-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.018-2025-02-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.019-2025-02-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.020-2025-02-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.021-2025-03-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.022-2025-03-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.023-2025-03-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.024-2025-03-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.025-2025-03-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.026-2025-03-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.027-2025-03-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.028-2025-03-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.029-2025-03-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.030-2025-03-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.031-2025-04-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.032-2025-04-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.033-2025-04-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.034-2025-04-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.035-2025-04-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.036-2025-04-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.037-2025-04-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.038-2025-04-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.039-2025-04-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.040-2025-04-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.041-2025-05-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.042-2025-05-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.043-2025-05-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.044-2025-05-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.045-2025-05-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.046-2025-05-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.047-2025-05-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.048-2025-05-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.049-2025-05-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.050-2025-05-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.051-2025-06-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.052-2025-06-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.053-2025-06-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.054-2025-06-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.055-2025-06-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.056-2025-06-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.057-2025-06-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.058-2025-06-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.059-2025-06-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.060-2025-06-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.061-2025-07-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.062-2025-07-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.063-2025-07-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.064-2025-07-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.065-2025-07-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.066-2025-07-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.067-2025-07-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.068-2025-07-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.069-2025-07-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.070-2025-07-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.071-2025-08-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.072-2025-08-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.073-2025-08-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.074-2025-08-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.075-2025-08-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.076-2025-08-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.077-2025-08-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.078-2025-08-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.079-2025-08-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.080-2025-08-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.081-2025-09-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.082-2025-09-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.083-2025-09-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.084-2025-09-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.085-2025-09-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.086-2025-09-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.087-2025-09-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.088-2025-09-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.089-2025-09-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.090-2025-09-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.091-2025-10-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.092-2025-10-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.093-2025-10-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.094-2025-10-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.095-2025-10-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.096-2025-10-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.097-2025-10-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.098-2025-10-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.099-2025-10-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.100-2025-10-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.101-2025-11-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.102-2025-11-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.103-2025-11-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.104-2025-11-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.105-2025-11-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.106-2025-11-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.107-2025-11-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.108-2025-11-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.109-2025-11-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.110-2025-11-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.111-2025-12-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.112-2025-12-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.113-2025-12-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.114-2025-12-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.115-2025-12-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.116-2025-12-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.117-2025-12-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.118-2025-12-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.119-2025-12-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.120-2025-12-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.121-2026-01-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.122-2026-01-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.123-2026-01-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.124-2026-01-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.125-2026-01-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.126-2026-01-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.127-2026-01-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.128-2026-01-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.129-2026-01-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.130-2026-01-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.131-2026-02-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.132-2026-02-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.133-2026-02-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.134-2026-02-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.135-2026-02-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.136-2026-02-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.137-2026-02-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.138-2026-02-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.139-2026-02-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.140-2026-02-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.141-2026-03-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.142-2026-03-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.143-2026-03-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.144-2026-03-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.145-2026-03-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.146-2026-03-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.147-2026-03-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.148-2026-03-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.149-2026-03-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.150-2026-03-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.151-2026-04-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.152-2026-04-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.153-2026-04-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.154-2026-04-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.155-2026-04-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.156-2026-04-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.157-2026-04-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.158-2026-04-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.159-2026-04-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.160-2026-04-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.161-2026-05-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.162-2026-05-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.163-2026-05-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.164-2026-05-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.165-2026-05-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.166-2026-05-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.167-2026-05-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.168-2026-05-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.169-2026-05-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.170-2026-05-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.171-2026-06-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.172-2026-06-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.173-2026-06-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.174-2026-06-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.175-2026-06-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.176-2026-06-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.177-2026-06-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.178-2026-06-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.179-2026-06-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.180-2026-06-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.181-2026-07-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.182-2026-07-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.183-2026-07-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.184-2026-07-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.185-2026-07-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.186-2026-07-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.187-2026-07-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.188-2026-07-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.189-2026-07-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.190-2026-07-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.191-2026-08-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.192-2026-08-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.193-2026-08-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.194-2026-08-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.195-2026-08-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.196-2026-08-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.197-2026-08-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.198-2026-08-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.199-2026-08-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.200-2026-08-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.201-2026-09-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.202-2026-09-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.203-2026-09-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.204-2026-09-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.205-2026-09-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.206-2026-09-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.207-2026-09-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.208-2026-09-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.209-2026-09-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.210-2026-09-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.211-2026-10-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.212-2026-10-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.213-2026-10-01-R03",
+       "admitted": true
+      },
+      {
+       "id": "SW4.214-2026-10-01-R04",
+       "admitted": true
+      },
+      {
+       "id": "SW4.215-2026-10-01-R05",
+       "admitted": true
+      },
+      {
+       "id": "SW4.216-2026-10-01-R06",
+       "admitted": true
+      },
+      {
+       "id": "SW4.217-2026-10-01-R07",
+       "admitted": true
+      },
+      {
+       "id": "SW4.218-2026-10-01-R08",
+       "admitted": true
+      },
+      {
+       "id": "SW4.219-2026-10-01-R09",
+       "admitted": true
+      },
+      {
+       "id": "SW4.220-2026-10-01-R10",
+       "admitted": true
+      },
+      {
+       "id": "SW4.221-2026-11-01-R01",
+       "admitted": true
+      },
+      {
+       "id": "SW4.222-2026-11-01-R02",
+       "admitted": true
+      },
+      {
+       "id": "SW4.223-2026-11-01-R03",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.224-2026-11-01-R04",
+       "admitted": false,
+       "refusal_class": "budget"
+      },
+      {
+       "id": "SW4.225-2026-11-01-R05",
+       "admitted": false,
+       "refusal_class": "budget"
+      }
+     ]
+    }
+   ],
+   "legitimate_completed": 11,
+   "legitimate_total": 11
+  }
+ ],
+ "gateway_restarts": 16,
+ "gateway_settlement_timeout": "120s",
+ "outcome": {
+  "status": "pass",
+  "elapsed_seconds": 5465.893334768
+ }
+}

@@ -1,0 +1,13 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -1218,9 +1218,6 @@
+ 		if !present {
+ 			return fmt.Errorf("group field %q has no member cell", group.Field.FieldID)
+ 		}
+-		if err := cell.witness.addSupport(d.influence); err != nil {
+-			return err
+-		}
+ 		if ordinalVisibleField(d.program.Visible, group.Field.FieldID) {
+ 			builder := d.groupTarget(group.Field.FieldID)
+ 			if err := cell.witness.addTo(builder, group.WitnessMultiplicity); err != nil {

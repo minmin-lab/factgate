@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "taskgate-tpch-readonly-v1",
+  "family": "tpch",
+  "lineage": "TPC-derived",
+  "queries": [
+    {
+      "id": "orders-by-status",
+      "sql": {
+        "direct_postgresql": "queries/orders_by_status.direct.sql",
+        "native_view": "queries/orders_by_status.native.sql",
+        "ast_only_gateway": "queries/orders_by_status.gateway.sql",
+        "resource_taskgate": "queries/orders_by_status.gateway.sql"
+      }
+    },
+    {
+      "id": "customers-by-segment",
+      "sql": {
+        "direct_postgresql": "queries/customers_by_segment.direct.sql",
+        "native_view": "queries/customers_by_segment.native.sql",
+        "ast_only_gateway": "queries/customers_by_segment.gateway.sql",
+        "resource_taskgate": "queries/customers_by_segment.gateway.sql"
+      }
+    },
+    {
+      "id": "lineitems-by-shipmode",
+      "sql": {
+        "direct_postgresql": "queries/lineitems_by_shipmode.direct.sql",
+        "native_view": "queries/lineitems_by_shipmode.native.sql",
+        "ast_only_gateway": "queries/lineitems_by_shipmode.gateway.sql",
+        "resource_taskgate": "queries/lineitems_by_shipmode.gateway.sql"
+      }
+    }
+  ]
+}

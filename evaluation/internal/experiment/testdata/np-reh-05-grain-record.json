@@ -1,0 +1,86 @@
+{
+  "schema": "taskgate-final-v5-grain-record-v1",
+  "experiment": "grain",
+  "experiment_class": "pilot",
+  "arm_id": "row-m4-narrow",
+  "months": 4,
+  "grain": "row",
+  "width": "narrow",
+  "columns": 9,
+  "git_commit": "f8676b307b836d2fd2a80acc7d26f799bf5029fd",
+  "started_at": "2026-12-02T12:31:08.512663768Z",
+  "arm_timeout": "2h0m0s",
+  "size_caps_lifted": false,
+  "host": {
+    "cpus": "32",
+    "go": "go1.25.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "meminfo_total": "MemTotal:       98872440 kB"
+  },
+  "dataset": {
+    "blocks": "1200",
+    "columns": "9",
+    "fingerprint": "e492a0238660a7d6cf9068d95de0d724",
+    "generator": "evaluation/final-v5-wsl2/sql/datasets/mart-v1-generate.sql",
+    "generator_sha256": "781b1dc83629e9f3cdac4cce64f16f5a8f78a10a8514fdca1935d94218300a0c",
+    "months": "4",
+    "probe_sha256": "f6fe1dbc3a87082fdfc3d09b6c1b203e0ac4d96bcce006d9214a00afc996ea8e",
+    "row_checksum": "-5397162495625108281954",
+    "rows": "2088000",
+    "schema_digest": "db7e665217ca82d50404112b0d7e162dd115c2aae5bd042a97a77f2e4206251c",
+    "status_row_sum": "2088000",
+    "status_rows": "4",
+    "sum_measure_1": "626346800"
+  },
+  "source_rows": 2088000,
+  "source_blocks": 1200,
+  "published_rows": 2088000,
+  "phases": {
+    "compile": {
+      "seconds": 560.808928493,
+      "peak_rss_bytes": 61026951168,
+      "cgroup_memory_peak_bytes": 61146988544,
+      "cgroup_memory_max_bytes": 85899345920,
+      "exit_error": "exit status 1"
+    },
+    "dataset": {
+      "seconds": 14.745788982
+    },
+    "infrastructure": {
+      "seconds": 10.310400128
+    },
+    "publish": {
+      "seconds": 6.6948631
+    }
+  },
+  "bundle": {
+    "bytes": 0,
+    "files": {},
+    "hot_bytes": 0
+  },
+  "gateway": {
+    "startup_seconds": 0,
+    "rss_after_load_bytes": 0,
+    "peak_rss_after_load_bytes": 0,
+    "cgroup_memory_peak_after_load_bytes": 0,
+    "dictionary_hot_bytes": 0,
+    "configured_hot_limit_bytes": 0,
+    "rss_after_workload_bytes": 0,
+    "peak_rss_after_workload_bytes": 0,
+    "cgroup_memory_peak_after_workload_bytes": 0
+  },
+  "queries": null,
+  "charged_totals": {
+    "release": 0,
+    "dependency": 0,
+    "outcome": 0
+  },
+  "pending_artifact_retries": 0,
+  "outcome": {
+    "status": "fail",
+    "phase": "compile",
+    "error": "snapshot-index: exit status 1: snapshot-index: compile and publish snapshot index: /tmp/taskgate-grain-row-m4-narrow-1953255910/work-row-m4-narrow/input.json: write HOT artifact: snapshot publication size limit exceeded: 0 bytes written, 1595239590 requested, limit 1073741824",
+    "elapsed_seconds": 592.561891496,
+    "peak_memory_bytes_at_failure": 61026951168
+  }
+}

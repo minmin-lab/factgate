@@ -1,0 +1,220 @@
+schema_version: 2
+# Publication profiles are deliberately machine-readable. The finalizer
+# compares Config.workloads to the selected profile byte-for-byte after YAML
+# decoding; a campaign cannot silently shrink, expand, or rename a cell.
+profiles:
+  baseline:
+    workloads:
+      - id: S1
+        scales: [SF1, SF10]
+        modes: [direct, novel, semantic_replay, idempotent_replay, normalized_rewrite_replay]
+      - id: S2
+        scales: [SF1, SF10]
+        modes: [direct, novel, semantic_replay, idempotent_replay, normalized_rewrite_replay]
+      - id: S3
+        scales: [1k-5k, 10k-50k, 45k-225k]
+        modes: [direct, novel, semantic_replay, idempotent_replay, normalized_rewrite_replay]
+      - id: S4
+        scales: [depth-4]
+        modes: [direct, novel, semantic_replay]
+      - id: S5
+        scales: [SF1, SF10]
+        modes: [direct, novel, semantic_replay, idempotent_replay]
+      - id: S6
+        scales: [100x4, 10k-x4, 100k-x4, 100x16, 10k-x16, 100k-x16]
+        modes: [direct, novel]
+  scale:
+    workloads:
+      - id: dependency-e2e
+        scales: [10k-overlap-0, 10k-overlap-50, 10k-overlap-90, 10k-overlap-100, 100k-overlap-0, 100k-overlap-50, 100k-overlap-90, 100k-overlap-100, 1035000-overlap-0, 1035000-overlap-50, 1035000-overlap-90, 1035000-overlap-100]
+        modes: [novel, semantic_replay]
+      - id: outcome-merkle
+        scales: [10k-x1-o0, 10k-x1-o50, 10k-x1-o90, 10k-x1-o100, 10k-x100-o0, 10k-x100-o50, 10k-x100-o90, 10k-x100-o100, 10k-x10k-o0, 10k-x10k-o50, 10k-x10k-o90, 10k-x10k-o100, 100k-x1-o0, 100k-x1-o50, 100k-x1-o90, 100k-x1-o100, 100k-x100-o0, 100k-x100-o50, 100k-x100-o90, 100k-x100-o100, 100k-x10k-o0, 100k-x10k-o50, 100k-x10k-o90, 100k-x10k-o100, 1m-x1-o0, 1m-x1-o50, 1m-x1-o90, 1m-x1-o100, 1m-x100-o0, 1m-x100-o50, 1m-x100-o90, 1m-x100-o100, 1m-x10k-o0, 1m-x10k-o50, 1m-x10k-o90, 1m-x10k-o100]
+        modes: [merkle_control]
+  artifact:
+    workloads:
+      - id: result-heavy
+        scales: [100x4, 10k-x4, 100k-x4, 100x16, 10k-x16, 100k-x16]
+        modes: [novel]
+  rls:
+    workloads:
+      - id: adaptive-100-v1
+        scales: [100-queries]
+        modes: [rls, unlimited, bounded]
+      - id: policy-denied-control
+        scales: [single]
+        modes: [rls, unlimited, bounded]
+  attack:
+    workloads:
+      - id: A-pagination
+        scales: [complete-to-pages, pages-to-complete]
+        modes: [direct, novel]
+      - id: B-equivalent-sql
+        scales: [variants-v1]
+        modes: [direct, novel]
+      - id: C-request-id
+        scales: [same-and-different]
+        modes: [novel, semantic_replay, idempotent_replay]
+      - id: D-split-union
+        scales: [complete-to-split, split-to-complete]
+        modes: [direct, novel]
+      - id: E-threshold
+        scales: [preregistered-v1]
+        modes: [direct, novel]
+  provsql:
+    workloads:
+      - id: nonce-join-group
+        scales: [1k, 10k, 45k]
+        modes: [direct, provsql, taskgate]
+  compiler:
+    workloads:
+      - id: view-depth
+        scales: ["1", "2", "4", "8", "16"]
+        modes: [compile]
+      - id: join-sources
+        scales: ["2", "4", "8", "16"]
+        modes: [compile]
+      - id: limit-controls
+        scales: [depth-17, sources-17]
+        modes: [structured_rejection]
+  concurrency:
+    workloads:
+      # Offered widths above the retained ServiceActiveWindow of ten exercise the
+      # bounded service queue, not additional database contention. The paper
+      # disclaims sustained contention and reports a ten-row publication with one
+      # contender per cell, so widths 100 and 500 measured a load shape no claim
+      # rests on while costing 90.6% of the concurrency profile's runtime.
+      - id: shared-root
+        scales: ["10", "50"]
+        modes: [forced_queue_safety, natural_contention]
+      - id: serial-control
+        scales: ["1"]
+        modes: [serial]
+  rq5:
+    workloads:
+      - id: daily-publication-v5
+        scales: ["345000"]
+        modes: [build_verify_activate, retained_route]
+  # v1.14 (contracts/AMENDMENT-v1.14.md) promotes registered pilot profiles.
+  # The P9.E SUM ladder over the 750,000-row scale-e7 publication; the only
+  # profile whose deployment compiles the scale-e7 snapshot index.
+  scale7:
+    workloads:
+      - id: scale7-ladder-v1
+        scales: [sum-ladder]
+        modes: [direct, novel, replay]
+  # The P9.F sixty-statement comparison sequence; its Product closure is the
+  # scale7 closure, so it runs in the same deployment.
+  compare7:
+    workloads:
+      - id: compare7-sequence-v1
+        scales: [seq-60]
+        modes: [bdg]
+  # The a-priori comparator arms over the frozen 100-step adaptive trace:
+  # exact (FactGate R/D/O), rows and queries counters. The release arm stays
+  # a registered pilot profile.
+  counter:
+    workloads:
+      - id: counter-comparator-v1
+        scales: [natural, shuffled-v1, novelty-first-v1]
+        modes: [exact, rows, queries]
+      # E2 (v1.14 extension): the legitimate-task workload, a fixed list of
+      # twelve benign statements serving the granted purpose, on its own
+      # fresh root under every arm, so legitimate completion is measured.
+      - id: counter-legit-tasks-v1
+        scales: [legit-12]
+        modes: [exact, rows, queries]
+  # The frozen bisection and greedy extraction strategies under the three
+  # owner-derived budget tiers.
+  adversary:
+    workloads:
+      - id: adversary-extraction-v1
+        scales: [bisection, greedy]
+        modes: [owner, tightened, loosened]
+      # E6 (v1.14 extension): the informed strategy executed live. It reads
+      # the returned counters, drains B_D (tightened, drain) or B_R (owner)
+      # with secret-independent fillers and reads refusals as answers, over a
+      # task tree of k = 1 or 2 (children first, root last). drain is the
+      # owner tier with B_D cut to the secret-independent evidence (12).
+      # owner-wide is the owner budget under the wider informed grant
+      # (department approved); tightq is drain with B_Q = S + 2 = 6, the
+      # request budget calibrated to the strategy's own settlements. owner is
+      # the owner budget under the frozen owner grant (no department, so no
+      # department page).
+      - id: adversary-informed-v1
+        scales: [k1, k2]
+        modes: [owner-wide, owner, tightened, drain, tightq]
+  # Successful settlement throughput under an ample budget (benign-x4 route):
+  # K independent roots x N contenders per root, footprints disjoint or
+  # identical, disjoint footprints are also run with up to three client resubmissions after CONFLICT (identical footprints never conflicted in the P10 pilots).
+  throughput:
+    workloads:
+      - id: ample-budget-throughput-v1
+        scales: [k1-n10, k1-n20, k1-n30, k1-n50, k4-n10, k4-n20, k4-n30, k4-n50]
+        modes: [disjoint, identical, disjoint_retry3]
+  # E1 declared accounting grain (v1.14 extension), deployment-free segment
+  # "grain": one final-v5-grain arm per cell over the synthetic reporting
+  # mart (sql/datasets/mart-v1-*.sql). Block grain at 1/4/12/23 months and
+  # the wide month; row grain at 1 month under the default caps; row grain at
+  # 4 months and the wide month under the default caps (pinned outcome: the
+  # 1 GiB per-dictionary cap refuses the compile) and with the caps lifted
+  # (TASKGATE_EXPERIMENT_LIFT_SIZE_CAPS=grain, publication allow-list). Row
+  # grain at 12 and 23 months is not a sealed cell: the retained pilot ended
+  # in an out-of-memory kill of the snapshot compiler on this host class.
+  grain:
+    workloads:
+      - id: grain-block-v1
+        scales: [m1-narrow, m4-narrow, m12-narrow, m23-narrow, m1-wide]
+        modes: [default]
+      - id: grain-row-v1
+        scales: [m1-narrow]
+        modes: [default]
+      - id: grain-row-capped-v1
+        scales: [m4-narrow, m1-wide]
+        modes: [default, lifted]
+  # E4 mutation analysis (v1.14 extension), deployment-free segment
+  # "mutation": the frozen catalogue evaluation/mutation/mutants.json against
+  # every detector suite with PostgreSQL DSNs, executed once.
+  mutation:
+    workloads:
+      - id: mutation-catalogue-v1
+        scales: [catalogue-v1]
+        modes: [all-suites]
+  # E2 naive exact ledger (v1.14 extension, ledger level only; author
+  # decision: not a Gateway backend), deployment-free segment "naiveledger":
+  # the naive per-fact-row ledger (evaluation/internal/naiveledger) and the
+  # production V5 Outcome-set ledger (control radix difference/union and
+  # persistence) settle the same N-fact history, a half-overlapping N-fact
+  # candidate (admitted at budget 1.5N) and one fresh probe (refused) in one
+  # fresh deployment-free PostgreSQL; one sample measures both ledgers.
+  naiveledger:
+    workloads:
+      - id: naive-ledger-pair
+        scales: [1e4, 1e5, 1e6]
+        modes: [paired]
+      # The Release/Dependency bitmap ledger (the paper's scale claim):
+      # production V5 settlement through the Gateway's Control entry point
+      # against a compiled ordinal dictionary, history N, candidate N at 0 or
+      # 100 percent overlap, one fresh probe; the naive ledger on the same
+      # facts (evaluation/internal/ledgerpair).
+      - id: naive-ledger-bitmap-v1
+        scales: [1e4-o0, 1e4-o100, 1e5-o0, 1e5-o100, 1e6-o0, 1e6-o100]
+        modes: [paired]
+  # E5 reporting-mart workload (v1.14 extension), deployment-free segment
+  # "martload": evaluation/cmd/final-v5-martload over the synthetic mart
+  # (mart-v1 + extend.sql), a block-grain metrics Product and a row-grain
+  # status Product. Admission and result equality of the 47 application
+  # statements (and 5 negative controls) at block grain over 23 months and
+  # row grain over 1 month; and at block grain over 23 months the Dependency
+  # (fractions 0.01..1), Outcome (2..256) and Release (1000..34500) budget
+  # grids, each point recording legitimate tasks completed out of 11 and
+  # each sweep's coverage at its first refusal. Settlement timeout 120 s;
+  # only COMPLETED answers with a result id count as admitted.
+  martload:
+    workloads:
+      - id: mart-admission-v1
+        scales: [block-m23, row-m1]
+        modes: [admission]
+      - id: mart-budget-v1
+        scales: [block-m23]
+        modes: [dependency, outcome, release]

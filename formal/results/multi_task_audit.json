@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at": "2026-08-09T12:44:37Z",
+  "tool": "TLC",
+  "tool_version": "1.7.1",
+  "model": "formal/MultiTaskAudit.tla",
+  "config": "formal/MultiTaskAudit.cfg",
+  "model_sha256": "a6bfc67ad5b45247f5527cf096889c5f32b2a3dd1c86865c8aed5a4e0270c115",
+  "config_sha256": "c5178b5241f7478ab8b35a5a0a9d01a6197548de2d86647282793a76ee96f0f6",
+  "raw_log": "formal/results/multi_task_audit.log",
+  "log_sha256": "3eb6d8489e4a9df2f679f3a4c3601d5c3bb518c86ca465674965982f23cefeb0",
+  "states_generated": 129103,
+  "distinct_states": 129103,
+  "search_depth": 7,
+  "exit_code": 0
+}

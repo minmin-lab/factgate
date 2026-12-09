@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/normalform.go b/internal/queryplan/normalform.go
+--- a/internal/queryplan/normalform.go
++++ b/internal/queryplan/normalform.go
+@@ -212,7 +212,7 @@
+ 		if err != nil {
+ 			return NormalForm{}, err
+ 		}
+-		result.Filters = append(result.Filters, NormalizedFilter{Column: canonicalField(product.SourceNamespace, filter.Column), SQLType: typeName, Op: op, Value: value})
++		result.Filters = append(result.Filters, NormalizedFilter{Column: canonicalField(product.SourceNamespace, filter.Column), SQLType: typeName[:0], Op: op, Value: value})
+ 	}
+ 	sort.Slice(result.Filters, func(i, j int) bool {
+ 		left, _ := json.Marshal(result.Filters[i])

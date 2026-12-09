@@ -1,0 +1,12 @@
+diff --git a/internal/control/ordinal_exposure_v5.go b/internal/control/ordinal_exposure_v5.go
+--- a/internal/control/ordinal_exposure_v5.go
++++ b/internal/control/ordinal_exposure_v5.go
+@@ -1182,7 +1182,7 @@
+ 		ReleaseFacts: newRelease, InfluenceFacts: newInfluence, OutcomeFacts: newOutcome}) {
+ 		return nil, metrics, ErrExposureBudgetExhausted
+ 	}
+-	mergedRelease, err := unionOrdinalSet(normalized.dictionarySet, rootRelease, normalized.release)
++	mergedRelease, err := unionOrdinalSet(normalized.dictionarySet, emptyOrdinalSetV5(), normalized.release)
+ 	if err != nil {
+ 		return nil, metrics, err
+ 	}

@@ -1,0 +1,753 @@
+{
+  "schema_version": 2,
+  "status": "complete_controlled_local_campaign",
+  "campaign_id": "rq4-local-postgresql-20260728",
+  "trials": 3,
+  "observations": 31296,
+  "operation_partition": {
+    "full_path": 7896,
+    "ablations": 23400,
+    "total": 31296
+  },
+  "aggregation": "median of three independent trial summaries; per-trial percentiles use Hyndman-Fan type 7",
+  "configuration": {
+    "cache_strategy": "warm",
+    "concurrency": [
+      1,
+      4,
+      8
+    ],
+    "ramp_runs": 32,
+    "runs_per_worker": 200,
+    "task_concurrency_mode": "delegated_tasks_shared_root",
+    "workload": "expense_detail/sales/ordered/limit-1"
+  },
+  "environment": {
+    "schema_version": 1,
+    "host": {
+      "cpu": "13th Gen Intel Core i9-13900HX",
+      "logical_cpus": 32,
+      "memory_bytes": 16625922048,
+      "virtualization": "Microsoft WSL2"
+    },
+    "software": {
+      "kernel": "Linux 6.18.33.2-microsoft-standard-WSL2 x86_64",
+      "docker_engine": "29.1.3",
+      "docker_desktop": "4.55.0",
+      "postgresql": "16.14 (Debian 16.14-1.pgdg12+1)"
+    },
+    "dataset": {
+      "name": "bundled travel-demo fixture",
+      "expense_detail_rows": 10,
+      "sales_scope_rows": 4,
+      "cache_strategy": "warm"
+    }
+  },
+  "environment_sha256": "7806d285a28a28c0c0d2490b7918770729f05e214f247263c1b0f128c1aa34c0",
+  "gateway_benchmark_source_sha256": "8a98d05003f1bee1ce12b2b5b200d01f18935d5344d0df8a543543e666b87937",
+  "raw_provenance": [
+    {
+      "run_id": "rq4-20260728-trial1",
+      "started_at": "2026-07-29T15:38:48.374037423Z",
+      "finished_at": "2026-07-29T15:39:08.441721671Z",
+      "report_sha256": "dc4bf6d102708671d2762469a66779a1053079234d9a1f002ae5aa7256b2a6be",
+      "results_sha256": "281a6106744b505e5183bbf1eb4d78c062f141e7a0f4d394c2eaf8cf76819c15",
+      "samples_sha256": "b3e10fc677b4c51067b909ce162fc97fa558c35bc5d2af03ece1ed597dfc8f42",
+      "docker_stats_sha256": "f3c63a53f3249cc755003c34c62319d142a1db255e001afa8f68fb149a3bc7a6",
+      "samples": 10432
+    },
+    {
+      "run_id": "rq4-20260728-trial2",
+      "started_at": "2026-07-29T15:41:31.82298544Z",
+      "finished_at": "2026-07-29T15:41:51.869312803Z",
+      "report_sha256": "5f5cc79374243d3569fa13e4eceb2092efba34b8ef4582ba2b2a82ae2411357b",
+      "results_sha256": "a9a94d1f60db091e940a73fabac2a3b3f7b98fcf6fe9f102feb6785366d53a66",
+      "samples_sha256": "bd8ec689ae2e84c9720a94f32fb7ff09a0c987d50e960b9ec7c6714985515808",
+      "docker_stats_sha256": "6ba9c3c9a8a76bd8986d8c2b3ce711a4c3131092f150aab98d69f8a3c2b5d869",
+      "samples": 10432
+    },
+    {
+      "run_id": "rq4-20260728-trial3",
+      "started_at": "2026-07-29T15:44:08.168056155Z",
+      "finished_at": "2026-07-29T15:44:29.121073759Z",
+      "report_sha256": "a44164bb67515e918f36d4771fa9fe80f5a693312531fcdd798df859693f4f6d",
+      "results_sha256": "9fc7ea3968fb8336dd4df9381fa4163bc805e664e5f92e185cd05599f7215ed4",
+      "samples_sha256": "839aa67af745061d028fcdf12a76cdf56de8b5a868496e868afc249a034a1d5f",
+      "docker_stats_sha256": "ad32a60d228a0f8fa27bb32e724f5c6a7865558c57e8ec4044a21e1388c10f7c",
+      "samples": 10432
+    }
+  ],
+  "cells": [
+    {
+      "phase": "business_sql",
+      "concurrency": 1,
+      "samples_per_trial": 200,
+      "latency_ms": {
+        "p50": 0.28607249999999995,
+        "p95": 0.45361714999999986,
+        "p99": 0.5516837099999982,
+        "mean": 0.3089935700000001
+      },
+      "p95_trial_range_ms": [
+        0.44187164999999984,
+        0.5572879
+      ],
+      "throughput_qps": 3224.102669357116,
+      "database_ms": {
+        "p50": 0.069079,
+        "p95": 0.11666699999999998,
+        "mean": 0.07897941499999998
+      }
+    },
+    {
+      "phase": "business_sql",
+      "concurrency": 4,
+      "samples_per_trial": 800,
+      "latency_ms": {
+        "p50": 0.458202,
+        "p95": 0.8709891999999998,
+        "p99": 1.18051011,
+        "mean": 0.5250467387499995
+      },
+      "p95_trial_range_ms": [
+        0.7630863499999998,
+        0.95682405
+      ],
+      "throughput_qps": 7460.954192063483,
+      "database_ms": {
+        "p50": 0.1049745,
+        "p95": 0.2323391499999999,
+        "mean": 0.12444336750000015
+      }
+    },
+    {
+      "phase": "business_sql",
+      "concurrency": 8,
+      "samples_per_trial": 1600,
+      "latency_ms": {
+        "p50": 0.621663,
+        "p95": 0.94779255,
+        "p99": 1.1200417,
+        "mean": 0.6597713150000007
+      },
+      "p95_trial_range_ms": [
+        0.8712951499999999,
+        0.98183575
+      ],
+      "throughput_qps": 11767.85456220341,
+      "database_ms": {
+        "p50": 0.133233,
+        "p95": 0.278118,
+        "mean": 0.15085199687499995
+      }
+    },
+    {
+      "phase": "full_history_hit",
+      "concurrency": 1,
+      "samples_per_trial": 200,
+      "latency_ms": {
+        "p50": 13.45263,
+        "p95": 16.269882999999997,
+        "p99": 17.69669000999999,
+        "mean": 13.719426665000004
+      },
+      "p95_trial_range_ms": [
+        15.32326135,
+        20.191281899999996
+      ],
+      "throughput_qps": 72.86209951172135,
+      "database_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "mean": 1.0
+      },
+      "component_ms": {
+        "authorization": {
+          "p50": 0.7016530000000001,
+          "p95": 1.2576316999999992,
+          "mean": 0.7574577300000002
+        },
+        "business_postgresql": {
+          "p50": 0.3442305,
+          "p95": 0.4767451499999999,
+          "mean": 0.35873206500000016
+        },
+        "connector_overhead": {
+          "p50": 1.6215155,
+          "p95": 2.0081762999999997,
+          "mean": 1.6654132149999983
+        },
+        "encryption": {
+          "p50": 0.0035900000000000003,
+          "p95": 0.0051178499999999984,
+          "mean": 0.0037743649999999974
+        },
+        "exposure_derivation": {
+          "p50": 0.102018,
+          "p95": 0.33860309999999993,
+          "mean": 0.13300501500000006
+        },
+        "exposure_fact_store": {
+          "p50": 0.25527449999999996,
+          "p95": 0.36194214999999963,
+          "mean": 0.271820385
+        },
+        "exposure_ledger_lock": {
+          "p50": 0.105987,
+          "p95": 0.15273764999999997,
+          "mean": 0.110870435
+        },
+        "exposure_reservation_lock": {
+          "p50": 0.1144395,
+          "p95": 0.18190339999999994,
+          "mean": 0.1211279349999999
+        },
+        "parse_policy": {
+          "p50": 0.35608399999999996,
+          "p95": 0.5664251999999999,
+          "mean": 0.375720675
+        },
+        "provenance_postgresql": {
+          "p50": 0.0956465,
+          "p95": 0.15869304999999997,
+          "mean": 0.103945065
+        },
+        "receipt_signing": {
+          "p50": 0.9036815,
+          "p95": 1.5453111499999999,
+          "mean": 0.9747329099999997
+        },
+        "reserve": {
+          "p50": 2.155389,
+          "p95": 3.08358965,
+          "mean": 2.2961243799999993
+        },
+        "result_encoding": {
+          "p50": 0.008842,
+          "p95": 0.015445899999999993,
+          "mean": 0.012492889999999996
+        },
+        "settle_persist": {
+          "p50": 4.9116045,
+          "p95": 6.096317849999997,
+          "mean": 5.102413649999999
+        }
+      },
+      "fact_history_hit_rate": 1.0,
+      "query_history_hit_rate": 1.0,
+      "lock_contention": {
+        "samples": 274.0,
+        "samples_with_waiters": 0.0,
+        "max_waiting_sessions": 0.0,
+        "waiting_session_ms_approx": 0.0
+      },
+      "ledger_growth": {
+        "release_used": 0.0,
+        "influence_used": 0.0,
+        "fact_rows": 0.0,
+        "fact_payload_bytes": 0.0,
+        "table_bytes": 0.0,
+        "indexes_bytes": 0.0
+      }
+    },
+    {
+      "phase": "full_history_hit",
+      "concurrency": 4,
+      "samples_per_trial": 800,
+      "latency_ms": {
+        "p50": 24.152293,
+        "p95": 36.9887732,
+        "p99": 46.84499149,
+        "mean": 24.830521500000003
+      },
+      "p95_trial_range_ms": [
+        36.22687755,
+        37.131183
+      ],
+      "throughput_qps": 155.06142873923355,
+      "database_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "mean": 1.0
+      },
+      "component_ms": {
+        "authorization": {
+          "p50": 1.2405245,
+          "p95": 2.0197138499999996,
+          "mean": 1.2400449000000004
+        },
+        "business_postgresql": {
+          "p50": 0.312577,
+          "p95": 0.5350061999999995,
+          "mean": 0.2956989512499998
+        },
+        "connector_overhead": {
+          "p50": 1.6747144999999999,
+          "p95": 2.515308,
+          "mean": 1.8231800449999995
+        },
+        "encryption": {
+          "p50": 0.0031895,
+          "p95": 0.005160599999999998,
+          "mean": 0.0038104724999999968
+        },
+        "exposure_derivation": {
+          "p50": 0.0989945,
+          "p95": 0.30809449999999994,
+          "mean": 0.128057715
+        },
+        "exposure_fact_store": {
+          "p50": 0.2797225,
+          "p95": 0.5410395499999999,
+          "mean": 0.3128925812499999
+        },
+        "exposure_ledger_lock": {
+          "p50": 3.969125,
+          "p95": 10.907789849999997,
+          "mean": 4.754207565000004
+        },
+        "exposure_reservation_lock": {
+          "p50": 0.11061399999999999,
+          "p95": 0.22041199999999994,
+          "mean": 0.12515780999999992
+        },
+        "parse_policy": {
+          "p50": 0.3464645,
+          "p95": 0.7207380999999985,
+          "mean": 0.39290404999999984
+        },
+        "provenance_postgresql": {
+          "p50": 0.1037055,
+          "p95": 0.21642744999999985,
+          "mean": 0.11902359250000019
+        },
+        "receipt_signing": {
+          "p50": 0.9038345,
+          "p95": 1.546280299999999,
+          "mean": 0.9860681300000005
+        },
+        "reserve": {
+          "p50": 7.2746705,
+          "p95": 15.781369149999996,
+          "mean": 7.803483407500005
+        },
+        "result_encoding": {
+          "p50": 0.008001000000000001,
+          "p95": 0.01464105,
+          "mean": 0.01137366125
+        },
+        "settle_persist": {
+          "p50": 9.112822999999999,
+          "p95": 16.682169749999996,
+          "mean": 10.024025023749997
+        }
+      },
+      "fact_history_hit_rate": 1.0,
+      "query_history_hit_rate": 1.0,
+      "lock_contention": {
+        "samples": 515.0,
+        "samples_with_waiters": 435.0,
+        "max_waiting_sessions": 3.0,
+        "waiting_session_ms_approx": 8500.0
+      },
+      "ledger_growth": {
+        "release_used": 0.0,
+        "influence_used": 0.0,
+        "fact_rows": 0.0,
+        "fact_payload_bytes": 0.0,
+        "table_bytes": 0.0,
+        "indexes_bytes": 0.0
+      }
+    },
+    {
+      "phase": "full_history_hit",
+      "concurrency": 8,
+      "samples_per_trial": 1600,
+      "latency_ms": {
+        "p50": 48.7448745,
+        "p95": 79.46232719999999,
+        "p99": 93.55646953,
+        "mean": 50.25643944937503
+      },
+      "p95_trial_range_ms": [
+        78.32911585,
+        82.85868405
+      ],
+      "throughput_qps": 155.68960313401956,
+      "database_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "mean": 1.0
+      },
+      "component_ms": {
+        "authorization": {
+          "p50": 1.2917215,
+          "p95": 2.07856725,
+          "mean": 1.3326954687500014
+        },
+        "business_postgresql": {
+          "p50": 0.21238,
+          "p95": 0.49350204999999997,
+          "mean": 0.24778658249999988
+        },
+        "connector_overhead": {
+          "p50": 1.7554515,
+          "p95": 2.5756588499999995,
+          "mean": 1.8679198106249992
+        },
+        "encryption": {
+          "p50": 0.0028855,
+          "p95": 0.00569015,
+          "mean": 0.0035639162499999967
+        },
+        "exposure_derivation": {
+          "p50": 0.0998645,
+          "p95": 0.22181294999999934,
+          "mean": 0.12631091562500002
+        },
+        "exposure_fact_store": {
+          "p50": 0.29538549999999997,
+          "p95": 0.5850626999999999,
+          "mean": 0.3297081374999999
+        },
+        "exposure_ledger_lock": {
+          "p50": 22.998979,
+          "p95": 45.191728149999996,
+          "mean": 24.229064928125013
+        },
+        "exposure_reservation_lock": {
+          "p50": 0.1182845,
+          "p95": 0.23729254999999985,
+          "mean": 0.13587305124999993
+        },
+        "parse_policy": {
+          "p50": 0.35606800000000005,
+          "p95": 0.6528233499999998,
+          "mean": 0.39714722125000035
+        },
+        "provenance_postgresql": {
+          "p50": 0.109709,
+          "p95": 0.2173355,
+          "mean": 0.12382823750000002
+        },
+        "receipt_signing": {
+          "p50": 0.9388865,
+          "p95": 1.5672420999999999,
+          "mean": 1.0148518893749976
+        },
+        "reserve": {
+          "p50": 11.716075,
+          "p95": 30.1817281,
+          "mean": 13.407269418749998
+        },
+        "result_encoding": {
+          "p50": 0.008174,
+          "p95": 0.01456405,
+          "mean": 0.010694224999999993
+        },
+        "settle_persist": {
+          "p50": 28.193373,
+          "p95": 50.83350159999999,
+          "mean": 29.674476053750027
+        }
+      },
+      "fact_history_hit_rate": 1.0,
+      "query_history_hit_rate": 1.0,
+      "lock_contention": {
+        "samples": 1027.0,
+        "samples_with_waiters": 1020.0,
+        "max_waiting_sessions": 7.0,
+        "waiting_session_ms_approx": 55480.0
+      },
+      "ledger_growth": {
+        "release_used": 0.0,
+        "influence_used": 0.0,
+        "fact_rows": 0.0,
+        "fact_payload_bytes": 0.0,
+        "table_bytes": 0.0,
+        "indexes_bytes": 0.0
+      }
+    },
+    {
+      "phase": "full_history_ramp",
+      "concurrency": 1,
+      "samples_per_trial": 32,
+      "latency_ms": {
+        "p50": 14.399090000000001,
+        "p95": 21.481455599999997,
+        "p99": 26.863229269999998,
+        "mean": 15.473152999999998
+      },
+      "p95_trial_range_ms": [
+        18.26631685,
+        22.385183199999993
+      ],
+      "throughput_qps": 64.60693225195543,
+      "database_ms": {
+        "p50": 1.0,
+        "p95": 1.0,
+        "mean": 1.0
+      },
+      "component_ms": {
+        "authorization": {
+          "p50": 0.7724975000000001,
+          "p95": 1.3890315,
+          "mean": 0.877504375
+        },
+        "business_postgresql": {
+          "p50": 0.3644685,
+          "p95": 0.5862771999999999,
+          "mean": 0.38835118749999986
+        },
+        "connector_overhead": {
+          "p50": 1.7404945,
+          "p95": 2.2607635999999998,
+          "mean": 1.81139996875
+        },
+        "encryption": {
+          "p50": 0.003536,
+          "p95": 0.005411749999999999,
+          "mean": 0.004324375
+        },
+        "exposure_derivation": {
+          "p50": 0.1098155,
+          "p95": 0.2823622499999998,
+          "mean": 0.137703125
+        },
+        "exposure_fact_store": {
+          "p50": 0.2872745,
+          "p95": 0.9034099499999999,
+          "mean": 0.38500196875
+        },
+        "exposure_ledger_lock": {
+          "p50": 0.111426,
+          "p95": 0.17441254999999997,
+          "mean": 0.12294978125
+        },
+        "exposure_reservation_lock": {
+          "p50": 0.12662800000000002,
+          "p95": 0.22300449999999997,
+          "mean": 0.13786793749999998
+        },
+        "parse_policy": {
+          "p50": 0.388208,
+          "p95": 0.9256909499999999,
+          "mean": 0.5211996875
+        },
+        "provenance_postgresql": {
+          "p50": 0.121698,
+          "p95": 0.17578280000000002,
+          "mean": 0.12200587500000001
+        },
+        "receipt_signing": {
+          "p50": 0.9759005000000001,
+          "p95": 1.6388128,
+          "mean": 1.1221403437500002
+        },
+        "reserve": {
+          "p50": 2.3519805,
+          "p95": 3.7367291,
+          "mean": 2.5636206874999994
+        },
+        "result_encoding": {
+          "p50": 0.009607,
+          "p95": 0.026725449999999984,
+          "mean": 0.013153125
+        },
+        "settle_persist": {
+          "p50": 5.298216,
+          "p95": 8.371649099999999,
+          "mean": 5.766709312499999
+        }
+      },
+      "fact_history_hit_rate": 0.875,
+      "query_history_hit_rate": 0.875,
+      "lock_contention": {
+        "samples": 49.0,
+        "samples_with_waiters": 0.0,
+        "max_waiting_sessions": 0.0,
+        "waiting_session_ms_approx": 0.0
+      },
+      "ledger_growth": {
+        "release_used": 12.0,
+        "influence_used": 16.0,
+        "fact_rows": 28.0,
+        "fact_payload_bytes": 13960.0,
+        "table_bytes": 49152.0,
+        "indexes_bytes": 16384.0
+      }
+    },
+    {
+      "phase": "paired_plus_algebra",
+      "concurrency": 1,
+      "samples_per_trial": 200,
+      "latency_ms": {
+        "p50": 0.7386625,
+        "p95": 1.5476691999999983,
+        "p99": 1.9078540599999985,
+        "mean": 0.8550769400000001
+      },
+      "p95_trial_range_ms": [
+        1.4289801499999994,
+        1.6402907499999981
+      ],
+      "throughput_qps": 1166.422006734699,
+      "database_ms": {
+        "p50": 0.1798305,
+        "p95": 0.3754622499999996,
+        "mean": 0.2104355049999999
+      },
+      "component_ms": {
+        "exposure_derivation": {
+          "p50": 0.093932,
+          "p95": 0.18050309999999986,
+          "mean": 0.11156576000000001
+        }
+      }
+    },
+    {
+      "phase": "paired_plus_algebra",
+      "concurrency": 4,
+      "samples_per_trial": 800,
+      "latency_ms": {
+        "p50": 0.8549255,
+        "p95": 1.255989,
+        "p99": 1.5494097999999998,
+        "mean": 0.8964454087499999
+      },
+      "p95_trial_range_ms": [
+        1.25461095,
+        1.2676417
+      ],
+      "throughput_qps": 4418.315093543712,
+      "database_ms": {
+        "p50": 0.1893135,
+        "p95": 0.3554374999999998,
+        "mean": 0.21209206000000014
+      },
+      "component_ms": {
+        "exposure_derivation": {
+          "p50": 0.090154,
+          "p95": 0.3378622499999996,
+          "mean": 0.1260766137500001
+        }
+      }
+    },
+    {
+      "phase": "paired_plus_algebra",
+      "concurrency": 8,
+      "samples_per_trial": 1600,
+      "latency_ms": {
+        "p50": 1.3955160000000002,
+        "p95": 1.98179185,
+        "p99": 2.24037005,
+        "mean": 1.420825298749999
+      },
+      "p95_trial_range_ms": [
+        1.7462878999999998,
+        2.4439663
+      ],
+      "throughput_qps": 5575.065594392466,
+      "database_ms": {
+        "p50": 0.3025665,
+        "p95": 0.56306035,
+        "mean": 0.3336958475000001
+      },
+      "component_ms": {
+        "exposure_derivation": {
+          "p50": 0.11033799999999999,
+          "p95": 0.5674497499999999,
+          "mean": 0.19214665000000003
+        }
+      }
+    },
+    {
+      "phase": "paired_snapshot",
+      "concurrency": 1,
+      "samples_per_trial": 200,
+      "latency_ms": {
+        "p50": 0.5019125,
+        "p95": 0.8384466999999994,
+        "p99": 1.0180173499999996,
+        "mean": 0.5389269949999997
+      },
+      "p95_trial_range_ms": [
+        0.7774856,
+        0.8952224499999996
+      ],
+      "throughput_qps": 1850.5896469021286,
+      "database_ms": {
+        "p50": 0.144529,
+        "p95": 0.25227344999999995,
+        "mean": 0.15509599000000007
+      }
+    },
+    {
+      "phase": "paired_snapshot",
+      "concurrency": 4,
+      "samples_per_trial": 800,
+      "latency_ms": {
+        "p50": 0.6876735,
+        "p95": 0.9919340999999999,
+        "p99": 1.1787740599999998,
+        "mean": 0.7211300750000007
+      },
+      "p95_trial_range_ms": [
+        0.9872667999999999,
+        0.9986930499999999
+      ],
+      "throughput_qps": 5505.847578331744,
+      "database_ms": {
+        "p50": 0.1884245,
+        "p95": 0.29152314999999995,
+        "mean": 0.20016533249999974
+      }
+    },
+    {
+      "phase": "paired_snapshot",
+      "concurrency": 8,
+      "samples_per_trial": 1600,
+      "latency_ms": {
+        "p50": 1.0562865000000001,
+        "p95": 1.50174915,
+        "p99": 1.70138504,
+        "mean": 1.0757008925000004
+      },
+      "p95_trial_range_ms": [
+        1.4687765,
+        1.7618213499999997
+      ],
+      "throughput_qps": 7324.998059333327,
+      "database_ms": {
+        "p50": 0.280412,
+        "p95": 0.47540284999999993,
+        "mean": 0.2979734243749999
+      }
+    }
+  ],
+  "full_vs_direct": [
+    {
+      "concurrency": 1,
+      "p50_latency_ratio": 47.02524709645283,
+      "p95_latency_ratio": 35.86699268314701,
+      "throughput_ratio": 0.02259918711777563
+    },
+    {
+      "concurrency": 4,
+      "p50_latency_ratio": 52.71101610206852,
+      "p95_latency_ratio": 42.46754517736845,
+      "throughput_ratio": 0.02078305599358573
+    },
+    {
+      "concurrency": 8,
+      "p50_latency_ratio": 78.41044826537852,
+      "p95_latency_ratio": 83.83936674750186,
+      "throughput_ratio": 0.013230075398286387
+    }
+  ],
+  "service_peak_memory_bytes": {
+    "gateway": 25941770,
+    "control-postgres": 117545370,
+    "business-postgres": 133798298
+  }
+}

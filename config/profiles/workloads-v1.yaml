@@ -1,0 +1,224 @@
+# Source-controlled Product declaration for the experiments that have no
+# machine contract. Baseline, Scale and Artifact always derive their Product
+# sets from the Contract Index instead, so this file can never disagree with a
+# frozen contract.
+#
+# aliases maps a canonical closure digest to its readable name. The digest is
+# the profile identity; the alias exists for logs and evidence only, and two
+# identical closures therefore cannot become two profiles.
+schema_version: 1
+registry_version: taskgate-final-v5-workload-closure-profile-v2
+
+experiments:
+  # Each RLS arm requests exactly one immutable Product: the unlimited relation
+  # backs both the PostgreSQL RLS control and the unlimited TaskGate arm, and
+  # the 70%-budget arm has its own Product.
+  rls:
+    - workload_id: adaptive-100-v1
+      scales: [100-queries]
+      modes: [rls, unlimited]
+      products: [final_v5_rls_unlimited_expense_detail]
+    - workload_id: adaptive-100-v1
+      scales: [100-queries]
+      modes: [bounded]
+      products: [final_v5_rls_bounded_expense_detail]
+    - workload_id: policy-denied-control
+      scales: [single]
+      modes: [rls, unlimited]
+      products: [final_v5_rls_unlimited_expense_detail]
+    - workload_id: policy-denied-control
+      scales: [single]
+      modes: [bounded]
+      products: [final_v5_rls_bounded_expense_detail]
+  attack:
+    - workload_id: A-pagination
+      scales: [complete-to-pages, pages-to-complete]
+      modes: [direct, novel]
+      products: [final_v5_attack_expense_detail]
+    - workload_id: B-equivalent-sql
+      scales: [variants-v1]
+      modes: [direct, novel]
+      products: [final_v5_attack_expense_detail]
+    - workload_id: C-request-id
+      scales: [same-and-different]
+      modes: [novel, semantic_replay, idempotent_replay]
+      products: [final_v5_attack_expense_detail]
+    - workload_id: D-split-union
+      scales: [complete-to-split, split-to-complete]
+      modes: [direct, novel]
+      products: [final_v5_attack_expense_detail]
+    - workload_id: E-threshold
+      scales: [preregistered-v1]
+      modes: [direct, novel]
+      products: [expense_detail]
+  concurrency:
+    - workload_id: shared-root
+      scales: ["10", "50"]
+      modes: [forced_queue_safety, natural_contention]
+      products: [final_v5_concurrency_expense_detail]
+    - workload_id: serial-control
+      scales: ["1"]
+      modes: [serial]
+      products: [final_v5_concurrency_expense_detail]
+  provsql:
+    - workload_id: nonce-join-group
+      scales: [1k, 10k, 45k]
+      modes: [direct, provsql, taskgate]
+      products: [provsql_orders, provsql_lineitem, provsql_nonce]
+  rq5:
+    - workload_id: online-transition-v1
+      scales: [single]
+      modes: [build, retained]
+      products: [expense_detail]
+  # The refused-footprint ladder is a dormant source-controlled extension
+  # experiment (docs/p8): each arm requests exactly one immutable ladder
+  # Product over the deterministic result relation.
+  footprint:
+    - workload_id: refused-footprint-ladder-v1
+      scales: [1e5-rows]
+      modes: [unlimited]
+      products: [final_v5_footprint_unlimited_result_heavy]
+    - workload_id: refused-footprint-ladder-v1
+      scales: [1e5-rows]
+      modes: [bounded]
+      products: [final_v5_footprint_bounded_result_heavy]
+  # The benign agent trace (docs/p8 c3) runs the 28 unedited lowerable
+  # statements over the five shared trace Products. Budget profiles bind by
+  # exact-set approval routing carried only in the profile Catalogs, so each
+  # arm requests a distinct set: the x2/x4 arms add decoy products that are
+  # approved but never queried.
+  benign:
+    - workload_id: benign-agent-trace-v1
+      scales: [28-statements]
+      modes: [recipe]
+      products: [expense_detail, expense_summary, provsql_orders, provsql_lineitem, final_v5_result_heavy]
+    - workload_id: benign-agent-trace-v1
+      scales: [28-statements]
+      modes: [x2]
+      products: [expense_detail, expense_summary, provsql_orders, provsql_lineitem, final_v5_result_heavy,
+                 provsql_nonce]
+    - workload_id: benign-agent-trace-v1
+      scales: [28-statements]
+      modes: [x4]
+      products: [expense_detail, expense_summary, provsql_orders, provsql_lineitem, final_v5_result_heavy,
+                 provsql_nonce, final_v5_attack_expense_detail]
+  # The P9.E scale ladder (docs/p9e) runs four SUM-ladder rungs over the
+  # deterministic 750,000-row scale-e7 relation; the largest rung settles
+  # more than 10^7 declared Dependency facts in one admitted query.
+  scale7:
+    - workload_id: scale7-ladder-v1
+      scales: [sum-ladder]
+      modes: [direct, novel, replay]
+      products: [final_v5_scale_e7]
+  # The P9.F comparison sequence shares the scale7 closure (identical
+  # closures resolve to one profile), so it adds cells, not a profile.
+  compare7:
+    - workload_id: compare7-sequence-v1
+      scales: [seq-60]
+      modes: [bdg]
+      products: [final_v5_scale_e7]
+  # The comparator arms (docs/p8 a) execute the frozen adaptive trace on the
+  # RLS unlimited product under four a-priori budgeters; the arms' product
+  # sets differ by never-queried decoys so each routes to its own profile.
+  counter:
+    - workload_id: counter-comparator-v1
+      scales: [natural, shuffled-v1, novelty-first-v1]
+      modes: [exact]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_nonce, final_v5_attack_expense_detail]
+    - workload_id: counter-comparator-v1
+      scales: [natural, shuffled-v1, novelty-first-v1]
+      modes: [rows]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_nonce]
+    - workload_id: counter-comparator-v1
+      scales: [natural, shuffled-v1, novelty-first-v1]
+      modes: [queries]
+      products: [final_v5_rls_unlimited_expense_detail, final_v5_attack_expense_detail]
+    - workload_id: counter-comparator-v1
+      scales: [natural, shuffled-v1, novelty-first-v1]
+      modes: [release]
+      products: [final_v5_rls_unlimited_expense_detail, final_v5_concurrency_expense_detail]
+    # The legitimate-task workload (v1.14) runs on each arm's own route, so
+    # it resolves to the same three arm profiles.
+    - workload_id: counter-legit-tasks-v1
+      scales: [legit-12]
+      modes: [exact]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_nonce, final_v5_attack_expense_detail]
+    - workload_id: counter-legit-tasks-v1
+      scales: [legit-12]
+      modes: [rows]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_nonce]
+    - workload_id: counter-legit-tasks-v1
+      scales: [legit-12]
+      modes: [queries]
+      products: [final_v5_rls_unlimited_expense_detail, final_v5_attack_expense_detail]
+  # The throughput experiment (v1.14, docs/p10 B6) runs on the benign-x4
+  # route: it requests exactly the x4 arm's Product set, so it resolves to the
+  # benign-x4 profile and its ample budget rather than adding a profile.
+  throughput:
+    - workload_id: ample-budget-throughput-v1
+      scales: [k1-n10, k1-n20, k1-n30, k1-n50, k4-n10, k4-n20, k4-n30, k4-n50]
+      modes: [disjoint, identical, disjoint_retry3]
+      products: [expense_detail, expense_summary, provsql_orders, provsql_lineitem, final_v5_result_heavy,
+                 provsql_nonce, final_v5_attack_expense_detail]
+  # The optimizing-adversary study (docs/p9c) replays two frozen extraction
+  # strategies on the RLS unlimited product under three owner-derived budget
+  # tiers; tier product sets differ by never-queried decoys for routing.
+  adversary:
+    - workload_id: adversary-extraction-v1
+      scales: [bisection, greedy]
+      modes: [owner]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_orders]
+    - workload_id: adversary-extraction-v1
+      scales: [bisection, greedy]
+      modes: [tightened]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_lineitem]
+    - workload_id: adversary-extraction-v1
+      scales: [bisection, greedy]
+      modes: [loosened]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_orders, provsql_lineitem]
+    # The live informed adversary (E6) shares the owner and tightened tiers'
+    # Product sets (same profiles); the drain tier routes by its own decoys.
+    - workload_id: adversary-informed-v1
+      scales: [k1, k2]
+      modes: [owner-wide, owner]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_orders]
+    - workload_id: adversary-informed-v1
+      scales: [k1, k2]
+      modes: [tightened]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_lineitem]
+    - workload_id: adversary-informed-v1
+      scales: [k1, k2]
+      modes: [drain]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_orders, provsql_nonce]
+    - workload_id: adversary-informed-v1
+      scales: [k1, k2]
+      modes: [tightq]
+      products: [final_v5_rls_unlimited_expense_detail, provsql_lineitem, provsql_nonce]
+
+aliases:
+  f60ec5752f501da0147f9d2789234af64de4d98f7542c63b472c8aaecb26214d: analytics-orders
+  5b48ad2a02c5446d07cd2c837428be7e10b9b2bff675d5df94868f828058e380: analytics-orders-lineitem
+  158c6ffcccef2383a957e4244c8b95eea8378b0092c123f7c2076acccda2e2bf: attack-expense-detail
+  3947f508ef5e96777dfc3966d6a2c0eb46b1a365f1810b9a87990375cb2bfe0a: concurrency-expense-detail
+  46b22367d138656780ed27942f4717904aa0eb8fae9e956bf79ebfe1cdb6a1a2: depth4-semantic-view
+  0d88c4e9d8b7561bc4705cc395a268bf6634bc619ae391d3574c3f93addf3fb1: expense-detail
+  794efc2159ffaa5f87406c8e3e22610d316a7413a0626a7c8130a332fb260906: exposure-scale
+  a60a787c64c9545177fa6b47e3723eb01725b71945b8a196753f90f2f2e05c79: provsql-nonce-join
+  a86cd4df5cad6e2685d1930caeccdbe3a865194fcef33faeca86b7c2c592bdbd: result-heavy
+  18c12d9c4dc04fc599a5f41351c9d83fe4439c8c12d616f9dff6f454bd75c18d: rls-bounded
+  00bc8f7d5633f5964545ed5c1aefd3120e36512a094dd09676c0697c15f1dc0a: rls-unlimited
+  69f6a064f1ef18edad6f05548bda938f2367eab999594625bb58d707b406227f: scale7
+  f08342e0b89058a93a1fe44cb446282559d2423c56b9b282d31cf7543c52da35: benign-x2
+  f441ba765b9a1541b0420c06063d2f2e60c324cdc928cb623d0950476f77acf8: counter-rows
+  ac3d38a970ae15e6370195b236dbe25631e6c3afadc9b30a52bf55931657710c: footprint-bounded
+  c1bee5484d41e4980561f0f1044a022cf0a6f9a89aa8a4006584efb82ab6549d: counter-queries
+  c27e8a1ce21ae1afa80d22a4e4eefa9919106491a4d47e5d15f22e5bbc3a9313: counter-release
+  4150e35650c39ab2293f36ad606bd3cf192e5aff67bff1230f8292fed3cffae5: benign-x4
+  6cb70ae786fcd0ecc5f52ac8719623b01653da0f197b1508b30bd4f543d72778: counter-exact
+  4a29b3ffc7129007c764e49872cbf4e671313bbbdb456ca8fa9694740cc892e8: adversary-owner
+  f39ec7673d438fe987b3e4dfe473a09a40fe98efb7d197247701f6f3351fb6dd: adversary-tightened
+  68ded13e09bfd6e1a13891855a482ea7e39b08db55e4d82a807a26a758987340: adversary-loosened
+  163b7ee102c379f35891857fe6a301a7f06814d2337834bb1ba3a3779c174701: adversary-drain
+  eb07470e4fa418acefcacba14e546b0845cea44ef4e0024622824c1572edb12e: adversary-tightq
+  57cd926b3fcbccde9063bcb6e7714cad4334f76df71286d677e9eef0cfe055b8: benign-recipe
+  52504d68e0f7fa28a4b3989130c0c8b3f861c0f6d1a86d1b20a3917af81598f6: footprint-unlimited

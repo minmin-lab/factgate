@@ -1,0 +1,104 @@
+schema_version: 1
+protocol_id: taskgate-final-v5-wsl2-v1
+status: staged-source-adapters-complete-campaign-not-run
+claim_boundary: WSL2 Ubuntu 22.04, one Gateway instance, PostgreSQL 16, immutable reporting publications
+campaign:
+  publication_deployments: 3
+  fresh_wsl_restart_between_deployments: true
+  replicate_contracts:
+    standard:
+      # scale-extreme carried 10m/100m kernel-storage cells. The paper states the
+      # radix results are not million-scale latency, and no hypothesis here covers
+      # those cells, so the profile is withdrawn rather than measured.
+      # v1.14 adds the P9.E 10^7 SUM ladder (scale7).
+      profiles: [baseline, scale, artifact, provsql, concurrency, scale7]
+      process_replicates: 1
+      warmups_per_cell_per_process: 5
+      measured_samples_per_cell_per_process: 30
+    compiler:
+      profiles: [compiler]
+      process_replicates: 5
+      warmups_per_cell_per_process: 1
+      measured_samples_per_cell_per_process: 100
+    security:
+      # Deterministic traces: every sample replays one frozen sequence whose
+      # per-step outcomes are pinned, so a sample is a replicate, not a draw.
+      # v1.14 adds the a-priori counter arms (counter), the owner-derived
+      # adversary tiers (adversary) and the P9.F comparison sequence that
+      # shares the scale7 deployment (compare7).
+      profiles: [rls, attack, counter, adversary, compare7]
+      process_replicates: 1
+      warmups_per_cell_per_process: 0
+      measured_samples_per_cell_per_process: 3
+    throughput:
+      # One round per sample: every contender of every root issues one query
+      # concurrently; per-request latency quantiles pool the round's requests.
+      profiles: [throughput]
+      process_replicates: 1
+      warmups_per_cell_per_process: 1
+      measured_samples_per_cell_per_process: 10
+    ledgerpair:
+      # E2 naive exact ledger (v1.14 extension), deployment-free: one sample
+      # settles history, candidate and probe through both ledgers; inputs are
+      # deterministic, so 2 warmups / 10 samples per cell and execution (a
+      # 10^6 bitmap sample takes about a minute on the naive side).
+      profiles: [naiveledger]
+      process_replicates: 1
+      warmups_per_cell_per_process: 2
+      measured_samples_per_cell_per_process: 10
+    grain:
+      # E1 (v1.14 extension): one final-v5-grain arm per sample in its own
+      # disposable environment; the replay distribution (5 warmups + 30
+      # samples per query) is inside the arm record.
+      profiles: [grain]
+      process_replicates: 1
+      warmups_per_cell_per_process: 0
+      measured_samples_per_cell_per_process: 1
+    mutation:
+      # E4 (v1.14 extension): deterministic; the whole frozen mutant
+      # catalogue is one sample, executed once (fresh_executions overrides
+      # publication_deployments for this deployment-free contract only).
+      profiles: [mutation]
+      process_replicates: 1
+      warmups_per_cell_per_process: 0
+      measured_samples_per_cell_per_process: 1
+      fresh_executions: 1
+    martload:
+      # E5 (v1.14 extension): one final-v5-martload cell per sample in its
+      # own disposable environment; deterministic, executed once.
+      profiles: [martload]
+      process_replicates: 1
+      warmups_per_cell_per_process: 0
+      measured_samples_per_cell_per_process: 1
+      fresh_executions: 1
+    rq5:
+      profiles: [rq5]
+      process_replicates: 1
+      warmups_per_cell_per_process: 0
+      measured_samples_per_cell_per_process: 4
+  randomized_arm_order: seeded
+  overwrite_raw: forbidden
+  adapter_protocol: adapter-operation-v1-jsonl
+  adapter_stderr: forbidden
+  adapter_sha256_frozen_across_deployments: true
+  fresh_deployment_proof: required
+  campaign_finalizer_requires_experiments: [baseline, scale, artifact, rls, attack, provsql, compiler, concurrency, rq5, scale7, compare7, counter, adversary, throughput, grain, mutation, naiveledger, martload]
+  outlier_deletion: forbidden
+  publication_requires_full_commit: true
+exposure:
+  profile: taskgate-exposure-v5
+  result_format: parquet
+  receipt_version: "8"
+  availability_boundary: QUERY_RESULT_CONSUMED
+  headline_entrypoint: query_sql
+rls_budget_rule:
+  release: floor(0.70 * U_R)
+  dependency: floor(0.70 * U_D)
+  outcome: floor(0.70 * U_O)
+  nonzero_dimension_minimum: 1
+prohibitions:
+  - publication campaign execution during framework development
+  - historical V4 number relabeling
+  - ProvSQL smoke promotion
+  - paper numeric macro generation from pilot or incomplete evidence
+  - product-limit increases or silent scale reduction after failure

@@ -1,0 +1,90 @@
+{
+  "assertions": {
+    "caller_predicate": true,
+    "go_test_skips_declared": true,
+    "parquet_available": true,
+    "promotion_recovery": true,
+    "semantic_replay": true
+  },
+  "catalog_file_sha256": "3543c219e634b5bfa1b9683dc26bba340a305ef3f7667eacfc77eec548922275",
+  "catalog_runtime_digest": "3543c219e634b5bfa1b9683dc26bba340a305ef3f7667eacfc77eec548922275",
+  "command": [
+    "./scripts/integration-test.sh"
+  ],
+  "compose_images": [
+    {
+      "image_id": "sha256:484e838076e04939d27d3e176e91c86eea96236126023be8d3059761122e579f",
+      "reference": "pgvector/pgvector:pg16",
+      "service": "business-postgres"
+    },
+    {
+      "image_id": "sha256:92620daddcd947f8d5ab5ba66e848702fe443d87fed30c4cea8e389fd78dfc55",
+      "reference": "postgres:16-bookworm",
+      "service": "control-postgres"
+    },
+    {
+      "image_id": "sha256:19c9fa79c024246a793943e71598cba54769f2b4e43d6c74bef96f3239c7aa2a",
+      "reference": "taskbound-gateway-integration-gateway",
+      "service": "gateway"
+    },
+    {
+      "image_id": "sha256:9bb1e4f33eb83a8928104d0ccc99008f137914291d4b4b51ca737fbcaa01cf9c",
+      "reference": "taskbound-gateway-integration-mcp-probe",
+      "service": "mcp-probe"
+    },
+    {
+      "image_id": "sha256:aa5f3ceeec71da6e117d0f4f578a0e178cc35ade4ffc46ce6df8795773f73ec8",
+      "reference": "taskbound-gateway-integration-oa-demo",
+      "service": "oa-demo"
+    },
+    {
+      "image_id": "sha256:888b565017f267f67019a80578f45960527b35cc2f772b5c0523d9080bc33def",
+      "reference": "taskgate-object-store:RELEASE.2025-04-22T22-12-26Z",
+      "service": "result-object-store"
+    },
+    {
+      "image_id": "sha256:945834eb829473ae6abd2c9ccfce48714ed7aed8c29385a4f65394bef746e76c",
+      "reference": "taskgate-object-store-mc:RELEASE.2025-04-16T18-13-26Z",
+      "service": "result-object-store-init"
+    },
+    {
+      "image_id": "sha256:b2e264e1a436f37a8cb05824dbe00acba8895378c2277d553cbd28f1de224c44",
+      "reference": "taskbound-gateway-integration-snapshot-index-detail",
+      "service": "snapshot-index-detail"
+    },
+    {
+      "image_id": "sha256:94a37f61424e33156e150dfdb66ba7552035a8c98ed4b31cfcdb999ab0007fff",
+      "reference": "taskbound-gateway-integration-snapshot-index-summary",
+      "service": "snapshot-index-summary"
+    },
+    {
+      "image_id": "sha256:7be489142e84a2046599f27173c9dd39d82dec493d45a88a75f95b6b34919d29",
+      "reference": "taskbound-gateway-integration-test-runner",
+      "service": "test-runner"
+    }
+  ],
+  "evidence_tooling": {
+    "algorithm": "sha256-canonical-json-v1",
+    "files": [
+      {
+        "path": "paper/tkde/generate_evidence.py",
+        "sha256": "77511acaafc56fce2e0f5584c18c9f3a722b52bbc87b266ff115e9f48f714102"
+      },
+      {
+        "path": "scripts/integration-test.sh",
+        "sha256": "1239dcad4fb4204035fa8293941f48882ca5b56ccb76402b125b1f5ac2cd4598"
+      },
+      {
+        "path": "scripts/record-compose-e2e.sh",
+        "sha256": "dbb5dfd5839feec55f102c4f02d2ff069e0312d99abd99812620dfd02ff87ffd"
+      }
+    ],
+    "sha256": "d1baf8ed47df7704dbfef3a174e6f4cba73242e4cc866442149e8aa2fb2c72a4"
+  },
+  "executed_at": "2026-12-09T05:04:33Z",
+  "exit_code": 0,
+  "raw_log": "evaluation/v5-outcome/raw/compose-e2e.log",
+  "raw_log_sha256": "2c07e516bf1b3e318903da1e4a0a43a3326fb8fd52d02560c587de10e94b3135",
+  "schema_version": 2,
+  "submission_commit": "38a2e5d3e60c9d9dbd578c7c94156db1a4be8461"
+}

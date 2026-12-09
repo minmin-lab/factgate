@@ -1,0 +1,11 @@
+diff --git a/internal/exposure/fact.go b/internal/exposure/fact.go
+--- a/internal/exposure/fact.go
++++ b/internal/exposure/fact.go
+@@ -394,7 +394,6 @@
+ 			writeCanonicalString(&payload, binding.SourceNamespace)
+ 			writeCanonicalString(&payload, binding.Snapshot)
+ 		}
+-		writeCanonicalString(&payload, f.OutputRowKey)
+ 		writeCanonicalString(&payload, f.NormalizedExpression)
+ 		writeCanonicalString(&payload, f.SQLType)
+ 		writeCanonicalString(&payload, f.CanonicalValue)

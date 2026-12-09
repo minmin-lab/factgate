@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "campaign_class": "pilot",
+  "pilot_kind": "real_system",
+  "campaign_id": "pilot-local-only",
+  "experiment_id": "throughput",
+  "submission_commit": "",
+  "deployments": 1,
+  "warmups": 0,
+  "samples": 1,
+  "random_seed": 20260904,
+  "fresh_root_per_sample": true,
+  "workloads": [
+    {
+      "id": "ample-budget-throughput-v1",
+      "scales": [
+        "k1-n10",
+        "k1-n20",
+        "k1-n30",
+        "k1-n50",
+        "k4-n10",
+        "k4-n20",
+        "k4-n30",
+        "k4-n50"
+      ],
+      "modes": [
+        "disjoint",
+        "identical",
+        "disjoint_retry3"
+      ]
+    }
+  ]
+}

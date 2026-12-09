@@ -1,0 +1,16 @@
+diff --git a/internal/exposure/fact.go b/internal/exposure/fact.go
+--- a/internal/exposure/fact.go
++++ b/internal/exposure/fact.go
+@@ -451,7 +451,11 @@
+ 	} else if f.IsV5() {
+ 		prefixed = append([]byte(factDomainV5), payload...)
+ 	}
+-	return payload, sha256.Sum256(prefixed), nil
++	sum := sha256.Sum256(prefixed)
++	for i := 8; i < len(sum); i++ {
++		sum[i] = 0
++	}
++	return payload, sum, nil
+ }
+ 
+ // Hash returns the durable hexadecimal PostgreSQL ledger index for the semantic payload.

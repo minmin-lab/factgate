@@ -1,0 +1,32 @@
+{
+  "version": "taskgate-snapshot-index-input-v1",
+  "publication_name": "scale-lineitem-v4-narrow-1",
+  "catalog_source": "scale_demo",
+  "source_relation": "reporting.scale_lineitem",
+  "ordinal_sidecar": "taskgate_ordinal.scale_lineitem_v4_narrow_1",
+  "entity_key_fields": ["l_orderkey", "l_linenumber"],
+  "snapshot": {
+    "source_id": "taskgate-eval-exposure-scale",
+    "source_namespace": "evaluation.scale_lineitem",
+    "snapshot": "exposure-scale-2026-v4-narrow-1",
+    "schema_digest": "e93fa7bf76effb3d268cab94dd94e25d135ec8becc73989aeef0f1b9c927665d",
+    "fields": [
+      {"name": "dataset_partition", "canonical_field_id": "dataset_partition", "sql_type": "smallint"},
+      {"name": "dataset_partition", "canonical_field_id": "scale_lineitem.dataset_partition", "sql_type": "smallint"},
+      {"name": "l_orderkey", "canonical_field_id": "l_orderkey", "sql_type": "bigint"},
+      {"name": "l_orderkey", "canonical_field_id": "scale_lineitem.l_orderkey", "sql_type": "bigint"},
+      {"name": "l_linenumber", "canonical_field_id": "l_linenumber", "sql_type": "integer"},
+      {"name": "l_linenumber", "canonical_field_id": "scale_lineitem.l_linenumber", "sql_type": "integer"},
+      {"name": "l_extendedprice", "canonical_field_id": "l_extendedprice", "sql_type": "numeric"},
+      {"name": "l_extendedprice", "canonical_field_id": "scale_lineitem.l_extendedprice", "sql_type": "numeric"}
+    ],
+    "rows": []
+  },
+  "expected_digests": {
+    "sidecar_digest": "911572c80b75642c5faa6d610092c7e369319725a4cd975784f328fd45dc0768",
+    "dictionary_digest": "9d4a425da232edb40e67ea77e61b224b816805cb52a2a63f63aa1590652c769c",
+    "manifest_digest": "f3608b9c4c35107b77d12fd7d60e928025f29cb2409182dc199a9fba3a4e1227",
+    "cold_payload_digest": "11bacd274735643f15c32105189f172ebdd676ab73ab4075ba9f1f7bbac097c1",
+    "hot_index_digest": "fc91395836ba858b95381eb579ff4139ed6580ac2e71541fa7d5838aa722e78d"
+  }
+}

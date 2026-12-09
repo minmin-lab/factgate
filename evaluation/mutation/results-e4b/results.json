@@ -1,0 +1,4230 @@
+{
+  "schema": "factgate-mutation-results-v1",
+  "started": "2026-12-01T06:06:21Z",
+  "finished": "2026-12-01T09:32:30Z",
+  "has_postgresql_dsn": true,
+  "suites": [
+    {
+      "id": "rq1",
+      "label": "RQ1 oracle (24 cases vs exposureoracle)",
+      "oracle": true,
+      "packages": [
+        "./evaluation/exposure"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-tags",
+        "mutationprobe",
+        "-run",
+        "^TestMutationProbeRQ1$",
+        "./evaluation/exposure"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "rq2",
+      "label": "RQ2 rewrite/charge invariance",
+      "oracle": true,
+      "packages": [
+        "./evaluation/exposure"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-tags",
+        "mutationprobe",
+        "-run",
+        "^TestMutationProbeRQ2$",
+        "./evaluation/exposure"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "rq3",
+      "label": "RQ3 conservation + outcome probing",
+      "oracle": true,
+      "packages": [
+        "./evaluation/exposure"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-tags",
+        "mutationprobe",
+        "-run",
+        "^TestMutationProbeRQ3$",
+        "./evaluation/exposure"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "rq3pg",
+      "label": "RQ3 PostgreSQL integration (5 tests)",
+      "oracle": true,
+      "packages": [
+        "./internal/control",
+        "./internal/gateway"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-run",
+        "^(TestDelegatedTasksShareRootAccountingState|TestConcurrentTaskFamilySettlementCannotOverspend|TestRelationalOnlinePathAgainstPostgreSQL|TestRelationalGatewayEndToEndAgainstPostgreSQL|TestExposureV3ChargesDistinctZeroResultPredicates)$",
+        "./internal/control",
+        "./internal/gateway"
+      ],
+      "needs_dsn": true,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "generated",
+      "label": "generated-plan differential (5,000 plans)",
+      "oracle": true,
+      "packages": [
+        "./evaluation/cmd/generated-algebra"
+      ],
+      "command": [
+        "go",
+        "run",
+        "./evaluation/cmd/generated-algebra",
+        "-out",
+        "/dev/null"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": false
+    },
+    {
+      "id": "campaign",
+      "label": "campaign oracle package (finalv5oracle, no deployment)",
+      "oracle": true,
+      "packages": [
+        "./evaluation/finalv5oracle"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "./evaluation/finalv5oracle"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "v5settle",
+      "label": "E4b V5 settlement oracle (random families vs plain-set model)",
+      "oracle": true,
+      "packages": [
+        "./internal/control"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-run",
+        "^TestV5RootFamilyRandomSequencesConserveExactNovelty$",
+        "./internal/control"
+      ],
+      "needs_dsn": true,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "v5derive",
+      "label": "E4b V5 derivation oracle (ordinal sink vs generated reference)",
+      "oracle": true,
+      "packages": [
+        "./internal/gateway"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-run",
+        "^TestV5DerivationOracleGeneratedPlans$",
+        "./internal/gateway"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "nfident",
+      "label": "E4b normal-form identity coverage + V5 replay-key pages",
+      "oracle": true,
+      "packages": [
+        "./internal/queryplan",
+        "./internal/gateway"
+      ],
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-run",
+        "^(TestNormalFormIdentityCoverageDistinguishesEveryComponent|TestNormalFormIdentityCoverageEquatesListedRewrites|TestNormalFormIdentityCoverageJoinGraph|TestV5SemanticReplayKeySeparatesPages)$",
+        "./internal/queryplan",
+        "./internal/gateway"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": false,
+      "go_test_json": true
+    },
+    {
+      "id": "unit",
+      "label": "unit tests of the mutated package",
+      "oracle": false,
+      "packages": null,
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "-json",
+        "-skip",
+        "^(TestV5RootFamilyRandomSequencesConserveExactNovelty|TestV5DerivationOracleGeneratedPlans|TestNormalFormIdentityCoverageDistinguishesEveryComponent|TestNormalFormIdentityCoverageEquatesListedRewrites|TestNormalFormIdentityCoverageJoinGraph|TestV5SemanticReplayKeySeparatesPages)$"
+      ],
+      "needs_dsn": false,
+      "timeout_ns": 480000000000,
+      "unit_of_mutant": true,
+      "go_test_json": true
+    }
+  ],
+  "control": {
+    "id": "control",
+    "category": "",
+    "file": "",
+    "function": "",
+    "description": "",
+    "patch": "",
+    "patch_sha256": "",
+    "status": "control_passed",
+    "suites": [
+      {
+        "suite": "rq1",
+        "verdict": "passed",
+        "seconds": 0.457037239
+      },
+      {
+        "suite": "rq2",
+        "verdict": "passed",
+        "seconds": 0.448303702
+      },
+      {
+        "suite": "rq3",
+        "verdict": "passed",
+        "seconds": 0.370890546
+      },
+      {
+        "suite": "rq3pg",
+        "verdict": "passed",
+        "seconds": 5.018912126
+      },
+      {
+        "suite": "generated",
+        "verdict": "passed",
+        "seconds": 35.500530388
+      },
+      {
+        "suite": "campaign",
+        "verdict": "passed",
+        "seconds": 54.178057022
+      }
+    ],
+    "applied_verified": false,
+    "reverted_verified": false,
+    "seconds": 0
+  },
+  "mutants": [
+    {
+      "id": "m01",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "SelectV2",
+      "description": "selection no longer charges the predicate cells of accepted rows",
+      "patch": "patches/m01.patch",
+      "patch_sha256": "23ff8e8c74b25fc7ae73291991d0d9ee62b435be50c7fda2ece5205461c46fce",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth selection_sales_amount differs from independent oracle: release=5/5 influence=10/15 | zz_mutation_probe_test.go:53: ground truth selection_rnd_amount differs from independent oracle: release=2/2 influence=4/6 | zz_mutation_probe_test.go:53: ground truth selection_ops_amount differs from independent oracle: release=2/2 influence=4/6",
+          "seconds": 0.355896296
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.486450773
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.421235292
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.884139661
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=1299 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.124103653
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 47.251068556
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 21.275380454
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.348580143
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.234801852
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:739: selection dependency=2, want retained row/predicate/payload only",
+          "seconds": 17.842543944
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 128.949926355
+    },
+    {
+      "id": "m02",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "JoinOnV2",
+      "description": "join no longer charges the join-key cells of matched pairs",
+      "patch": "patches/m02.patch",
+      "patch_sha256": "9ddd9ecf6ff83447ef2d1cc7b589fc5d8e09f613ae95867d8f2e20c8bb340c72",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth department_join differs from independent oracle: release=15/15 influence=30/45 | zz_mutation_probe_test.go:60: RQ1 passed 23 of 24 cases",
+          "seconds": 0.474734296
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.386204647
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: adversarial case join_multiplicity failed",
+          "seconds": 0.323060829
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.874422478
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=1052 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 29.085818857
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.057610703
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.449313218
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.893180272
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.164610541
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 18.951551074
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 126.91604126899999
+    },
+    {
+      "id": "m03",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "group row support omits the group-key cells (hidden group key not charged)",
+      "patch": "patches/m03.patch",
+      "patch_sha256": "f9ce5f6fbd15bfa544d67f8cf6a21e00a12d9e9639f3a94b2a87bb8c64e0cff8",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth group_hidden_key_sum differs from independent oracle: release=5/5 influence=24/36 | zz_mutation_probe_test.go:60: RQ1 passed 23 of 24 cases",
+          "seconds": 0.464931614
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.383485742
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.318306476
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.97737388
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.608652094
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.684783853
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 23.192411117
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.917726667
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.392153024
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2HiddenGroupKeyIsPositiveOutputDependency"
+          ],
+          "detail": "v2_test.go:615: hidden-key group release=2 dependency=6, want 2/9",
+          "seconds": 17.618594564
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 132.42949152100002
+    },
+    {
+      "id": "m04",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "aggregate output omits its argument cells (SUM/MIN/COUNT(col) argument not charged)",
+      "patch": "patches/m04.patch",
+      "patch_sha256": "0d093b19e723f2f1b0707e340e5025ea47e9e59459fedf6914d192be62c040fb",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth group_sum_count differs from independent oracle: release=15/15 influence=24/36 | zz_mutation_probe_test.go:53: ground truth group_hidden_key_sum differs from independent oracle: release=5/5 influence=24/36 | zz_mutation_probe_test.go:53: ground truth global_count_column_null differs from independent oracle: release=1/1 influence=12/24",
+          "seconds": 0.48537055
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.403778441
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.338993758
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.082325184
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=2358 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.010890974
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 47.823008902
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 26.051935891
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.485390335
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.427243842
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2HiddenGroupKeyIsPositiveOutputDependency",
+            "exposure.TestV2AggregateArgumentsConservativelyIncludeNullAndNonExtrema"
+          ],
+          "detail": "v2_test.go:615: hidden-key group release=2 dependency=6, want 2/9",
+          "seconds": 17.976115234
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 137.644463797
+    },
+    {
+      "id": "m05",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ObserveV2",
+      "description": "observation charges only visible cells, not the row support (row fact, predicate and key cells)",
+      "patch": "patches/m05.patch",
+      "patch_sha256": "bf5cb91f3a1c4c1c3eb53cb580341c307fd05e3f074693801fa3c1fa8e6abeb2",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth projection_amount differs from independent oracle: release=12/12 influence=12/24 | zz_mutation_probe_test.go:53: ground truth projection_department differs from independent oracle: release=12/12 influence=12/24 | zz_mutation_probe_test.go:53: ground truth projection_pair differs from independent oracle: release=24/24 influence=24/36",
+          "seconds": 0.457329718
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.364315612
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: adversarial case join_multiplicity failed",
+          "seconds": 0.310152605
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestRelationalOnlinePathAgainstPostgreSQL",
+            "gateway.TestRelationalGatewayEndToEndAgainstPostgreSQL"
+          ],
+          "detail": "relational_postgres_test.go:108: join observation lacks fanout dependencies: release=12 dependency=12",
+          "seconds": 5.739018226
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=3137 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 29.94902755
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.692945856
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 21.499723411
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.709989473
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.2156734949999999
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2HiddenGroupKeyIsPositiveOutputDependency",
+            "exposure.TestV2UnionDistinctIncludesHiddenEquivalenceFields",
+            "exposure.TestV2AggregateArgumentsConservativelyIncludeNullAndNonExtrema",
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:615: hidden-key group release=2 dependency=3, want 2/9",
+          "seconds": 17.956511855
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 129.27673683999998
+    },
+    {
+      "id": "m06",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ScanV2",
+      "description": "scan forgets the base row fact in row support and witness",
+      "patch": "patches/m06.patch",
+      "patch_sha256": "cc902631454a74badf9a06fe0534e9dfe770516fd18d308bd1005dbf9f106ac9",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth projection_amount differs from independent oracle: release=12/12 influence=12/24 | zz_mutation_probe_test.go:53: ground truth projection_department differs from independent oracle: release=12/12 influence=12/24 | zz_mutation_probe_test.go:53: ground truth projection_pair differs from independent oracle: release=24/24 influence=24/36",
+          "seconds": 0.463686589
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.35990911
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: adversarial case join_multiplicity failed",
+          "seconds": 0.31676277
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.788077218
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=3835 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 25.618965489
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.275955956
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 21.455393309
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 5.215955339
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.24318091
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2HiddenGroupKeyIsPositiveOutputDependency",
+            "exposure.TestV2UnionDistinctIncludesHiddenEquivalenceFields",
+            "exposure.TestV2AggregateArgumentsConservativelyIncludeNullAndNonExtrema",
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:615: hidden-key group release=2 dependency=6, want 2/9",
+          "seconds": 17.597418114
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 124.852134455
+    },
+    {
+      "id": "m07",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "unionDistinctRowDependencyV2",
+      "description": "UNION DISTINCT no longer charges the equivalence (all-field) cells of each input row",
+      "patch": "patches/m07.patch",
+      "patch_sha256": "0bd376a5d6ef1b5fe16835479dec048ee549a3b11e62af31da1faa4811545a2c",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth union_hidden_distinct differs from independent oracle: release=2/2 influence=4/6 | zz_mutation_probe_test.go:60: RQ1 passed 23 of 24 cases",
+          "seconds": 0.501842623
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.3886196
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.342371801
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.979215937
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.811797259
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.911146019
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 21.58334366
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.7570474780000005
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.334325113
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2UnionDistinctIncludesHiddenEquivalenceFields"
+          ],
+          "detail": "v2_test.go:664: hidden-dedup union release=2 dependency=4, want 2/6",
+          "seconds": 17.975677943
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 131.021330038
+    },
+    {
+      "id": "m08",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "COUNT(*) output omits the member row support",
+      "patch": "patches/m08.patch",
+      "patch_sha256": "2a9653cd156839e303d563ee91ee0c1f4a37acacd3e58229d283bb5e16c711e4",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth group_sum_count differs from independent oracle: release=15/15 influence=36/36 | zz_mutation_probe_test.go:53: ground truth global_count differs from independent oracle: release=1/1 influence=12/12 | zz_mutation_probe_test.go:53: ground truth group_sum_having differs from independent oracle: release=6/6 influence=21/21",
+          "seconds": 0.455979142
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.369351634
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.316410601
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.928938653
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=698 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.3113431
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.042323988
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.503931603
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.236137682
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.316328793
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 17.875315271
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 127.511485506
+    },
+    {
+      "id": "m09",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path charges a group-key cell only when the key is visible",
+      "patch": "patches/m09.patch",
+      "patch_sha256": "137126bff7aeff4273823d1191ea0c787ba4dbee77c66e0c3a22f3f3312f2ed4",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.766116413
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...@345210b71746/w base-cell:department=null@9a3c8768d080/w base-cell:department=s:hr@55ae6543a49a/w base-cell:department=s:hr@673f7cd6f2ba/w], extra 0 [] | plan {Product:expenses From:\u003cnil\u003e Columns:[department] Derived:[] Aggregates:[{Function:max Column:amount Alias:maximum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:min Column:amount Alias:minimum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:avg Column:amount Alias:mean ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[{Column:days Op:\u003c\u003e Value:5}] GroupBy:[department] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 1.165502497
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.10536151
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestOrdinalDerivationGroupedExactlyRefinesV2Oracle"
+          ],
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "detail": "...06d08] | want=[338574780aea1fd2b1237f2df6de4a2b1acd97b2bfd92669d28d97df8938cd59 3394e1ba2de01519533876a259ef4d045ec89adab499be2cc42f11753da2d41d 4699cdf834cc43082f80d7c76d65587f7a55fe8f64c3e81737656a02b9acd5e4 4a92c63e8141a20a810de653f3e06a6145a8a857776e3e53784fed2571c74c97 6f7bb8261cd3949f964b4daa114a751756c36848ae170e28059cbe0673cc4e0d 7ebc8d9922bda1940f665aee74fa4ed04644f65be91f532ac9c5a3af033dee4d d0ee5856ecfc7d85f0e81fd1ea717ffc016242cdf66c0bc1c17875d04dca620f e5935e6bcbbe7817be3d25230fc04e76bf1f5a7b6859066c927873264dd06d08 f8f84b784837043463661aff5189b4d707e8af72a3ddc56dbe3c40f14cec550d]",
+          "seconds": 189.493860806
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 392.102862554
+    },
+    {
+      "id": "m10",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path forgets the member row witness (row fact and leaf predicate cells) for grouped rows",
+      "patch": "patches/m10.patch",
+      "patch_sha256": "ed6d95bdd83b02b84f52da19f5ef9a6ee0c0923aa6dce9db0832882145223ff8",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.76213259
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "ordinal_v5_derivation_oracle_test.go:83: fixture 0 plan 0 (global, 0 predicates): Dependency differs from the reference: missing 29 [base-row:=@006261af9f4f/w base-row:=@023e65f62d20/w base-row:=@0ba113e8db0f/w base-row:=@0dcc56782851/w], extra 0 [] | plan {Product:expenses From:\u003cnil\u003e Columns:[] Derived:[] Aggregates:[{Function:min Column:amount Alias:minimum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:avg Column:amount Alias:mean ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[] GroupBy:[] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 1.127671528
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.348046586
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestOrdinalDerivationGroupedExactlyRefinesV2Oracle",
+            "gateway.TestOrdinalDerivationJoinGroupExactlyRefinesV2Oracle"
+          ],
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "detail": "...c550d] | want=[338574780aea1fd2b1237f2df6de4a2b1acd97b2bfd92669d28d97df8938cd59 3394e1ba2de01519533876a259ef4d045ec89adab499be2cc42f11753da2d41d 4699cdf834cc43082f80d7c76d65587f7a55fe8f64c3e81737656a02b9acd5e4 4a92c63e8141a20a810de653f3e06a6145a8a857776e3e53784fed2571c74c97 6f7bb8261cd3949f964b4daa114a751756c36848ae170e28059cbe0673cc4e0d 7ebc8d9922bda1940f665aee74fa4ed04644f65be91f532ac9c5a3af033dee4d d0ee5856ecfc7d85f0e81fd1ea717ffc016242cdf66c0bc1c17875d04dca620f e5935e6bcbbe7817be3d25230fc04e76bf1f5a7b6859066c927873264dd06d08 f8f84b784837043463661aff5189b4d707e8af72a3ddc56dbe3c40f14cec550d]",
+          "seconds": 210.798433384
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 405.630242185
+    },
+    {
+      "id": "m11",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path does not charge the aggregate argument cells",
+      "patch": "patches/m11.patch",
+      "patch_sha256": "366b40de02641780ff8d4e8926608aad7712db9e9dd8b42ec4d5aa0649c17e41",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.888390517
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...v5_derivation_oracle_test.go:83: fixture 0 plan 0 (global, 0 predicates): Dependency differs from the reference: missing 29 [base-cell:amount=n:100@673f7cd6f2ba/w base-cell:amount=n:120@006261af9f4f/w base-cell:amount=n:130@5408df9fde17/w base-cell:amount=n:135@a7470177a2af/w], extra 0 [] | plan {Product:expenses From:\u003cnil\u003e Columns:[] Derived:[] Aggregates:[{Function:min Column:amount Alias:minimum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:avg Column:amount Alias:mean ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[] GroupBy:[] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 1.118145696
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.160505061
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestOrdinalDerivationGroupedExactlyRefinesV2Oracle",
+            "gateway.TestOrdinalDerivationJoinGroupExactlyRefinesV2Oracle"
+          ],
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "detail": "...c550d] | want=[338574780aea1fd2b1237f2df6de4a2b1acd97b2bfd92669d28d97df8938cd59 3394e1ba2de01519533876a259ef4d045ec89adab499be2cc42f11753da2d41d 4699cdf834cc43082f80d7c76d65587f7a55fe8f64c3e81737656a02b9acd5e4 4a92c63e8141a20a810de653f3e06a6145a8a857776e3e53784fed2571c74c97 6f7bb8261cd3949f964b4daa114a751756c36848ae170e28059cbe0673cc4e0d 7ebc8d9922bda1940f665aee74fa4ed04644f65be91f532ac9c5a3af033dee4d d0ee5856ecfc7d85f0e81fd1ea717ffc016242cdf66c0bc1c17875d04dca620f e5935e6bcbbe7817be3d25230fc04e76bf1f5a7b6859066c927873264dd06d08 f8f84b784837043463661aff5189b4d707e8af72a3ddc56dbe3c40f14cec550d]",
+          "seconds": 197.055445263
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 458.76430003400003
+    },
+    {
+      "id": "m12",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "newOrdinalDeriver",
+      "description": "V5 ordinal path drops leaf predicate fields from the row dependency",
+      "patch": "patches/m12.patch",
+      "patch_sha256": "006af73aecfd248ce041bbb2b7d3505009cb857e3df350545abf7aabee177f4c",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "gateway.TestOrdinalDerivationUnionAlternativesUseMaxAndRefineV2Oracle",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.653793713
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.976657721
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.265420658
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestOrdinalDerivationUnionAlternativesUseMaxAndRefineV2Oracle"
+          ],
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "detail": "ordinal_derivation_test.go:899: release misses FactHash 0612471240596630853450bff510f47e8e46ea919b97657ede2462099d7727cb",
+          "seconds": 241.269014789
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 466.45305756799996
+    },
+    {
+      "id": "m13",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.commitUngrouped",
+      "description": "V5 ordinal path forgets the row witness of ungrouped output rows",
+      "patch": "patches/m13.patch",
+      "patch_sha256": "121431f60db9c71d37fd0c4ec449a86f98c03ec0792ccb52a30df7632fc84026",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.838061293
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "ordinal_v5_derivation_oracle_test.go:83: fixture 0 plan 1 (project, 2 predicates): Dependency differs from the reference: missing 28 [base-cell:department=s:legal@006261af9f4f/w base-cell:department=s:legal@879cab66ccfe/w base-cell:department=s:legal@8b5ae82b1815/w base-cell:department=s:ops@6e9279a702ab/w], extra 0 [] | plan {Product:expenses From:\u003cnil\u003e Columns:[amount days] Derived:[] Aggregates:[] Filters:[{Column:amount Op:\u003e= Value:115} {Column:department Op:\u003c\u003e Value:hr}] GroupBy:[] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 1.1391556409999999
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.202863893
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestOrdinalDerivationScanExactlyRefinesV2Oracle",
+            "gateway.TestOrdinalDerivationSingleProductAliasesRefineLegacyScanAndPage",
+            "gateway.TestOrdinalDerivationFailsClosedOnHandleBoundsAndManifest"
+          ],
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "detail": "...e59d1 4a92c63e8141a20a810de653f3e06a6145a8a857776e3e53784fed2571c74c97 6f7bb8261cd3949f964b4daa114a751756c36848ae170e28059cbe0673cc4e0d f8f84b784837043463661aff5189b4d707e8af72a3ddc56dbe3c40f14cec550d] | want=[3394e1ba2de01519533876a259ef4d045ec89adab499be2cc42f11753da2d41d 4242ac47402eb99d336b76a617d93ff29d9770ca69da9819327ec609e05e59d1 4a92c63e8141a20a810de653f3e06a6145a8a857776e3e53784fed2571c74c97 6f7bb8261cd3949f964b4daa114a751756c36848ae170e28059cbe0673cc4e0d e5935e6bcbbe7817be3d25230fc04e76bf1f5a7b6859066c927873264dd06d08 f8f84b784837043463661aff5189b4d707e8af72a3ddc56dbe3c40f14cec550d]",
+          "seconds": 218.266015247
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 430.432212792
+    },
+    {
+      "id": "m14",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ObserveV2",
+      "description": "observation charges the support of every cell of an output row, not only visible columns",
+      "patch": "patches/m14.patch",
+      "patch_sha256": "412e514388466ede521c44734f470180ed4f2d2cb853c866fdb5be114542d76f",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth page_order_boundary differs from independent oracle: release=1/1 influence=3/2 | zz_mutation_probe_test.go:60: RQ1 passed 23 of 24 cases",
+          "seconds": 0.4698144
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.388320396
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.326486801
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.925631518
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.888640473
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.426726226
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.991958457
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.490026956
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.178249916
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:739: selection dependency=4, want retained row/predicate/payload only",
+          "seconds": 18.64681425
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 128.952529848
+    },
+    {
+      "id": "m15",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "PageV2",
+      "description": "page also returns and charges every row before the offset (non-output prefix)",
+      "patch": "patches/m15.patch",
+      "patch_sha256": "26f5f1e3282033a27037af6bf74ed773ee218375f554d4bc8b98fd52d836b430",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth page_middle_five differs from independent oracle: release=16/10 influence=24/15 | zz_mutation_probe_test.go:60: RQ1 passed 23 of 24 cases",
+          "seconds": 0.470961841
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.413352438
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.325197396
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.845981789
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=416 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 55.370446175
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 50.9880679
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.822478542
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.068417488
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.216591572
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:756: page dependency=4, want delivered row/payload only",
+          "seconds": 18.817099361
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 159.582955191
+    },
+    {
+      "id": "m16",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "SelectV2",
+      "description": "selection keeps rows whose predicate is UNKNOWN (NULL treated as TRUE)",
+      "patch": "patches/m16.patch",
+      "patch_sha256": "2f0af0bd755f704b4a84a622dca976d492fe4b0d0781be01309d7cfd89ddb69c",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth selection_sales_amount differs from independent oracle: release=6/5 influence=18/15 | zz_mutation_probe_test.go:53: ground truth selection_rnd_amount differs from independent oracle: release=3/2 influence=9/6 | zz_mutation_probe_test.go:53: ground truth selection_ops_amount differs from independent oracle: release=3/2 influence=9/6",
+          "seconds": 0.499401692
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.424352855
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.347893651
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.273985172
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=1537 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 34.116452684
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 46.856687692
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.94729224
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.836146894
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.197505466
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:739: selection dependency=6, want retained row/predicate/payload only",
+          "seconds": 18.84154269
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 134.845774592
+    },
+    {
+      "id": "m17",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the value",
+      "patch": "patches/m17.patch",
+      "patch_sha256": "bf5a5bdd7e157a1d2c58eb0591e33fa39d0c579d0c3573f6907152cd5f51d008",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...93 differs from production hash 08025b55e7a2338cff63d6c035d06557fe8414a1cad7f6d9b46e6cd54ca25bc1 | zz_mutation_probe_test.go:44: ground truth group_hidden_key_sum release hash: independent hash 283295097ddbbc8bec4ce921f2e6ebdf5f3a198969c4938907c75868f28606d6 differs from production hash 22abd72da0ff8b09185f6719045d7ec7cc06dc89bd2153e488a9683231cc2d3f | zz_mutation_probe_test.go:44: ground truth global_count release hash: independent hash c539c86774a67b26f7a8ec51360fab5aeefee633b070efbfbe6639ca67b1e119 differs from production hash 27ab4d6f5eef4f2663253809379af01c24ddce7f0b109be45cf01c4f61dfc91e",
+          "seconds": 0.487103047
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.38679936
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.349866223
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.975023125
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=2786 failures=2786 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:281 split_projection_equals_complete:281]\nexit status 2",
+          "seconds": 30.39469474
+        },
+        {
+          "suite": "campaign",
+          "verdict": "killed",
+          "failed_tests": [
+            "finalv5oracle.TestExposureScaleOutcomeCandidateAgreesWithProductionPreparation"
+          ],
+          "seconds": 47.253074505
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.823797631
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...ates): Release: independent hash 5362eabfc7bcb3370c38dc60936e86d407690ee6a0eb639d55eacce37fce6387 differs from production hash 5fb3c8e4921f21fee0dea813c77b7be2111ef366d3fd3139aa2beadc1f8efafd for {Profile:taskgate-exposure-v2 Kind:derived Snapshot: EntityKey: Field: SourceNamespace: SQLType:numeric CanonicalValue:n:5 SnapshotBundle:[{SourceNamespace:travel.expense Snapshot:snapshot-gen}] OutputRowKey:700a240e8257d212557db6e0dd44fbaeb8f969b74abe04770b53ed5fe042699b NormalizedExpression:min(travel.expense.amount) WitnessCommitment:ec48055bf5fd2945b6c7ab2efbc2567656d12a7d0d33f5b708c48c5371c51677}",
+          "seconds": 3.123651168
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.260296967
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 20.479960232
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 131.943888072
+    },
+    {
+      "id": "m18",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the output row key",
+      "patch": "patches/m18.patch",
+      "patch_sha256": "d6cf8b3a66fb8d1ffede1ff33b374d02174b14ad686787e15ae434f76bcd8287",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...93 differs from production hash 08a1a31c7ae83c6fd905cbd5ebbcd04ef728c7507ec5fed07fe90c82a460b610 | zz_mutation_probe_test.go:44: ground truth group_hidden_key_sum release hash: independent hash 1e569414dfb8380ebb5b5f7a23aa3b1b30d99ca41b9bb083e18a81a1e9d33082 differs from production hash 399e872d66e3f31bd88152cb383c032a10f3983c8ea165b51c750181b2d68cc9 | zz_mutation_probe_test.go:44: ground truth global_count release hash: independent hash c539c86774a67b26f7a8ec51360fab5aeefee633b070efbfbe6639ca67b1e119 differs from production hash a59ffbf1b94ef3476a6eef8851dba1cb210b5cc45a278209ef1453640730995d",
+          "seconds": 0.466383832
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.400962965
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.362413586
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.005002567
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=2786 failures=2786 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:281 split_projection_equals_complete:281]\nexit status 2",
+          "seconds": 29.343793382
+        },
+        {
+          "suite": "campaign",
+          "verdict": "killed",
+          "failed_tests": [
+            "finalv5oracle.TestExposureScaleOutcomeCandidateAgreesWithProductionPreparation"
+          ],
+          "seconds": 46.130399015
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.219322796
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...cedea522616d54f5adf1300be0a52d1ce1949065c559d73ea4e4600d6a4db differs from production hash 3ef032d03ac1d19f938529de427b61a1531ebd25f2a01aa4afaeb09265dbbce0 for {Profile:taskgate-exposure-v2 Kind:derived Snapshot: EntityKey: Field: SourceNamespace: SQLType:numeric CanonicalValue:n:1335416666666666667/10000000000000000 SnapshotBundle:[{SourceNamespace:travel.expense Snapshot:snapshot-gen}] OutputRowKey:700a240e8257d212557db6e0dd44fbaeb8f969b74abe04770b53ed5fe042699b NormalizedExpression:avg(travel.expense.amount) WitnessCommitment:ec48055bf5fd2945b6c7ab2efbc2567656d12a7d0d33f5b708c48c5371c51677}",
+          "seconds": 3.280564697
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.2677694879999999
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 22.596367989
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 132.34681863999998
+    },
+    {
+      "id": "m19",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the witness commitment",
+      "patch": "patches/m19.patch",
+      "patch_sha256": "fa94362c05b1e1c50b1399d6997541384c166e2eaf9f9bc68f0e2b934a23de20",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...07 differs from production hash 0786046c232744b12c5c8ccca866e998b63a8f684ff5c009807183d9a0d0c9e3 | zz_mutation_probe_test.go:44: ground truth group_hidden_key_sum release hash: independent hash c6a6088036f187647c40a290388c5cd9622c52ff1a28bb518fe0dee1c524b420 differs from production hash 1959f3203e540eacc765151ea26dc817f8383719f2041efc1292bab4d363225e | zz_mutation_probe_test.go:44: ground truth global_count release hash: independent hash c539c86774a67b26f7a8ec51360fab5aeefee633b070efbfbe6639ca67b1e119 differs from production hash 1e37a1031dbf6e9f8f5d59075a38f7b14a17fae9abb6c56f4be39bb42c46bbe8",
+          "seconds": 0.461655037
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.378112989
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.328121432
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.990861795
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=2786 failures=2786 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:281 split_projection_equals_complete:281]\nexit status 2",
+          "seconds": 29.33471299
+        },
+        {
+          "suite": "campaign",
+          "verdict": "killed",
+          "failed_tests": [
+            "finalv5oracle.TestExposureScaleOutcomeCandidateAgreesWithProductionPreparation"
+          ],
+          "seconds": 44.344554564
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.653861457
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...ates): Release: independent hash 5362eabfc7bcb3370c38dc60936e86d407690ee6a0eb639d55eacce37fce6387 differs from production hash 46ea2bd7685982722bcce3e9e460ed5cd5c45d65b405a94f7b8c87ba728dc268 for {Profile:taskgate-exposure-v2 Kind:derived Snapshot: EntityKey: Field: SourceNamespace: SQLType:numeric CanonicalValue:n:5 SnapshotBundle:[{SourceNamespace:travel.expense Snapshot:snapshot-gen}] OutputRowKey:700a240e8257d212557db6e0dd44fbaeb8f969b74abe04770b53ed5fe042699b NormalizedExpression:min(travel.expense.amount) WitnessCommitment:ec48055bf5fd2945b6c7ab2efbc2567656d12a7d0d33f5b708c48c5371c51677}",
+          "seconds": 3.133174447
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.231443548
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 18.569517076
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 125.703493413
+    },
+    {
+      "id": "m20",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "base cell identity omits the value (a changed value reuses the old fact)",
+      "patch": "patches/m20.patch",
+      "patch_sha256": "ac7c2c89ebbd525e25f84fa9001cc3bc94c4bc7785ed99ac9b3362954ac0c987",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...iffers from production hash 05dc9e2a82cf43bd9b6bf43f5e6d86f8f0cabbe70c49ef860d9aca03815b469c | zz_mutation_probe_test.go:44: ground truth projection_department release hash: independent hash e062f84680891b7c6ef30fdbf7b60bd276b242ad1c7b154b5ffa2b545f898c7b differs from production hash 03a967482b65bb1d96376b55cc7b8511555bed27581c66d8f63d5a55f3158458 | zz_mutation_probe_test.go:44: ground truth projection_pair release hash: independent hash e062f84680891b7c6ef30fdbf7b60bd276b242ad1c7b154b5ffa2b545f898c7b differs from production hash 03a967482b65bb1d96376b55cc7b8511555bed27581c66d8f63d5a55f3158458",
+          "seconds": 0.470408966
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.399052345
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.329244928
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.948967594
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=3829 failures=3829 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:43 split_projection_equals_complete:43]\nexit status 2",
+          "seconds": 23.305664802
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.516441757
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.763546401
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...0000000000000000@700a240e8257/wec48055bf5fd derived:min(travel.expense.amount)=n:5@700a240e8257/wec48055bf5fd], extra 2 [derived:avg(travel.expense.amount)=n:1335416666666666667/10000000000000000@700a240e8257/w607c76f965cb derived:min(travel.expense.amount)=n:5@700a240e8257/w607c76f965cb] | plan {Product:expenses From:\u003cnil\u003e Columns:[] Derived:[] Aggregates:[{Function:min Column:amount Alias:minimum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:avg Column:amount Alias:mean ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[] GroupBy:[] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 3.1410054179999998
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.191986413
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestBaseCellFactBuilderMatchesConstructorPath",
+            "exposure.TestReleaseOutcomeDigestStillFailsClosedOnHashCollision",
+            "exposure.TestReleaseObservationFailsClosedOnHashCollision"
+          ],
+          "detail": "base_cell_builder_test.go:66: payload/hash differ for \"0\" 2026-08-31 01:02:03 +0000 UTC",
+          "seconds": 17.151838044
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 119.83255872299999
+    },
+    {
+      "id": "m21",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "UnionDistinctV2",
+      "description": "UNION DISTINCT keeps the first branch's base release fact even when the merged branches carry different facts",
+      "patch": "patches/m21.patch",
+      "patch_sha256": "bcaa4271ea09697dbb6b1a62b6db3bf4f2e37895bbc4cf6d22fda7961a11a50d",
+      "status": "killed_by_oracle",
+      "first_killer": "rq2",
+      "first_failed_test": "exposure.TestMutationProbeRQ2",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.497702059
+        },
+        {
+          "suite": "rq2",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ2"
+          ],
+          "detail": "zz_mutation_probe_test.go:86: RQ2 rewrite invariance error: rewrite union_operand_exchange on snapshots-A is not invariant: {Case:union_operand_exchange Dataset:snapshots-A NormalFormRequired:true NormalFormEqual:true ReleaseEqual:false InfluenceEqual:true ChargeDeltaZero:false ReleaseCharge:8 InfluenceCharge:0}",
+          "seconds": 0.387962924
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.334985464
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestRelationalOnlinePathAgainstPostgreSQL"
+          ],
+          "detail": "relational_postgres_test.go:154: PostgreSQL UNION operand exchange changed exposure: e72387479b32fcd0c38a0a2bd4ed89c5dac55f3160727125b7d34b411801545f != 155330ed4185075dcaa299bd4615c7216a2026bae50b82fe0b33dff4d3c3f22e",
+          "seconds": 5.883751549
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.503980938
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.866474558
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.694578978
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.071878894
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.234307034
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2UnionDistinctCommutativitySurvivesDownstreamJoin"
+          ],
+          "detail": "...ormalizedExpression: WitnessCommitment: QueryNormalFormVersion: QueryNormalFormSHA256: OutcomeSHA256: OutcomeRows:0 AtomizerVersion: PredicateContextSHA256: SemanticProductID: StableRole: PublicFieldID: ResolvedExpressionSHA256: CollationName: CollationVersion: Operator: CanonicalLiteral: ResultObservationSHA256: VisibleRows:0 PredicateProfileVersion: PredicateSetSHA256: PredicateAtomCount:0} {Product: Snapshot:s1 EntityKey:r1 Field: ValueVersion: Profile:taskgate-exposure-v2 Kind:base-row SourceNamespace:union.right SQLType: CanonicalValue: SnapshotBundle:[] OutputRowKey: NormalizedExpression",
+          "seconds": 18.828162134
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 128.48516988
+    },
+    {
+      "id": "m22",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "a visible group key reuses the first member's base cell fact instead of a derived group fact",
+      "patch": "patches/m22.patch",
+      "patch_sha256": "c81f516f00e20ea36bcd72291eb6996eb2958ce9c49948ebae233aa6266f4de9",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth group_sum_count differs from independent oracle: release=15/15 influence=36/36 | zz_mutation_probe_test.go:53: ground truth group_sum_having differs from independent oracle: release=6/6 influence=21/21 | zz_mutation_probe_test.go:60: RQ1 passed 22 of 24 cases",
+          "seconds": 0.48966123
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.392370074
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.320957259
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.134243658
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=939 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.91099209
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 45.289043333
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.802549556
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 5.360920311
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.201099355
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 18.124157204
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 130.315050428
+    },
+    {
+      "id": "m23",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "WitnessMultiset.Merge",
+      "description": "witness merge takes the maximum multiplicity instead of adding (join/group fan-out lost in witness)",
+      "patch": "patches/m23.patch",
+      "patch_sha256": "cf1501377c60d6758ec4739b2efebc98caa9c6a768e01bf453a7977768dd88ff",
+      "status": "killed_by_oracle",
+      "first_killer": "generated",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.460621053
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.382902233
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.325037337
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.047020269
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=422 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.62423445
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.34409064
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.5847451
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.981896581
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.243656525
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2WitnessPreservesMultiplicityAndJoinOrder"
+          ],
+          "detail": "v2_test.go:290: join fanout multiplicity = 1, want 2",
+          "seconds": 17.980026035
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 127.263817552
+    },
+    {
+      "id": "m24",
+      "category": "outcome",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.Finish",
+      "description": "V5 outcome omits the query/result composite when the result is empty",
+      "patch": "patches/m24.patch",
+      "patch_sha256": "4cd82970d0d33c6ac96686bbd7714802f276998602dbbfba1c38a9efbf9cca29",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 7.1179187
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "ordinal_v5_derivation_oracle_test.go:83: fixture 0 plan 19 (group, 2 predicates): 0 composite Outcome facts, want exactly 1 (visible rows 0)",
+          "seconds": 1.115536526
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.107277251
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "seconds": 186.457722738
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 395.359952978
+    },
+    {
+      "id": "m25",
+      "category": "outcome",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.Finish",
+      "description": "V5 outcome drops the predicate atoms and keeps only the composite",
+      "patch": "patches/m25.patch",
+      "patch_sha256": "5d6b127331e40563947dfe60339197b494af27df37a73c2fe03ae870ee270ac3",
+      "status": "killed_by_oracle",
+      "first_killer": "v5derive",
+      "first_failed_test": "gateway.TestV5DerivationOracleGeneratedPlans",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.841751287
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/gateway is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "ordinal_v5_derivation_oracle_test.go:83: fixture 0 plan 1 (project, 2 predicates): atoms map[], want map[{amount GE n:115}:{} {department NE s:hr}:{}]",
+          "seconds": 1.152501933
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.166072913
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "skipped_tests": [
+            "gateway.TestDownloadEndToEndAgainstKnowledgePublication",
+            "gateway.TestEKB1AdaptiveExtraction",
+            "gateway.TestEKB2EligibilityGate",
+            "gateway.TestEKB2MisapprovalArm",
+            "gateway.TestEKB3Overhead",
+            "gateway.TestEKB4RetrievalQuality",
+            "gateway.TestEKB5CollectionScopedValues",
+            "gateway.TestSearchEndToEndAgainstKnowledgePublication"
+          ],
+          "seconds": 232.412029629
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 474.116812968
+    },
+    {
+      "id": "m26",
+      "category": "outcome",
+      "file": "internal/queryplan/predicate_footprint.go",
+      "function": "atomOperatorAndValues",
+      "description": "NOT IN atoms are emitted with operator EQ (collapses IN and NOT IN atoms)",
+      "patch": "patches/m26.patch",
+      "patch_sha256": "66df019232c1aef4b550a5c33557279080a74e6dc3acd9584992ce26879094dd",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "queryplan.TestPredicateFootprintNOTINAndNullArePreserved",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.513343952
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.445750271
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.333826072
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.762952526
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 31.61213343
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 49.438546591
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.950887983
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.236160607
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestPredicateFootprintNOTINAndNullArePreserved"
+          ],
+          "detail": "predicate_footprint_test.go:71: NOT IN produced \"EQ\" rather than NE",
+          "seconds": 0.962866759
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 96.51648927999999
+    },
+    {
+      "id": "m27",
+      "category": "outcome",
+      "file": "internal/queryplan/predicate_footprint.go",
+      "function": "atomOperatorAndValues",
+      "description": "IN emits an atom only for its first literal",
+      "patch": "patches/m27.patch",
+      "patch_sha256": "864e50fc96e160e1b66030a4ca9275c118fa0600235c8d91fb59d5fcc8166389",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "queryplan.TestPredicateFootprintINPackingConservationAndDuplicateIdempotence",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.468120601
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.405169863
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 1.237605088
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.685973185
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 47.960251657
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 77.876072355
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.962478496
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.231312674
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestPredicateFootprintINPackingConservationAndDuplicateIdempotence",
+            "queryplan.TestPredicateFootprintNOTINAndNullArePreserved"
+          ],
+          "detail": "...eryNormalFormSHA256: OutcomeSHA256: OutcomeRows:0 AtomizerVersion:taskgate-predicate-footprint-v1 PredicateContextSHA256:628a5bcb8d73b03a128af786697cf1c167438832c884aed824d460ee464cde58 SemanticProductID:customer StableRole:customer PublicFieldID:id ResolvedExpressionSHA256: CollationName: CollationVersion: Operator:EQ CanonicalLiteral:i:1 ResultObservationSHA256: VisibleRows:0 PredicateProfileVersion: PredicateSetSHA256: PredicateAtomCount:0}] AtomSetSHA256:5c73c453be8434e031618a8f9410af9014916c92dd7f85983074dfa98a375e2d RawLiteralCount:1 UniqueAtomCount:1 DuplicateCount:0 Nul | lAtomCount:0}",
+          "seconds": 0.996942625
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 143.10201078400002
+    },
+    {
+      "id": "m29",
+      "category": "outcome",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "Outcome charge counts every candidate (a replayed composite/atom is charged again)",
+      "patch": "patches/m29.patch",
+      "patch_sha256": "be5018ef4b18939b8fc38d3fa105f83fd88f3abe184ddc0ec47b6fde30b37e54",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.117291658
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:2 admitted_novel:16 admitted_replay:12 concurrent_steps:47 refused:19 steps:60]",
+          "seconds": 6.255681541
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.887168583
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.136118453
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 155.172213294
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 374.635921676
+    },
+    {
+      "id": "m30",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter operator dropped from the normal form for comparison operators",
+      "patch": "patches/m30.patch",
+      "patch_sha256": "073bc3e982d876593774d7b4283ae85873da782758e9a2c00f4f6bafe5be5795",
+      "status": "killed_by_oracle",
+      "first_killer": "nfident",
+      "first_failed_test": "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.688389567
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.726302718
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.40783089
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 8.094371764
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 47.330896956
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 76.453336316
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.796088777
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c\u003e\" equals that of \"base\" | normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c\" equals that of \"operator \u003c\u003e\" | normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c=\" equals that of \"operator \u003c\"",
+          "seconds": 1.179974748
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestCompilerIdentityIsPinnedToItsSource"
+          ],
+          "detail": "identity_test.go:25: THE COMPILER'S BEHAVIOUR CHANGED: identity is 9fa5d77cb6dec69552beeee6076be32a6b61a4b54bcc7e0be87366f6eecdbdfa, was f83c42413d9c38b4cddafb91c7fa3bf7f49f34e2deb9ecaac12f55f75b0a1cb6. | Every Query Execution Binding signed under the old value claims this compiler produced its statements. Bump CompilerVersion and record the new identity; do not simply update this expectation.",
+          "seconds": 0.907097339
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 142.510331165
+    },
+    {
+      "id": "m31",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter literal encoded only by its length (distinct literals collapse)",
+      "patch": "patches/m31.patch",
+      "patch_sha256": "98f909009008912281f01f350c1f106be636935b48824a893dbc2de97bebc072",
+      "status": "killed_by_oracle",
+      "first_killer": "rq3",
+      "first_failed_test": "exposure.TestMutationProbeRQ3",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.701535353
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.738714552
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: outcome probing campaign failed: {ProfileVersion:taskgate-exposure-v3 ThresholdQuestions:3 DistinctPlanDigests:1 IdenticalReleaseSets:true DistinctOutcomeFacts:1 NovelOutcomeCharges:1 ReplayOutcomeCharge:0 EquivalentRewriteCharge:0 ReleaseChargeAfterFirst:0 InfluenceChargeAfterFirst:0 Passed:false}",
+          "seconds": 0.417199219
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestExposureV3ChargesDistinctZeroResultPredicates"
+          ],
+          "detail": "...ceSetSHA256: OutcomeSetSHA256: RootEpoch:0} second={QueryID:query_8c1a414f2d9a0cec5bf8d698171b9657 RootTaskID:task-v3-zero-thresholds ProfileVersion:taskgate-exposure-v3 ActualReleaseFacts:1 ActualInfluenceFacts:0 ActualOutcomeFacts:1 ChargedReleaseFacts:0 ChargedInfluenceFacts:0 ChargedOutcomeFacts:0 ActualPredicateAtomCount:0 ChargedPredicateAtomCount:0 CompositeOutcomeSHA256: PredicateContextSHA256: PredicateSetSHA256: | ObservationSHA256:8490f31378504fdae4596bd1a66b17e2d419b8ba961b2209ea929e8b3d5a523e DictionarySetDigest: ReleaseSetSHA256: InfluenceSetSHA256: OutcomeSetSHA256: RootEpoch:0}",
+          "seconds": 6.748693372
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 48.559389961
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 69.021515872
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.944693221
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:119: V2 digest of \"literal value\" equals that of \"base\"",
+          "seconds": 1.2783000279999999
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestCompilerIdentityIsPinnedToItsSource"
+          ],
+          "detail": "identity_test.go:25: THE COMPILER'S BEHAVIOUR CHANGED: identity is eb42b1a77fea7cc0b28c96f6ca6abf62dcf80ed39b5902b956dd603f5a2a9786, was f83c42413d9c38b4cddafb91c7fa3bf7f49f34e2deb9ecaac12f55f75b0a1cb6. | Every Query Execution Binding signed under the old value claims this compiler produced its statements. Bump CompilerVersion and record the new identity; do not simply update this expectation.",
+          "seconds": 0.615779894
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 135.006189173
+    },
+    {
+      "id": "m32",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter literal type dropped from the normal form",
+      "patch": "patches/m32.patch",
+      "patch_sha256": "27f9f3ddd2dedb79eb4e03e71943c72c217bcca1fff87a5f37d37673096bcdec",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "queryplan.TestCompilerIdentityIsPinnedToItsSource",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.505799825
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.448015289
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.38838726
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 7.212663483
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 39.024098741
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 73.824760808
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.89017447
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.242145743
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestCompilerIdentityIsPinnedToItsSource"
+          ],
+          "detail": "identity_test.go:25: THE COMPILER'S BEHAVIOUR CHANGED: identity is c128eacd1c2b9c61bb513e11cf67974857f64d2a0e01e741048cbb3cafcd245d, was f83c42413d9c38b4cddafb91c7fa3bf7f49f34e2deb9ecaac12f55f75b0a1cb6. | Every Query Execution Binding signed under the old value claims this compiler produced its statements. Bump CompilerVersion and record the new identity; do not simply update this expectation.",
+          "seconds": 0.963696317
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 129.894335055
+    },
+    {
+      "id": "m33",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "only the first conjunct of the WHERE clause enters the normal form",
+      "patch": "patches/m33.patch",
+      "patch_sha256": "09e2dc3cf5b55a60ad448c4cc60e2bf9356707ff53f08285a7a3927e35fd74ff",
+      "status": "killed_by_oracle",
+      "first_killer": "nfident",
+      "first_failed_test": "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.674127817
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.795386589
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.365905091
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 7.790850875
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 48.893125508
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 74.354130025
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.073706506
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent",
+            "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c\u003e\" equals that of \"base\" | normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c\" equals that of \"operator \u003c\u003e\" | normal_form_identity_coverage_test.go:119: V2 digest of \"operator \u003c=\" equals that of \"operator \u003c\"",
+          "seconds": 1.221161038
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormV2ErasesAliasesAndSortsRestrictedRewrites"
+          ],
+          "detail": "...ense.department] Derived:[] Aggregates:[{Expression:sum(travel.expense.amount) SQLType:numeric}] Filters:[{Column:travel.expense.department SQLType:text Op:= Value:[34 115 97 108 101 115 34]}] Having:[] GroupBy:[travel.expense.department] OrderBy:[{Expression:sum(travel.expense.amount) Direction:DESC} {Expression:travel.expense.department Direction:ASC}] Limit:10 Offset:0 BagSemantics:postgresql-bag NullLogic:postgresql-three-valued Collation:postgresql-deterministic-exact-v1 Collations:[{Column:travel.expense.department Name:en_US.utf8 Version:2.36}] Timezone:UTC NumericMode:postgresql-exact}",
+          "seconds": 0.770558451
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 141.791715055
+    },
+    {
+      "id": "m34",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filters are not sorted (conjunct order splits equivalent queries)",
+      "patch": "patches/m34.patch",
+      "patch_sha256": "1dcf635b08032eac3da65094ff2f0aa1c32ad2871ff1e13b1306c9021666f85b",
+      "status": "killed_by_oracle",
+      "first_killer": "nfident",
+      "first_failed_test": "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.772081703
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.463952216
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.553211131
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 8.029313614
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 49.958521418
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 53.38810742
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.951149438
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:159: V2 digest changes under the equivalent rewrite \"conjunct order\"",
+          "seconds": 1.203243747
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormV2ErasesAliasesAndSortsRestrictedRewrites"
+          ],
+          "detail": "...expense.amount) SQLType:numeric}] Filters:[{Column:travel.expense.department SQLType:text Op:= Value:[34 115 97 108 101 115 34]} {Column:travel.expense.amount SQLType:numeric Op:\u003e Value:[48]}] Having:[] GroupBy:[travel.expense.department] OrderBy:[{Expression:sum(travel.expense.amount) Direction:DESC} {Expression:travel.expense.department Direction:ASC}] Limit:10 Offset:0 BagSemantics:postgresql-bag NullLogic:postgresql-three-valued Collation:postgresql-deterministic-exact-v1 Collations:[{Column:travel.expense.department Name:en_US.utf8 Version:2.36}] Timezone:UTC NumericMode:postgresql-exact}",
+          "seconds": 0.66014527
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 121.901493196
+    },
+    {
+      "id": "m35",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "aggregate function name is not case-normalized (COUNT vs count split)",
+      "patch": "patches/m35.patch",
+      "patch_sha256": "acab21325a5ba27d273c783476e8d68eb14ea99cc880af911d302cf79547a934",
+      "status": "killed_by_oracle",
+      "first_killer": "rq3",
+      "first_failed_test": "exposure.TestMutationProbeRQ3",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.48313512
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.397432299
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: invalid exposure value: PostgreSQL type \"\" is outside taskgate-exposure-v2",
+          "seconds": 0.375480204
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.069706383
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 32.069780756
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 48.010009845
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.087257507
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:154: NormalizeV2({Product:expense From:\u003cnil\u003e Columns:[month] Derived:[] Aggregates:[{Function:SUM Column:amount Alias:total ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[{Column:department Op:= Value:sales} {Column:amount Op:\u003e Value:10}] GroupBy:[month] Having:[] OrderBy:[{Column:month Direction:asc}] Limit:10 Offset:0}): invalid exposure value: PostgreSQL type \"\" is outside taskgate-exposure-v2",
+          "seconds": 1.148846922
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormV2ErasesAliasesAndSortsRestrictedRewrites"
+          ],
+          "detail": "normalform_test.go:24: invalid exposure value: PostgreSQL type \"\" is outside taskgate-exposure-v2",
+          "seconds": 0.643796784
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 95.59170303
+    },
+    {
+      "id": "m36",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "OFFSET is not part of the normal form (different pages share one identity)",
+      "patch": "patches/m36.patch",
+      "patch_sha256": "c240f4a21980e18e840e9b893e877d3465ee77c06629973cf5181c7056c50ff8",
+      "status": "killed_by_oracle",
+      "first_killer": "nfident",
+      "first_failed_test": "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.377231108
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.436705797
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.33201786
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 8.470119238
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 32.013527956
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 49.565125444
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 2.139553932
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageDistinguishesEveryComponent",
+            "gateway.TestV5SemanticReplayKeySeparatesPages"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:119: V2 digest of \"offset\" equals that of \"base\" | normal_form_identity_coverage_test.go:122: V4 digest of \"offset\" equals that of \"base\"",
+          "seconds": 1.342256689
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 0.273099026
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 184.31891491300001
+    },
+    {
+      "id": "m37",
+      "category": "ledger",
+      "file": "internal/exposure/fact.go",
+      "function": "MergeObservations",
+      "description": "observation merge replaces the Release set instead of unioning it",
+      "patch": "patches/m37.patch",
+      "patch_sha256": "5005bb50c740abcca8a2448d1c137d7888efe5db246948d0842b589c2e0c3e3a",
+      "status": "killed_by_oracle",
+      "first_killer": "rq2",
+      "first_failed_test": "exposure.TestMutationProbeRQ2",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.52268526
+        },
+        {
+          "suite": "rq2",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ2"
+          ],
+          "detail": "zz_mutation_probe_test.go:82: RQ2 preflight attempts=16 mismatches=11",
+          "seconds": 0.40640569
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: adversarial case split_merge failed",
+          "seconds": 0.35423466
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.203673024
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 31.572347511
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 49.426788539
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.857737585
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.970821698
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.285952992
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestSplitMergeAndPaginationConserveExposure"
+          ],
+          "detail": "...b9ba92bd61a843bbbfc87b26b Profile: Kind: SourceNamespace: SQLType: CanonicalValue: SnapshotBundle:[] OutputRowKey: NormalizedExpression: WitnessCommitment: QueryNormalFormVersion: QueryNormalFormSHA256: OutcomeSHA256: OutcomeRows:0 AtomizerVersion: PredicateContextSHA256: SemanticProductID: StableRole: PublicFieldID: ResolvedExpressionSHA256: CollationName: CollationVersion: Operator: CanonicalLiteral: ResultObservationSHA256: VisibleRows:0 PredicateProfileVersion: PredicateSetSHA256: PredicateAtomCount:0} {Product:expense_detail Snapshot:snapshot-1 EntityKey:r1 Field:department ValueVersion:1",
+          "seconds": 18.579517276
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 134.68394012
+    },
+    {
+      "id": "m38",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Release limit check is off by one (\u003e= instead of \u003e)",
+      "patch": "patches/m38.patch",
+      "patch_sha256": "9ebc705cf8c8d6523a320bfd4bef0d0b035b2f87131a59bf5ddda7898eee435c",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.591076227
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:11 admitted_novel:37 admitted_replay:70 concurrent_steps:246 refused:113 steps:233]",
+          "seconds": 19.337158216
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.91116116
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.15268685
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestOrdinalDynamicCollisionAndOverBudgetRollback",
+            "control.TestOrdinalThreeDimensionalBudgetBoundariesAreExactAndAtomic",
+            "control.TestOrdinalRootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_exposure_test.go:467: control finalize query: control: exposure budget exhausted: control: exposure budget exhausted",
+          "seconds": 137.048183833
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 310.179008267
+    },
+    {
+      "id": "m39",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Outcome dimension is never checked",
+      "patch": "patches/m39.patch",
+      "patch_sha256": "4a3451fb4b520441c0d406bab77468b2c6bddb80a77f6f08dbe63b6de1fdc126",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.319136429
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:9 admitted_novel:26 admitted_replay:40 concurrent_steps:125 refused:46 steps:132]",
+          "seconds": 14.190331251
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.94761111
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.118575992
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestOrdinalThreeDimensionalBudgetBoundariesAreExactAndAtomic",
+            "control.TestOrdinalRootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "seconds": 180.248933997
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 339.205093016
+    },
+    {
+      "id": "m40",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Dependency limit uses the larger of task and root grant (a tighter task grant is ignored)",
+      "patch": "patches/m40.patch",
+      "patch_sha256": "82a4dc88ba9f1f6ad11838cfe24f22db1e94fcf38906e8ff82ad7064e5ab59d4",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.9670032840000005
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:9 admitted_novel:27 admitted_replay:54 concurrent_steps:192 refused:90 steps:184]",
+          "seconds": 15.787066868
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.877854651
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.1270521119999999
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestOrdinalRootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "seconds": 131.726014501
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 289.732987379
+    },
+    {
+      "id": "m41",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "Dependency novelty computed against the Release root set (wrong root)",
+      "patch": "patches/m41.patch",
+      "patch_sha256": "a926e1d60501f07700aa7659b877a0e85762fc7baa57c08037108c70d4946463",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 9.196219674
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:2 admitted_novel:18 admitted_replay:14 concurrent_steps:60 refused:31 steps:75]",
+          "seconds": 8.522903023
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.87130694
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.083615965
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 152.930275531
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 364.53163818999997
+    },
+    {
+      "id": "m42",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "merged Release root set replaces the old root instead of unioning",
+      "patch": "patches/m42.patch",
+      "patch_sha256": "83179cabbc8de41d664af9238a8904fc45ab659d36ac9fc2b55882b0a5df18ba",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.064401069
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:3 admitted_novel:22 admitted_replay:29 concurrent_steps:122 refused:62 steps:126]",
+          "seconds": 10.509227063
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 1.986328798
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.148144621
+        },
+        {
+          "suite": "unit",
+          "verdict": "passed",
+          "seconds": 154.429837835
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 321.915100193
+    },
+    {
+      "id": "m43",
+      "category": "ledger",
+      "file": "internal/control/budget.go",
+      "function": "settleBudgetTx",
+      "description": "a released (refused, never executed) reservation is charged one query",
+      "patch": "patches/m43.patch",
+      "patch_sha256": "5a89ce037c235507113161ad32aeaff40abe56ba471448bc8458b6e4ed6808c5",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "control.TestListQueriesPageTraversesBeyondFiveHundredRecords",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 7.024547305
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/control is not in the dependency closure of ./evaluation/finalv5oracle",
+          "seconds": 0
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 18.746253614
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 2.999818763
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 2.402956109
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestListQueriesPageTraversesBeyondFiveHundredRecords"
+          ],
+          "detail": "control_test.go:1032: ReserveBudget 1: control reserve budget: control: budget exhausted",
+          "seconds": 133.644737259
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 335.794030852
+    },
+    {
+      "id": "m44",
+      "category": "representation",
+      "file": "internal/ordinal/bitmap.go",
+      "function": "BitmapSet.Difference",
+      "description": "ordinal set difference uses AND instead of ANDNOT",
+      "patch": "patches/m44.patch",
+      "patch_sha256": "23a0411df99b4ab8ee0d2df8770d3ddecfd399d11434ec8aae517478fa6bab20",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 4.573710023
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 45.655353769
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:1 admitted_novel:11 admitted_replay:8 concurrent_steps:34 refused:7 steps:37]",
+          "seconds": 5.943847782
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.958345136
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.140371939
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "ordinal.TestBitmapSetExactAlgebraIsImmutable"
+          ],
+          "detail": "bitmap_test.go:34: difference = []ordinal.SegmentBound{ordinal.SegmentBound{Segment:ordinal.SegmentRef{DictionaryDigest:\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", SegmentID:\"cell:amount\"}, Cardinality:0x1, MinOrdinal:0x1, MaxOrdinal:0x1}, ordinal.SegmentBound{Segment:ordinal.SegmentRef{DictionaryDigest:\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", SegmentID:\"row\"}, Cardinality:0x1, MinOrdinal:0x2, MaxOrdinal:0x2}}, cardinality 2",
+          "seconds": 0.345846925
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 62.142274739
+    },
+    {
+      "id": "m45",
+      "category": "representation",
+      "file": "internal/ordinal/bitmap.go",
+      "function": "BitmapSet.Union",
+      "description": "ordinal set union replaces a shared segment instead of OR-ing it",
+      "patch": "patches/m45.patch",
+      "patch_sha256": "feade1bff551cdf04676b568894d8bc782b0e5b3fd94b762f158c7472937f06c",
+      "status": "killed_by_oracle",
+      "first_killer": "v5settle",
+      "first_failed_test": "control.TestV5RootFamilyRandomSequencesConserveExactNovelty",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq2",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/exposure",
+          "seconds": 0
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.063344272
+        },
+        {
+          "suite": "generated",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/ordinal is not in the dependency closure of ./evaluation/cmd/generated-algebra",
+          "seconds": 0
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 46.06733465
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:235: V5 family steps: map[admitted_empty:3 admitted_novel:21 admitted_replay:29 concurrent_steps:126 refused:57 steps:121]",
+          "seconds": 11.69407748
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 3.858544458
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.1533710990000001
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "ordinal.TestBitmapSetExactAlgebraIsImmutable"
+          ],
+          "detail": "bitmap_test.go:31: union cardinality = 3, want 4",
+          "seconds": 0.623566585
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 71.299414147
+    },
+    {
+      "id": "m46",
+      "category": "representation",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayloadHash",
+      "description": "fact hash truncated to 64 bits (remaining bytes zeroed)",
+      "patch": "patches/m46.patch",
+      "patch_sha256": "a9523cab100639eb177da495c75eb48324e2937355303fb148fe715d8f401a26",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...iffers from production hash 08e4050159e5cedc000000000000000000000000000000000000000000000000 | zz_mutation_probe_test.go:44: ground truth projection_department release hash: independent hash 05df5830afba464afb65021c81e299b526af58950861d0d677ef529b035ec421 differs from production hash 05df5830afba464a000000000000000000000000000000000000000000000000 | zz_mutation_probe_test.go:44: ground truth projection_pair release hash: independent hash 05df5830afba464afb65021c81e299b526af58950861d0d677ef529b035ec421 differs from production hash 05df5830afba464a000000000000000000000000000000000000000000000000",
+          "seconds": 0.528473897
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.420380325
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.342826627
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.113903523
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=4006 failures=4006 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:43 split_projection_equals_complete:43]\nexit status 2",
+          "seconds": 22.936595405
+        },
+        {
+          "suite": "campaign",
+          "verdict": "killed",
+          "failed_tests": [
+            "finalv5oracle.TestExposureScaleOutcomeCandidateAgreesWithProductionPreparation"
+          ],
+          "seconds": 47.350639347
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "killed",
+          "failed_tests": [
+            "control.TestV5RootFamilyRandomSequencesConserveExactNovelty"
+          ],
+          "detail": "ordinal_v5_family_property_test.go:232: no admitted_novel step was exercised: map[concurrent_steps:5 steps:11] | ordinal_v5_family_property_test.go:232: no admitted_replay step was exercised: map[concurrent_steps:5 steps:11] | ordinal_v5_family_property_test.go:232: no admitted_empty step was exercised: map[concurrent_steps:5 steps:11]",
+          "seconds": 3.614716998
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...ates): Release: independent hash 2d65db30b5b0137f686dff29a9bf37ee53c633f6c84a7dcad3e64de15f8e7223 differs from production hash 2d65db30b5b0137f000000000000000000000000000000000000000000000000 for {Profile:taskgate-exposure-v2 Kind:derived Snapshot: EntityKey: Field: SourceNamespace: SQLType:numeric CanonicalValue:n:5 SnapshotBundle:[{SourceNamespace:travel.expense Snapshot:snapshot-gen}] OutputRowKey:700a240e8257d212557db6e0dd44fbaeb8f969b74abe04770b53ed5fe042699b NormalizedExpression:min(travel.expense.amount) WitnessCommitment:013f8483a7fbbf3f0d85149a5a8de00a330e012cf3c4015662bef8dd0997b832}",
+          "seconds": 3.094645314
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.229703685
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestBaseCellFactBuilderMatchesConstructorPath",
+            "exposure.TestFactSetThresholdScanCoversAllDomainPrefixes"
+          ],
+          "detail": "base_cell_builder_test.go:66: payload/hash differ for \"0\" 2026-08-31 01:02:03 +0000 UTC",
+          "seconds": 18.008153103
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 106.087784881
+    },
+    {
+      "id": "m47",
+      "category": "representation",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "base cell identity omits the snapshot",
+      "patch": "patches/m47.patch",
+      "patch_sha256": "1ea81de5796baa134fd4b980da36145ae4df61ffc438c0b810cecfbfa0aa70c0",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "...iffers from production hash 15ef60a9890e5bf3ba74da18601918019e3692e60059ce51df92c90a37be90b4 | zz_mutation_probe_test.go:44: ground truth projection_department release hash: independent hash 5ebbe91d2cd718a3e95a2f505c9ff10a3f3c7ee8e42eaef339eaba3ad4bb9beb differs from production hash 06e4c903f7141f74fdcef440f414bd0108f064abeb08af48934fd67c0f039676 | zz_mutation_probe_test.go:44: ground truth projection_pair release hash: independent hash 5ebbe91d2cd718a3e95a2f505c9ff10a3f3c7ee8e42eaef339eaba3ad4bb9beb differs from production hash 06e4c903f7141f74fdcef440f414bd0108f064abeb08af48934fd67c0f039676",
+          "seconds": 0.450981302
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.365405254
+        },
+        {
+          "suite": "rq3",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ3"
+          ],
+          "detail": "zz_mutation_probe_test.go:115: RQ3: adversarial case snapshot_update failed",
+          "seconds": 0.317781823
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 8.41059258
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=3829 failures=3829 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:43 split_projection_equals_complete:43]\nexit status 2",
+          "seconds": 21.795588468
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 45.124565035
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.247753196
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "killed",
+          "failed_tests": [
+            "gateway.TestV5DerivationOracleGeneratedPlans"
+          ],
+          "detail": "...0000000000000000@700a240e8257/wec48055bf5fd derived:min(travel.expense.amount)=n:5@700a240e8257/wec48055bf5fd], extra 2 [derived:avg(travel.expense.amount)=n:1335416666666666667/10000000000000000@700a240e8257/w692e854e0b2a derived:min(travel.expense.amount)=n:5@700a240e8257/w692e854e0b2a] | plan {Product:expenses From:\u003cnil\u003e Columns:[] Derived:[] Aggregates:[{Function:min Column:amount Alias:minimum ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e} {Function:avg Column:amount Alias:mean ResultEncoding: Distinct:false DerivedArg:\u003cnil\u003e}] Filters:[] GroupBy:[] Having:[] OrderBy:[] Limit:0 Offset:0}",
+          "seconds": 5.567636941
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.224370819
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestBaseCellFactBuilderMatchesConstructorPath",
+            "exposure.TestV2FactIdentityIsTypedCanonicalAndProfileBound"
+          ],
+          "detail": "base_cell_builder_test.go:66: payload/hash differ for \"0\" 2026-08-31 01:02:03 +0000 UTC",
+          "seconds": 16.425723379
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 122.158448936
+    },
+    {
+      "id": "m49",
+      "category": "grouping-null",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "matchingGroupRowsV2",
+      "description": "group membership uses SQL = (NULL never matches) instead of IS NOT DISTINCT FROM",
+      "patch": "patches/m49.patch",
+      "patch_sha256": "61e939119fd1499e0fd5cfe6b34f5faaee18c630086cb7b3f5adb3adea22a4b3",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:35: ground truth group_sum_count: production error: invalid exposure value: aggregate output group has no positive source row | zz_mutation_probe_test.go:35: ground truth group_hidden_key_sum: production error: invalid exposure value: aggregate output group has no positive source row | zz_mutation_probe_test.go:60: RQ1 passed 22 of 24 cases",
+          "seconds": 0.483280375
+        },
+        {
+          "suite": "rq2",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ2"
+          ],
+          "detail": "zz_mutation_probe_test.go:86: RQ2 rewrite invariance error: rewrite group_key_order on travel-B: invalid exposure value: aggregate output group has no positive source row",
+          "seconds": 0.360570986
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.325885744
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.082742973
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=0 hash_mismatches=490 failures=490 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 30.573787158000002
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.66970211
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 20.824589173
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.3091337450000005
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.2998794120000001
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2ConjunctiveJoinAndNestedDerivedJoinAreClosed",
+            "exposure.TestV2GroupUsesNotDistinctNullSemanticsAndCompleteOracle"
+          ],
+          "detail": "v2_test.go:440: invalid exposure value: aggregate output group has no positive source row",
+          "seconds": 18.334976947
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 129.51917471299998
+    },
+    {
+      "id": "m50",
+      "category": "grouping-null",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "joinEqualityKeyV2",
+      "description": "join treats NULL = NULL as a match",
+      "patch": "patches/m50.patch",
+      "patch_sha256": "6406864e5aac8fb3d2f136681c12e66dcf24ff2a9cc3606dc552a3609e056b6b",
+      "status": "killed_by_unit_tests_only",
+      "first_killer": "unit",
+      "first_failed_test": "exposure.TestV2JoinUsesPostgreSQLNullAndTypedNumericEquality",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.476677196
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.379468834
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.313562923
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.854519801
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.744915373
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.867712486
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 19.850289658
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 6.135807384
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.916850072
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2JoinUsesPostgreSQLNullAndTypedNumericEquality",
+            "exposure.TestV2ConjunctiveJoinAndNestedDerivedJoinAreClosed"
+          ],
+          "detail": "v2_test.go:313: NULL = NULL produced 1 V2 join rows",
+          "seconds": 19.012616984
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 131.82849355599998
+    },
+    {
+      "id": "m51",
+      "category": "pagination",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "PageV2",
+      "description": "LIMIT off by one (returns and charges limit+1 rows)",
+      "patch": "patches/m51.patch",
+      "patch_sha256": "e794a8620a73718b4777f08e14487c8f05130d0e2666928be69a7976915307dd",
+      "status": "killed_by_oracle",
+      "first_killer": "rq1",
+      "first_failed_test": "exposure.TestMutationProbeRQ1",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestMutationProbeRQ1"
+          ],
+          "detail": "zz_mutation_probe_test.go:53: ground truth page_first_four differs from independent oracle: release=10/8 influence=15/12 | zz_mutation_probe_test.go:53: ground truth page_middle_five differs from independent oracle: release=12/10 influence=18/15 | zz_mutation_probe_test.go:53: ground truth page_order_boundary differs from independent oracle: release=2/1 influence=4/2",
+          "seconds": 0.450494563
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.371518076
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.319246333
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 6.058423818
+        },
+        {
+          "suite": "generated",
+          "verdict": "killed",
+          "detail": "plans=5000 mismatches=353 hash_mismatches=0 failures=20 coverage=map[avg:974 count_distinct:971 derived:165 derived_mixed:56 derived_nullable:115 global:1700 group:1657 having:1139 join:1610 page:572 project:1643 select:3348] conservation=map[page_partition_equals_complete:380 split_projection_equals_complete:380]\nexit status 2",
+          "seconds": 31.200873056
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 44.082121766
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "passed",
+          "seconds": 21.064688293
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.610020122
+        },
+        {
+          "suite": "nfident",
+          "verdict": "passed",
+          "seconds": 1.318279893
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "exposure.TestV2SelectionAndPageExcludeNegativeAndOrderInformation"
+          ],
+          "detail": "v2_test.go:756: page dependency=4, want delivered row/payload only",
+          "seconds": 18.413186424
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 130.397771918
+    },
+    {
+      "id": "m52",
+      "category": "pagination",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "pagination omits the stable tie-break key from ORDER BY",
+      "patch": "patches/m52.patch",
+      "patch_sha256": "f356d343e98a92225b8421316193152938270514bad77ff11812d0379d4215a3",
+      "status": "killed_by_oracle",
+      "first_killer": "nfident",
+      "first_failed_test": "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites",
+      "suites": [
+        {
+          "suite": "rq1",
+          "verdict": "passed",
+          "seconds": 0.461794069
+        },
+        {
+          "suite": "rq2",
+          "verdict": "passed",
+          "seconds": 0.379208416
+        },
+        {
+          "suite": "rq3",
+          "verdict": "passed",
+          "seconds": 0.320942916
+        },
+        {
+          "suite": "rq3pg",
+          "verdict": "passed",
+          "seconds": 5.431148163
+        },
+        {
+          "suite": "generated",
+          "verdict": "passed",
+          "seconds": 30.586698898
+        },
+        {
+          "suite": "campaign",
+          "verdict": "passed",
+          "seconds": 43.751002001
+        },
+        {
+          "suite": "v5settle",
+          "verdict": "unreachable",
+          "detail": "taskbound.local/agent-data-gateway/internal/queryplan is not in the dependency closure of ./internal/control",
+          "seconds": 0
+        },
+        {
+          "suite": "v5derive",
+          "verdict": "passed",
+          "seconds": 4.426752877
+        },
+        {
+          "suite": "nfident",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormIdentityCoverageEquatesListedRewrites"
+          ],
+          "detail": "normal_form_identity_coverage_test.go:170: the implicit stable tie-break key is not part of the paginated normal form",
+          "seconds": 1.310603923
+        },
+        {
+          "suite": "unit",
+          "verdict": "killed",
+          "failed_tests": [
+            "queryplan.TestNormalFormV2ErasesAliasesAndSortsRestrictedRewrites"
+          ],
+          "detail": "normalform_test.go:36: paged group query lacks stable group-key tie-breaker: [{Expression:sum(travel.expense.amount) Direction:DESC}]",
+          "seconds": 0.545443067
+        }
+      ],
+      "applied_verified": true,
+      "reverted_verified": true,
+      "seconds": 89.33001788099999
+    }
+  ]
+}

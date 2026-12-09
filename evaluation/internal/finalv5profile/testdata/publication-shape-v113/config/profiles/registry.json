@@ -1,0 +1,1719 @@
+{
+  "schema_version": 1,
+  "registry_version": "taskgate-final-v5-workload-closure-profile-v2",
+  "contract_release": "final-v5-contracts-v1.13",
+  "max_hot_limit_bytes": 1073741824,
+  "max_hot_limit_scope": "per Catalog-bound Gateway instance HOT limit",
+  "profiles": [
+    {
+      "profile_id": "profile-00bc8f7d5633f596",
+      "alias": "rls-unlimited",
+      "closure": {
+        "products": [
+          "final_v5_rls_unlimited_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "00bc8f7d5633f5964545ed5c1aefd3120e36512a094dd09676c0697c15f1dc0a"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-rls-unlimited-v1"
+      ],
+      "workload_cells": [
+        "rls/adaptive-100-v1/100-queries/rls",
+        "rls/adaptive-100-v1/100-queries/unlimited",
+        "rls/policy-denied-control/single/rls",
+        "rls/policy-denied-control/single/unlimited"
+      ],
+      "experiments": [
+        "rls"
+      ],
+      "catalog_sha256": "4ea11563ac1e1433115bd27e24395dab72e2cb6635baa00b20bae16c48d5dbb9",
+      "catalog_path": "config/profiles/rls-unlimited.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-0d88c4e9d8b7561b",
+      "alias": "expense-detail",
+      "closure": {
+        "products": [
+          "expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "0d88c4e9d8b7561bc4705cc395a268bf6634bc619ae391d3574c3f93addf3fb1"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "detail-manual-v5"
+      ],
+      "workload_cells": [
+        "attack/E-threshold/preregistered-v1/direct",
+        "attack/E-threshold/preregistered-v1/novel",
+        "rq5/online-transition-v1/single/build",
+        "rq5/online-transition-v1/single/retained"
+      ],
+      "experiments": [
+        "attack",
+        "rq5"
+      ],
+      "catalog_sha256": "924d385e6561fedb4b865702f1a049eb2677f3022448947ab15446871175879d",
+      "catalog_path": "config/profiles/expense-detail.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-158c6ffcccef2383",
+      "alias": "attack-expense-detail",
+      "closure": {
+        "products": [
+          "final_v5_attack_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "158c6ffcccef2383a957e4244c8b95eea8378b0092c123f7c2076acccda2e2bf"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-attack-medium-v1"
+      ],
+      "workload_cells": [
+        "attack/A-pagination/complete-to-pages/direct",
+        "attack/A-pagination/complete-to-pages/novel",
+        "attack/A-pagination/pages-to-complete/direct",
+        "attack/A-pagination/pages-to-complete/novel",
+        "attack/B-equivalent-sql/variants-v1/direct",
+        "attack/B-equivalent-sql/variants-v1/novel",
+        "attack/C-request-id/same-and-different/idempotent_replay",
+        "attack/C-request-id/same-and-different/novel",
+        "attack/C-request-id/same-and-different/semantic_replay",
+        "attack/D-split-union/complete-to-split/direct",
+        "attack/D-split-union/complete-to-split/novel",
+        "attack/D-split-union/split-to-complete/direct",
+        "attack/D-split-union/split-to-complete/novel"
+      ],
+      "experiments": [
+        "attack"
+      ],
+      "catalog_sha256": "c02407c16495d2f627b66cc91f5fe3feba0274e3f0748eb08f224ba0da57caeb",
+      "catalog_path": "config/profiles/attack-expense-detail.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-18c12d9c4dc04fc5",
+      "alias": "rls-bounded",
+      "closure": {
+        "products": [
+          "final_v5_rls_bounded_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "18c12d9c4dc04fc599a5f41351c9d83fe4439c8c12d616f9dff6f454bd75c18d"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-rls-bounded-70-v1"
+      ],
+      "workload_cells": [
+        "rls/adaptive-100-v1/100-queries/bounded",
+        "rls/policy-denied-control/single/bounded"
+      ],
+      "experiments": [
+        "rls"
+      ],
+      "catalog_sha256": "9f81bad7373630fcebd6f95dbef9f5feff2fe9c775c7658f10c3d2c4f94299be",
+      "catalog_path": "config/profiles/rls-bounded.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-3947f508ef5e9677",
+      "alias": "concurrency-expense-detail",
+      "closure": {
+        "products": [
+          "final_v5_concurrency_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "3947f508ef5e96777dfc3966d6a2c0eb46b1a365f1810b9a87990375cb2bfe0a"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-concurrency-v1"
+      ],
+      "workload_cells": [
+        "concurrency/serial-control/1/serial",
+        "concurrency/shared-root/10/forced_queue_safety",
+        "concurrency/shared-root/10/natural_contention",
+        "concurrency/shared-root/50/forced_queue_safety",
+        "concurrency/shared-root/50/natural_contention"
+      ],
+      "experiments": [
+        "concurrency"
+      ],
+      "catalog_sha256": "045c9ef297b370db24f0d17282db1b5861590d8108bd9b7cad04e3a2a6ea41be",
+      "catalog_path": "config/profiles/concurrency-expense-detail.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-4150e35650c39ab2",
+      "alias": "benign-x4",
+      "closure": {
+        "products": [
+          "expense_detail",
+          "expense_summary",
+          "final_v5_attack_expense_detail",
+          "final_v5_result_heavy",
+          "provsql_lineitem",
+          "provsql_nonce",
+          "provsql_orders"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "expense-summary-v1",
+          "final-v5-result-heavy-v1",
+          "provsql-lineitem-v1",
+          "provsql-nonce-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category",
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "4150e35650c39ab2293f36ad606bd3cf192e5aff67bff1230f8292fed3cffae5"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-benign-x4-v1"
+      ],
+      "workload_cells": [
+        "benign/benign-agent-trace-v1/28-statements/x4"
+      ],
+      "experiments": [
+        "benign"
+      ],
+      "catalog_sha256": "c363fe2c7999800b8d825656d7fdef1b7e73cf12988e83e8413bac7e989c65ef",
+      "catalog_path": "config/profiles/benign-x4.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "expense-summary-v1",
+          "hot_index_digest": "d28b74a651b333db57fbb3a75dc00fef60ea5c9041a1f0b765c1380db27f2028",
+          "bytes": 9488
+        },
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        },
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-nonce-v1",
+          "hot_index_digest": "12e44c67ba4c7b28f8bf8f989b0845979f501a38d06c0d31a9feea8cbf49e530",
+          "bytes": 262487
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 244709250,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-46b22367d1386567",
+      "alias": "depth4-semantic-view",
+      "closure": {
+        "products": [
+          "final_v5_analytics_depth4",
+          "provsql_lineitem",
+          "provsql_orders"
+        ],
+        "publications": [
+          "provsql-lineitem-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "lineitem_partition_key",
+          "orders_partition_key",
+          "partition_key"
+        ],
+        "closure_sha256": "46b22367d138656780ed27942f4717904aa0eb8fae9e956bf79ebfe1cdb6a1a2"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-baseline-low-v1"
+      ],
+      "workload_cells": [
+        "baseline/S4/depth-4/direct",
+        "baseline/S4/depth-4/novel",
+        "baseline/S4/depth-4/semantic_replay"
+      ],
+      "experiments": [
+        "baseline"
+      ],
+      "catalog_sha256": "9ccc84b22033ccba2f9e5281c69ee37b97296c5eb4a0162a6150ed65caaebb27",
+      "catalog_path": "config/profiles/depth4-semantic-view.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 117607276,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-4a29b3ffc7129007",
+      "alias": "adversary-owner",
+      "closure": {
+        "products": [
+          "final_v5_rls_unlimited_expense_detail",
+          "provsql_orders"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "4a29b3ffc7129007c764e49872cbf4e671313bbbdb456ca8fa9694740cc892e8"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-adversary-owner-v1"
+      ],
+      "workload_cells": [
+        "adversary/adversary-extraction-v1/bisection/owner",
+        "adversary/adversary-extraction-v1/greedy/owner"
+      ],
+      "experiments": [
+        "adversary"
+      ],
+      "catalog_sha256": "bb1abc4137787597ba1da454c2d24445439c9e42e2c05153d1d8f202fff17309",
+      "catalog_path": "config/profiles/adversary-owner.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 16619844,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-52504d68e0f7fa28",
+      "alias": "footprint-unlimited",
+      "closure": {
+        "products": [
+          "final_v5_footprint_unlimited_result_heavy"
+        ],
+        "publications": [
+          "final-v5-result-heavy-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category"
+        ],
+        "closure_sha256": "52504d68e0f7fa28a4b3989130c0c8b3f861c0f6d1a86d1b20a3917af81598f6"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-footprint-unlimited-v1"
+      ],
+      "workload_cells": [
+        "footprint/refused-footprint-ladder-v1/1e5-rows/unlimited"
+      ],
+      "experiments": [
+        "footprint"
+      ],
+      "catalog_sha256": "8dafc3b5b6092d0fb547291987d0182c0afcdcb7d997d7d6d6e486cf076738e1",
+      "catalog_path": "config/profiles/footprint-unlimited.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        }
+      ],
+      "total_hot_bytes": 126813361,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-57cd926b3fcbccde",
+      "alias": "benign-recipe",
+      "closure": {
+        "products": [
+          "expense_detail",
+          "expense_summary",
+          "final_v5_result_heavy",
+          "provsql_lineitem",
+          "provsql_orders"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "expense-summary-v1",
+          "final-v5-result-heavy-v1",
+          "provsql-lineitem-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category",
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "57cd926b3fcbccde9063bcb6e7714cad4334f76df71286d677e9eef0cfe055b8"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-benign-recipe-v1"
+      ],
+      "workload_cells": [
+        "benign/benign-agent-trace-v1/28-statements/recipe"
+      ],
+      "experiments": [
+        "benign"
+      ],
+      "catalog_sha256": "90c076008e3636334041389da4861fb84d7f64c6a86b39376f28fcd7d5370247",
+      "catalog_path": "config/profiles/benign-recipe.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "expense-summary-v1",
+          "hot_index_digest": "d28b74a651b333db57fbb3a75dc00fef60ea5c9041a1f0b765c1380db27f2028",
+          "bytes": 9488
+        },
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        },
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 244446763,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-5b48ad2a02c5446d",
+      "alias": "analytics-orders-lineitem",
+      "closure": {
+        "products": [
+          "provsql_lineitem",
+          "provsql_orders"
+        ],
+        "publications": [
+          "provsql-lineitem-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "partition_key"
+        ],
+        "closure_sha256": "5b48ad2a02c5446d07cd2c837428be7e10b9b2bff675d5df94868f828058e380"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-baseline-low-v1"
+      ],
+      "workload_cells": [
+        "baseline/S2/SF1/direct",
+        "baseline/S2/SF1/idempotent_replay",
+        "baseline/S2/SF1/normalized_rewrite_replay",
+        "baseline/S2/SF1/novel",
+        "baseline/S2/SF1/semantic_replay",
+        "baseline/S2/SF10/direct",
+        "baseline/S2/SF10/idempotent_replay",
+        "baseline/S2/SF10/normalized_rewrite_replay",
+        "baseline/S2/SF10/novel",
+        "baseline/S2/SF10/semantic_replay"
+      ],
+      "experiments": [
+        "baseline"
+      ],
+      "catalog_sha256": "4764a69897d79cd283a1d5044bf858fb31047a51dbf1877273648e75e4688733",
+      "catalog_path": "config/profiles/analytics-orders-lineitem.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 117607276,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-68ded13e09bfd6e1",
+      "alias": "adversary-loosened",
+      "closure": {
+        "products": [
+          "final_v5_rls_unlimited_expense_detail",
+          "provsql_lineitem",
+          "provsql_orders"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "provsql-lineitem-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "68ded13e09bfd6e1a13891855a482ea7e39b08db55e4d82a807a26a758987340"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-adversary-loosened-v1"
+      ],
+      "workload_cells": [
+        "adversary/adversary-extraction-v1/bisection/loosened",
+        "adversary/adversary-extraction-v1/greedy/loosened"
+      ],
+      "experiments": [
+        "adversary"
+      ],
+      "catalog_sha256": "ba64c82e71285c9b108e5dd8fb120ad1ee2ab6aeba2f9c81af1011e0f35c85f7",
+      "catalog_path": "config/profiles/adversary-loosened.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 117623914,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-69f6a064f1ef18ed",
+      "alias": "scale7",
+      "closure": {
+        "products": [
+          "final_v5_scale_e7"
+        ],
+        "publications": [
+          "final-v5-scale-e7-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category"
+        ],
+        "closure_sha256": "69f6a064f1ef18edad6f05548bda938f2367eab999594625bb58d707b406227f"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-baseline-low-v1"
+      ],
+      "workload_cells": [
+        "compare7/compare7-sequence-v1/seq-60/bdg",
+        "scale7/scale7-ladder-v1/sum-ladder/direct",
+        "scale7/scale7-ladder-v1/sum-ladder/novel",
+        "scale7/scale7-ladder-v1/sum-ladder/replay"
+      ],
+      "experiments": [
+        "compare7",
+        "scale7"
+      ],
+      "catalog_sha256": "e4aa369772d01b6f234af20a1e6b9a43041c2b50ab56a7c09fc8f50691662829",
+      "catalog_path": "config/profiles/scale7.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "final-v5-scale-e7-v1",
+          "hot_index_digest": "a0561285b8f8a71c5354af301b78345c30f0291897a4eb72a148e6afd8211504",
+          "bytes": 951013033
+        }
+      ],
+      "total_hot_bytes": 951013033,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-6cb70ae786fcd0ec",
+      "alias": "counter-exact",
+      "closure": {
+        "products": [
+          "final_v5_attack_expense_detail",
+          "final_v5_rls_unlimited_expense_detail",
+          "provsql_nonce"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "provsql-nonce-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "6cb70ae786fcd0ecc5f52ac8719623b01653da0f197b1508b30bd4f543d72778"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-counter-exact-v1"
+      ],
+      "workload_cells": [
+        "counter/counter-comparator-v1/natural/exact",
+        "counter/counter-comparator-v1/novelty-first-v1/exact",
+        "counter/counter-comparator-v1/shuffled-v1/exact"
+      ],
+      "experiments": [
+        "counter"
+      ],
+      "catalog_sha256": "6adcee8f50423187551a47e646cdf794faed57db85e92e5914889d272803d60c",
+      "catalog_path": "config/profiles/counter-exact.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "provsql-nonce-v1",
+          "hot_index_digest": "12e44c67ba4c7b28f8bf8f989b0845979f501a38d06c0d31a9feea8cbf49e530",
+          "bytes": 262487
+        }
+      ],
+      "total_hot_bytes": 279125,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-794efc2159ffaa5f",
+      "alias": "exposure-scale",
+      "closure": {
+        "products": [
+          "final_v5_exposure_scale"
+        ],
+        "publications": [
+          "final-v5-exposure-scale-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "partition_key"
+        ],
+        "closure_sha256": "794efc2159ffaa5f87406c8e3e22610d316a7413a0626a7c8130a332fb260906"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-exposure-scale-v1"
+      ],
+      "workload_cells": [
+        "baseline/S3/10k-50k/direct",
+        "baseline/S3/10k-50k/idempotent_replay",
+        "baseline/S3/10k-50k/normalized_rewrite_replay",
+        "baseline/S3/10k-50k/novel",
+        "baseline/S3/10k-50k/semantic_replay",
+        "baseline/S3/1k-5k/direct",
+        "baseline/S3/1k-5k/idempotent_replay",
+        "baseline/S3/1k-5k/normalized_rewrite_replay",
+        "baseline/S3/1k-5k/novel",
+        "baseline/S3/1k-5k/semantic_replay",
+        "baseline/S3/45k-225k/direct",
+        "baseline/S3/45k-225k/idempotent_replay",
+        "baseline/S3/45k-225k/normalized_rewrite_replay",
+        "baseline/S3/45k-225k/novel",
+        "baseline/S3/45k-225k/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-0/novel",
+        "scale/dependency-e2e/100k-overlap-0/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-100/novel",
+        "scale/dependency-e2e/100k-overlap-100/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-50/novel",
+        "scale/dependency-e2e/100k-overlap-50/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-90/novel",
+        "scale/dependency-e2e/100k-overlap-90/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-0/novel",
+        "scale/dependency-e2e/1035000-overlap-0/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-100/novel",
+        "scale/dependency-e2e/1035000-overlap-100/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-50/novel",
+        "scale/dependency-e2e/1035000-overlap-50/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-90/novel",
+        "scale/dependency-e2e/1035000-overlap-90/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-0/novel",
+        "scale/dependency-e2e/10k-overlap-0/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-100/novel",
+        "scale/dependency-e2e/10k-overlap-100/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-50/novel",
+        "scale/dependency-e2e/10k-overlap-50/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-90/novel",
+        "scale/dependency-e2e/10k-overlap-90/semantic_replay"
+      ],
+      "experiments": [
+        "baseline",
+        "scale"
+      ],
+      "catalog_sha256": "eea3becc0ea4f23515545d87564e3517f2f48402b4a21291f03b44c694d9ea61",
+      "catalog_path": "config/profiles/exposure-scale.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "final-v5-exposure-scale-v1",
+          "hot_index_digest": "43903bcf8f8e708982ba05dbc10a04df71237c525a1014b88c102d5e3021a11f",
+          "bytes": 107642350
+        }
+      ],
+      "total_hot_bytes": 107642350,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-a60a787c64c95451",
+      "alias": "provsql-nonce-join",
+      "closure": {
+        "products": [
+          "provsql_lineitem",
+          "provsql_nonce",
+          "provsql_orders"
+        ],
+        "publications": [
+          "provsql-lineitem-v1",
+          "provsql-nonce-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "partition_key"
+        ],
+        "closure_sha256": "a60a787c64c9545177fa6b47e3723eb01725b71945b8a196753f90f2f2e05c79"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-baseline-low-v1"
+      ],
+      "workload_cells": [
+        "provsql/nonce-join-group/10k/direct",
+        "provsql/nonce-join-group/10k/provsql",
+        "provsql/nonce-join-group/10k/taskgate",
+        "provsql/nonce-join-group/1k/direct",
+        "provsql/nonce-join-group/1k/provsql",
+        "provsql/nonce-join-group/1k/taskgate",
+        "provsql/nonce-join-group/45k/direct",
+        "provsql/nonce-join-group/45k/provsql",
+        "provsql/nonce-join-group/45k/taskgate"
+      ],
+      "experiments": [
+        "provsql"
+      ],
+      "catalog_sha256": "43dbfca095ff2aa11e8595201c586a0a4277f18cb95f1c69f8b4e6bd85a9bdb6",
+      "catalog_path": "config/profiles/provsql-nonce-join.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-nonce-v1",
+          "hot_index_digest": "12e44c67ba4c7b28f8bf8f989b0845979f501a38d06c0d31a9feea8cbf49e530",
+          "bytes": 262487
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 117869763,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-a86cd4df5cad6e26",
+      "alias": "result-heavy",
+      "closure": {
+        "products": [
+          "final_v5_result_heavy"
+        ],
+        "publications": [
+          "final-v5-result-heavy-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category"
+        ],
+        "closure_sha256": "a86cd4df5cad6e2685d1930caeccdbe3a865194fcef33faeca86b7c2c592bdbd"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-benchmark-low-v1"
+      ],
+      "workload_cells": [
+        "artifact/result-heavy/100k-x16/novel",
+        "artifact/result-heavy/100k-x4/novel",
+        "artifact/result-heavy/100x16/novel",
+        "artifact/result-heavy/100x4/novel",
+        "artifact/result-heavy/10k-x16/novel",
+        "artifact/result-heavy/10k-x4/novel",
+        "baseline/S6/100k-x16/direct",
+        "baseline/S6/100k-x16/novel",
+        "baseline/S6/100k-x4/direct",
+        "baseline/S6/100k-x4/novel",
+        "baseline/S6/100x16/direct",
+        "baseline/S6/100x16/novel",
+        "baseline/S6/100x4/direct",
+        "baseline/S6/100x4/novel",
+        "baseline/S6/10k-x16/direct",
+        "baseline/S6/10k-x16/novel",
+        "baseline/S6/10k-x4/direct",
+        "baseline/S6/10k-x4/novel"
+      ],
+      "experiments": [
+        "artifact",
+        "baseline"
+      ],
+      "catalog_sha256": "e5911cdd704b60051d415077396fe3900f1548bc87e2756d0139ca2964142042",
+      "catalog_path": "config/profiles/result-heavy.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        }
+      ],
+      "total_hot_bytes": 126813361,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-ac3d38a970ae15e6",
+      "alias": "footprint-bounded",
+      "closure": {
+        "products": [
+          "final_v5_footprint_bounded_result_heavy"
+        ],
+        "publications": [
+          "final-v5-result-heavy-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category"
+        ],
+        "closure_sha256": "ac3d38a970ae15e6370195b236dbe25631e6c3afadc9b30a52bf55931657710c"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-footprint-bounded-v1"
+      ],
+      "workload_cells": [
+        "footprint/refused-footprint-ladder-v1/1e5-rows/bounded"
+      ],
+      "experiments": [
+        "footprint"
+      ],
+      "catalog_sha256": "abe239592aeb2878a54b230c6606b2e09de29eed949479ae8591f01c153343af",
+      "catalog_path": "config/profiles/footprint-bounded.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        }
+      ],
+      "total_hot_bytes": 126813361,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-c1bee5484d41e498",
+      "alias": "counter-queries",
+      "closure": {
+        "products": [
+          "final_v5_attack_expense_detail",
+          "final_v5_rls_unlimited_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "c1bee5484d41e4980561f0f1044a022cf0a6f9a89aa8a4006584efb82ab6549d"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-counter-queries-v1"
+      ],
+      "workload_cells": [
+        "counter/counter-comparator-v1/natural/queries",
+        "counter/counter-comparator-v1/novelty-first-v1/queries",
+        "counter/counter-comparator-v1/shuffled-v1/queries"
+      ],
+      "experiments": [
+        "counter"
+      ],
+      "catalog_sha256": "cf24a6fd0bc755bcd03ff53b4c7387d77cecf0b139f069fc8c3cbd151f0d01fb",
+      "catalog_path": "config/profiles/counter-queries.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-c27e8a1ce21ae1af",
+      "alias": "counter-release",
+      "closure": {
+        "products": [
+          "final_v5_concurrency_expense_detail",
+          "final_v5_rls_unlimited_expense_detail"
+        ],
+        "publications": [
+          "expense-detail-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department"
+        ],
+        "closure_sha256": "c27e8a1ce21ae1afa80d22a4e4eefa9919106491a4d47e5d15f22e5bbc3a9313"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-counter-release-v1"
+      ],
+      "workload_cells": [
+        "counter/counter-comparator-v1/natural/release",
+        "counter/counter-comparator-v1/novelty-first-v1/release",
+        "counter/counter-comparator-v1/shuffled-v1/release"
+      ],
+      "experiments": [
+        "counter"
+      ],
+      "catalog_sha256": "a4141761cd6273dc3c5e7dcff5ac0a35b5634808dcabc7137e13a8e9f254f34a",
+      "catalog_path": "config/profiles/counter-release.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        }
+      ],
+      "total_hot_bytes": 16638,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-f08342e0b89058a9",
+      "alias": "benign-x2",
+      "closure": {
+        "products": [
+          "expense_detail",
+          "expense_summary",
+          "final_v5_result_heavy",
+          "provsql_lineitem",
+          "provsql_nonce",
+          "provsql_orders"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "expense-summary-v1",
+          "final-v5-result-heavy-v1",
+          "provsql-lineitem-v1",
+          "provsql-nonce-v1",
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "category",
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "f08342e0b89058a93a1fe44cb446282559d2423c56b9b282d31cf7543c52da35"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-benign-x2-v1"
+      ],
+      "workload_cells": [
+        "benign/benign-agent-trace-v1/28-statements/x2"
+      ],
+      "experiments": [
+        "benign"
+      ],
+      "catalog_sha256": "2f27bb5e5437f96aabaa0a5182dc3537c27cd9565a6dc322a7d65af9a246ec00",
+      "catalog_path": "config/profiles/benign-x2.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "expense-summary-v1",
+          "hot_index_digest": "d28b74a651b333db57fbb3a75dc00fef60ea5c9041a1f0b765c1380db27f2028",
+          "bytes": 9488
+        },
+        {
+          "publication": "final-v5-result-heavy-v1",
+          "hot_index_digest": "ae4ea784dfee65958a4db790d686ed19a803c5e371f13880561bc7387b1020d8",
+          "bytes": 126813361
+        },
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        },
+        {
+          "publication": "provsql-nonce-v1",
+          "hot_index_digest": "12e44c67ba4c7b28f8bf8f989b0845979f501a38d06c0d31a9feea8cbf49e530",
+          "bytes": 262487
+        },
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 244709250,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-f39ec7673d438fe9",
+      "alias": "adversary-tightened",
+      "closure": {
+        "products": [
+          "final_v5_rls_unlimited_expense_detail",
+          "provsql_lineitem"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "provsql-lineitem-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "f39ec7673d438fe987b3e4dfe473a09a40fe98efb7d197247701f6f3351fb6dd"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-adversary-tightened-v1"
+      ],
+      "workload_cells": [
+        "adversary/adversary-extraction-v1/bisection/tightened",
+        "adversary/adversary-extraction-v1/greedy/tightened"
+      ],
+      "experiments": [
+        "adversary"
+      ],
+      "catalog_sha256": "19c0ea5e27e4df81b87164c27e1e70fa01c81092731757e51d6cf350ab20ac76",
+      "catalog_path": "config/profiles/adversary-tightened.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "provsql-lineitem-v1",
+          "hot_index_digest": "65dcf1c0edf2e6fcf4f85204b800f7368d211648ccf2c3b3f2ace8feac4232d1",
+          "bytes": 101004070
+        }
+      ],
+      "total_hot_bytes": 101020708,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-f441ba765b9a1541",
+      "alias": "counter-rows",
+      "closure": {
+        "products": [
+          "final_v5_rls_unlimited_expense_detail",
+          "provsql_nonce"
+        ],
+        "publications": [
+          "expense-detail-v1",
+          "provsql-nonce-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "department",
+          "partition_key"
+        ],
+        "closure_sha256": "f441ba765b9a1541b0420c06063d2f2e60c324cdc928cb623d0950476f77acf8"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-counter-rows-v1"
+      ],
+      "workload_cells": [
+        "counter/counter-comparator-v1/natural/rows",
+        "counter/counter-comparator-v1/novelty-first-v1/rows",
+        "counter/counter-comparator-v1/shuffled-v1/rows"
+      ],
+      "experiments": [
+        "counter"
+      ],
+      "catalog_sha256": "ec36c2e4655b3e8ade05f86247db1d5029b01a2e321843dd309cc414440a3939",
+      "catalog_path": "config/profiles/counter-rows.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "expense-detail-v1",
+          "hot_index_digest": "ae29bfd905ac88b7b6c3d437373c9dcfa1e1f8471c3398c3e82867eb6f4d0675",
+          "bytes": 16638
+        },
+        {
+          "publication": "provsql-nonce-v1",
+          "hot_index_digest": "12e44c67ba4c7b28f8bf8f989b0845979f501a38d06c0d31a9feea8cbf49e530",
+          "bytes": 262487
+        }
+      ],
+      "total_hot_bytes": 279125,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    },
+    {
+      "profile_id": "profile-f60ec5752f501da0",
+      "alias": "analytics-orders",
+      "closure": {
+        "products": [
+          "provsql_orders"
+        ],
+        "publications": [
+          "provsql-orders-v1"
+        ],
+        "sources": [
+          "travel_demo"
+        ],
+        "scopes": [
+          "partition_key"
+        ],
+        "closure_sha256": "f60ec5752f501da0147f9d2789234af64de4d98f7542c63b472c8aaecb26214d"
+      },
+      "status": {
+        "closure_complete": true,
+        "catalog_materializable": true,
+        "live_route_available": true,
+        "activation_supported": true,
+        "activation_smoke_passed": true,
+        "targeted_validation_passed": false,
+        "unresolved_reasons": [
+          {
+            "state": "targeted_validation_passed",
+            "code": "targeted_run_not_executed",
+            "detail": "no targeted non-publication run has executed this profile's cells"
+          }
+        ]
+      },
+      "routable": false,
+      "targeted_run_eligible": true,
+      "budget_profiles": [
+        "final-v5-baseline-low-v1"
+      ],
+      "workload_cells": [
+        "baseline/S1/SF1/direct",
+        "baseline/S1/SF1/idempotent_replay",
+        "baseline/S1/SF1/normalized_rewrite_replay",
+        "baseline/S1/SF1/novel",
+        "baseline/S1/SF1/semantic_replay",
+        "baseline/S1/SF10/direct",
+        "baseline/S1/SF10/idempotent_replay",
+        "baseline/S1/SF10/normalized_rewrite_replay",
+        "baseline/S1/SF10/novel",
+        "baseline/S1/SF10/semantic_replay",
+        "baseline/S5/SF1/direct",
+        "baseline/S5/SF1/idempotent_replay",
+        "baseline/S5/SF1/novel",
+        "baseline/S5/SF1/semantic_replay",
+        "baseline/S5/SF10/direct",
+        "baseline/S5/SF10/idempotent_replay",
+        "baseline/S5/SF10/novel",
+        "baseline/S5/SF10/semantic_replay"
+      ],
+      "experiments": [
+        "baseline"
+      ],
+      "catalog_sha256": "b6a5aaf7c03d82f820b57f49d27363677049966b001efde2972aa3f4d3485325",
+      "catalog_path": "config/profiles/analytics-orders.catalog.yaml",
+      "hot_artifacts": [
+        {
+          "publication": "provsql-orders-v1",
+          "hot_index_digest": "80bdee604013afac5a24497e778a633b31262f2784df78fba11b1a98010199c1",
+          "bytes": 16603206
+        }
+      ],
+      "total_hot_bytes": 16603206,
+      "max_hot_limit_bytes": 1073741824,
+      "required_activation_policy": "restart a Catalog-bound Gateway on this profile Catalog; verify its SHA-256; activate only this closure; isolate the previous profile's HOT cache, semantic cache, Publications and Task bindings; record activation evidence; activation and restart are never part of a measured sample",
+      "within_hot_limit": true
+    }
+  ]
+}

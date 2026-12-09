@@ -1,0 +1,13 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -866,6 +866,9 @@
+ 	release := newEmptyFactSet()
+ 	influence := newEmptyFactSet()
+ 	for _, row := range input.Rows {
++		for _, hidden := range row.Cells {
++			_ = influence.MergeChecked(hidden.Support)
++		}
+ 		if err := influence.MergeChecked(row.RowSupport); err != nil {
+ 			return Observation{}, err
+ 		}

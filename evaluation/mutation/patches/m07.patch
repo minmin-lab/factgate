@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -1295,7 +1295,7 @@
+ func unionDistinctRowDependencyV2(source AnnotatedRowV2, fields []FieldV2) (FactSet, WitnessMultiset, error) {
+ 	support := source.RowSupport.Clone()
+ 	witness := source.RowWitness.Clone()
+-	for _, field := range fields {
++	for _, field := range fields[:0] {
+ 		cell := source.Cells[field.ID]
+ 		if err := support.MergeChecked(cell.Support); err != nil {
+ 			return nil, nil, err

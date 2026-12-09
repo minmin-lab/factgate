@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -425,7 +425,7 @@
+ 			if err := row.RowSupport.MergeChecked(rightRow.RowSupport); err != nil {
+ 				return RelationV2{}, err
+ 			}
+-			for index := range predicates {
++			for index := range predicates[:0] {
+ 				for _, cell := range []CellV2{leftRow.Cells[leftKeys[index]], rightRow.Cells[rightKeys[index]]} {
+ 					if err := row.RowSupport.MergeChecked(cell.Support); err != nil {
+ 						return RelationV2{}, err

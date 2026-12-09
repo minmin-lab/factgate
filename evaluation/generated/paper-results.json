@@ -1,0 +1,238 @@
+{
+  "formal": {
+    "additional_results": [
+      {
+        "checked_at": "2026-07-22T13:11:44Z",
+        "config": "formal/VectorBudget.cfg",
+        "config_sha256": "875202e13f08e13a5075e613bee9256b835b1bb3f610166dc8b1d7667ac3b575",
+        "distinct_states": 201134,
+        "exit_code": 0,
+        "log_sha256": "f52f007d83f024115c9ba46b8fb064b16e96ae4c12172b994dd1d635c7c17ace",
+        "model": "formal/VectorBudget.tla",
+        "model_sha256": "884d7499ad0b9fc826add70e35bd14c747cd6dd928c4e0f154f5872bbd49f40b",
+        "raw_log": "formal/results/vector_budget.log",
+        "schema_version": 1,
+        "search_depth": 6,
+        "states_generated": 263229,
+        "status": "passed",
+        "tool": "TLC",
+        "tool_version": "1.7.1"
+      },
+      {
+        "checked_at": "2026-07-22T13:11:46Z",
+        "config": "formal/SQLAuthorization.cfg",
+        "config_sha256": "0249f031dca7aa70fd3a5201160d1a7b0c09d67c3e2e62292e9fdcd1468b97a2",
+        "distinct_states": 2561,
+        "exit_code": 0,
+        "log_sha256": "6d7d58e61554216e5f3932bce72d3da15bc8fbbc9b9179b173c88fa37755675f",
+        "model": "formal/SQLAuthorization.tla",
+        "model_sha256": "2ecc2f8b11f4db5ec10314a0c188b04f8b324893c3e3c222943791986232fa16",
+        "raw_log": "formal/results/sql_authorization.log",
+        "schema_version": 1,
+        "search_depth": 2,
+        "states_generated": 3073,
+        "status": "passed",
+        "tool": "TLC",
+        "tool_version": "1.7.1"
+      },
+      {
+        "checked_at": "2026-07-22T13:11:49Z",
+        "config": "formal/MultiTaskAudit.cfg",
+        "config_sha256": "c5178b5241f7478ab8b35a5a0a9d01a6197548de2d86647282793a76ee96f0f6",
+        "distinct_states": 129103,
+        "exit_code": 0,
+        "log_sha256": "b3a7f1f11f5939b782b2c03d7a2460b477d1976b4746752e7c75f9624270b426",
+        "model": "formal/MultiTaskAudit.tla",
+        "model_sha256": "a6bfc67ad5b45247f5527cf096889c5f32b2a3dd1c86865c8aed5a4e0270c115",
+        "raw_log": "formal/results/multi_task_audit.log",
+        "schema_version": 1,
+        "search_depth": 7,
+        "states_generated": 129103,
+        "status": "passed",
+        "tool": "TLC",
+        "tool_version": "1.7.1"
+      },
+      {
+        "checked_at": "2026-07-22T13:11:50Z",
+        "config": "formal/ReceiptAudit.cfg",
+        "config_sha256": "b3998ffda8898323842e4c89a360f1f1971dad8e2d3954486841cb0dcca646f7",
+        "distinct_states": 3281,
+        "exit_code": 0,
+        "log_sha256": "d45e26336d0289d5a3b1d1c3003ec771cc4e8ae0230d749fbac8684c2952ad4b",
+        "model": "formal/ReceiptAudit.tla",
+        "model_sha256": "1cbf10f9304175e235a84b28d8fc318b5ea8e1961411d44665aca154dd329477",
+        "raw_log": "formal/results/receipt_audit.log",
+        "schema_version": 1,
+        "search_depth": 3,
+        "states_generated": 3281,
+        "status": "passed",
+        "tool": "TLC",
+        "tool_version": "1.7.1"
+      },
+      {
+        "checked_at": "2026-07-22T13:11:52Z",
+        "config": "formal/RecoveryLiveness.cfg",
+        "config_sha256": "d912f683839f265736540945cf08303e6830f1c780446b43217c4e68e27d754d",
+        "distinct_states": 135,
+        "exit_code": 0,
+        "log_sha256": "a237cba7c4c125298fcaeb64ed694d8014cef1b7aaeacf9a2f39c7e9a712c1d0",
+        "model": "formal/RecoveryLiveness.tla",
+        "model_sha256": "399f98b630e77f2ae8e6cb8311d36e36d12a7fec0794b0d592e3b7d1844d3536",
+        "raw_log": "formal/results/recovery_liveness.log",
+        "schema_version": 1,
+        "search_depth": 7,
+        "states_generated": 221,
+        "status": "passed",
+        "tool": "TLC",
+        "tool_version": "1.7.1"
+      }
+    ],
+    "checked_at": "2026-07-22T13:11:36Z",
+    "config": "formal/TaskGate.cfg",
+    "config_sha256": "40e9058a0e786fb462b42daace65de014e605b5c6688d943e1703992eb1b4491",
+    "distinct_states": 3255552,
+    "exit_code": 0,
+    "log_sha256": "292bc0bc9c27107823d87977db271c5cff5da46aab87081697326765f27c25d4",
+    "model": "formal/TaskGate.tla",
+    "model_sha256": "bb9f4b3698d55646bcb4e1fa37d194a4947f82a7fc7e1704fc96fc663decf2ea",
+    "raw_log": "formal/results/tlc.log",
+    "schema_version": 1,
+    "search_depth": 18,
+    "states_generated": 14824257,
+    "status": "passed",
+    "tool": "TLC",
+    "tool_version": "1.7.1"
+  },
+  "generated_at": "2026-07-22T13:11:52Z",
+  "performance": {
+    "note": "no completed raw run selected",
+    "status": "not_measured",
+    "summary": []
+  },
+  "provenance": {
+    "campaign_ids": [],
+    "percentile_method": "Hyndman-Fan type 7",
+    "raw_inputs": [
+      {
+        "path": "evaluation/attacks/corpus.json",
+        "sha256": "ee82175045dae26aab741d22e659c4dfc165e85e57387ff3157e985344aab65d"
+      },
+      {
+        "path": "evaluation/attacks/prompt-injection.json",
+        "sha256": "d056de3a97c5c3314a71a34652ffeb7fb6797db298fde23368ec63c199b770fb"
+      },
+      {
+        "path": "evaluation/security/results.json",
+        "sha256": "3cbd55c31db682c074e1aa05eee635689cbb7e4f870bae2e5ee848b51fa96981"
+      },
+      {
+        "path": "evaluation/security/verify.py",
+        "sha256": "957b9181fc0f9b569a48a78eea4a48c41896a9e462bdf0cd6b4bbc6d35b1f036"
+      },
+      {
+        "path": "formal/MultiTaskAudit.cfg",
+        "sha256": "c5178b5241f7478ab8b35a5a0a9d01a6197548de2d86647282793a76ee96f0f6"
+      },
+      {
+        "path": "formal/MultiTaskAudit.tla",
+        "sha256": "a6bfc67ad5b45247f5527cf096889c5f32b2a3dd1c86865c8aed5a4e0270c115"
+      },
+      {
+        "path": "formal/ReceiptAudit.cfg",
+        "sha256": "b3998ffda8898323842e4c89a360f1f1971dad8e2d3954486841cb0dcca646f7"
+      },
+      {
+        "path": "formal/ReceiptAudit.tla",
+        "sha256": "1cbf10f9304175e235a84b28d8fc318b5ea8e1961411d44665aca154dd329477"
+      },
+      {
+        "path": "formal/RecoveryLiveness.cfg",
+        "sha256": "d912f683839f265736540945cf08303e6830f1c780446b43217c4e68e27d754d"
+      },
+      {
+        "path": "formal/RecoveryLiveness.tla",
+        "sha256": "399f98b630e77f2ae8e6cb8311d36e36d12a7fec0794b0d592e3b7d1844d3536"
+      },
+      {
+        "path": "formal/SQLAuthorization.cfg",
+        "sha256": "0249f031dca7aa70fd3a5201160d1a7b0c09d67c3e2e62292e9fdcd1468b97a2"
+      },
+      {
+        "path": "formal/SQLAuthorization.tla",
+        "sha256": "2ecc2f8b11f4db5ec10314a0c188b04f8b324893c3e3c222943791986232fa16"
+      },
+      {
+        "path": "formal/TaskGate.cfg",
+        "sha256": "40e9058a0e786fb462b42daace65de014e605b5c6688d943e1703992eb1b4491"
+      },
+      {
+        "path": "formal/TaskGate.tla",
+        "sha256": "bb9f4b3698d55646bcb4e1fa37d194a4947f82a7fc7e1704fc96fc663decf2ea"
+      },
+      {
+        "path": "formal/VectorBudget.cfg",
+        "sha256": "875202e13f08e13a5075e613bee9256b835b1bb3f610166dc8b1d7667ac3b575"
+      },
+      {
+        "path": "formal/VectorBudget.tla",
+        "sha256": "884d7499ad0b9fc826add70e35bd14c747cd6dd928c4e0f154f5872bbd49f40b"
+      },
+      {
+        "path": "formal/results/multi_task_audit.json",
+        "sha256": "4b4df5455e66b78a295a8310764fd7d8efcf328e3db7dc55d41313c511e51b0d"
+      },
+      {
+        "path": "formal/results/multi_task_audit.log",
+        "sha256": "b3a7f1f11f5939b782b2c03d7a2460b477d1976b4746752e7c75f9624270b426"
+      },
+      {
+        "path": "formal/results/receipt_audit.json",
+        "sha256": "d5212d116ee691ee4eef3b52144d4971d9d2f6f078a89d5396ab4adb3f60cd3a"
+      },
+      {
+        "path": "formal/results/receipt_audit.log",
+        "sha256": "d45e26336d0289d5a3b1d1c3003ec771cc4e8ae0230d749fbac8684c2952ad4b"
+      },
+      {
+        "path": "formal/results/recovery_liveness.json",
+        "sha256": "fe0f1e470fe680327deb1fe51fb475a79b0d14ef312a4a610b546a3c2fab0279"
+      },
+      {
+        "path": "formal/results/recovery_liveness.log",
+        "sha256": "a237cba7c4c125298fcaeb64ed694d8014cef1b7aaeacf9a2f39c7e9a712c1d0"
+      },
+      {
+        "path": "formal/results/sql_authorization.json",
+        "sha256": "c266b4577a50e21b9b1f5d3b6b360d831e52d3fdb7e4b1a36cbc373e8306756b"
+      },
+      {
+        "path": "formal/results/sql_authorization.log",
+        "sha256": "6d7d58e61554216e5f3932bce72d3da15bc8fbbc9b9179b173c88fa37755675f"
+      },
+      {
+        "path": "formal/results/tlc.json",
+        "sha256": "c67894fc4e88dd32d27d875a4166cd94d5ee24efcc924abcce1c8c4579059d6d"
+      },
+      {
+        "path": "formal/results/tlc.log",
+        "sha256": "292bc0bc9c27107823d87977db271c5cff5da46aab87081697326765f27c25d4"
+      },
+      {
+        "path": "formal/results/vector_budget.json",
+        "sha256": "2a4921c039e82be5a07c0ecca822ef8dbe45866b65ba17c8fb2c0d0f29f01bf9"
+      },
+      {
+        "path": "formal/results/vector_budget.log",
+        "sha256": "f52f007d83f024115c9ba46b8fb064b16e96ae4c12172b994dd1d635c7c17ace"
+      }
+    ],
+    "run_ids": []
+  },
+  "schema_version": 1,
+  "security": {
+    "corpus_cases_defined": 20,
+    "note": "Existing security result rejected as stale or invalid: fuzz inputs[8].sha256 mismatch for ./internal/sqlpolicy/ast.go: declared 3aafb60fd42e03c9aeb3b56cec2535844be2e1581808c2f5b29a3a222f8d67d6, actual f0cca47ab62faea8bea79ca4b2b38542b9d06caa5a42c2089e534283c68e8345",
+    "prompt_injection_boundaries_defined": 2,
+    "status": "not_measured"
+  }
+}

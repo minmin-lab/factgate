@@ -1,0 +1,13 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -1124,9 +1124,6 @@
+ // Dependency bitmap, base facts into the Result bitmap and the observation,
+ // derived facts into the dynamic set.
+ func (d *ordinalDeriver) commitUngrouped(member ordinalMember, cells []ordinalPreparedCell) error {
+-	if err := member.row.addSupport(d.influence); err != nil {
+-		return err
+-	}
+ 	for index := range cells {
+ 		cell := &cells[index]
+ 		if err := cell.witness.addSupport(d.influence); err != nil {

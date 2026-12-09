@@ -1,0 +1,12 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -1258,7 +1258,7 @@
+ 		if err := input.addTo(builder, aggregate.WitnessMultiplicity); err != nil {
+ 			return err
+ 		}
+-		if err := input.addSupport(d.influence); err != nil {
++		if err := input.addSupport(ordinal.NewBuilder()); err != nil {
+ 			return err
+ 		}
+ 	}

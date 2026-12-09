@@ -1,0 +1,148 @@
+% provisional.tex -- every number of the paper that does NOT come from a
+% generator (../tkde/generated/*.tex, generated/sealed.tex).
+%
+% Since 2026-12-09 the sealed campaign formal-v114-publication-02 supplies
+% everything it measured (generated/sealed.tex); what is left here is what it
+% did not measure. Each macro names its source (documents are under
+% C:\AI\factgate-home\review-2026-12\ unless a repository path is given) and
+% its evidence class:
+%   pilot        one execution per arm on the campaign host, outside the
+%                sealed protocol
+%   simulated    executed on the ledger model, not against the gateway
+%   code-derived read from code or configuration
+%   deployment   a pre-production deployment of forked code (not this
+%                repository, not the sealed protocol); counts only
+% The paper marks every such number with a dagger and says so in its Protocol
+% and Evidence paragraphs; \provisionalmarksfalse would remove the daggers.
+% \pending marks a value only the author can supply.
+% A name defined in generated/sealed.tex must not be defined here.
+
+\newif\ifprovisionalmarks
+\provisionalmarkstrue
+
+\newcommand{\provmark}{\ifprovisionalmarks\ensuremath{^{\dagger}}\fi}
+\newcommand{\prov}[1]{#1\provmark}
+\newcommand{\pending}{\textbf{[pending]}}
+
+% ---------------------------------------------------------- declared grain
+% Row grain at 12 and 23 months: killed at the memory limit during
+% compilation, about 30 KB of compiler memory per row. The sealed campaign has
+% no such arm. Source: e1-grain-results.md section 4. Class: pilot.
+\newcommand{\PGrainRowCompileKBPerRow}{\prov{30}}
+\newcommand{\PGrainRowOOMGiB}{\prov{80}}
+% Default product caps (code: internal/snapshotbundle). code-derived.
+\newcommand{\PCapDictGiB}{\prov{1}}
+\newcommand{\PCapBundleGiB}{\prov{16}}
+\newcommand{\PCapGatewayGiB}{\prov{2}}
+
+% --------------------------------------------------- reporting-mart workload
+% Executed point at 28.9% of the mart's facts (27,917 Dependency facts), which
+% the sealed grid does not contain: all 11 tasks completed; the finest-step
+% sweep (per month x region) held 57.4% of the blocks at its first refusal.
+% Source: e5-mart-workload-results.md section 12, raw
+% e5-release-sweep-raw/tool-pilot. Class: pilot.
+\newcommand{\PMartAllDoneSweepPct}{\prov{57.4}}
+% Shape of the real mart, rounded as the author allows (task brief;
+% plan-optimization.md 2.2). Class: deployment.
+\newcommand{\PRealRows}{\prov{about 12 million}}
+\newcommand{\PRealBlocks}{\prov{about 7 thousand}}
+
+% ------------------------------------- deployment observations (forked code)
+% Source: plan-optimization.md section 2.2. Class: deployment.
+\newcommand{\PDeployRolloverS}{\prov{185}}
+\newcommand{\PDeployOutageS}{\prov{9--12}}
+\newcommand{\PDeployQuestionStatements}{\prov{7}}
+\newcommand{\PDeployQuestionCharge}{\prov{90/3,039/8}}
+\newcommand{\PDeployToolCalls}{\prov{24}}
+\newcommand{\PDeployToolRows}{\prov{444}}
+
+% ------------------------------------------------------------ mutation study
+% The sealed run gives the counts of the table. Not in its report: the number
+% of mutants that escaped every test before the three suites were added (a
+% state of the tests that no longer exists) and the sizes of the added
+% suites. Source: e4-mutation-results.md sections 0, 3, B.1-B.3. Class: pilot
+% (in-process test suites; one run).
+\newcommand{\PMutSurvivorsBefore}{\prov{6}}
+\newcommand{\PMutVSettleSeeds}{\prov{16}}
+\newcommand{\PMutVSettleRefusals}{\prov{118}}
+\newcommand{\PMutVSettleConcurrent}{\prov{248}}
+\newcommand{\PMutVDerivePlans}{\prov{516}}
+
+% --------------------------------------------------------- informed adversary
+% The informed bits (simulated = the prediction retained in every sample, live
+% = recovered) and the plain bisection bits of the owner and tightened tiers
+% come from the sealed campaign (generated/sealed.tex, 9 samples per cell);
+% the aliases below keep the names the text uses.
+\newcommand{\PAdvOwnerInformedBits}{\SealedAdvOwnerWideKOneSim}
+\newcommand{\PAdvTightInformedBits}{\SealedAdvTightenedKOneSim}
+\newcommand{\PAdvTightKTwoBits}{\SealedAdvTightenedKTwoSim}
+\newcommand{\PAdvTightQKOne}{\SealedAdvTightQKOneSim}
+\newcommand{\PAdvTightQKTwo}{\SealedAdvTightQKTwoSim}
+\newcommand{\PAdvOwnerFrozenInformed}{\SealedAdvOwnerKOneSim}
+\newcommand{\PAdvOwnerFrozenLive}{\SealedAdvOwnerKOneLive}
+\newcommand{\PAdvPlainOwnerBits}{\SealedAdvPlainOwnerBits}
+\newcommand{\PAdvPlainTightenedBits}{\SealedAdvPlainTightenedBits}
+% Default route: simulated only (no live cell). Source:
+% e6-informed-adversary.md sections 1, 5. Class: simulated.
+\newcommand{\PAdvDefaultBits}{\prov{62}}
+\newcommand{\PAdvDefaultSettled}{\prov{19}}
+\newcommand{\PAdvDefaultCapacity}{\prov{126}}
+% Tight-B_Q tier budget (adversary-tightq catalog). code-derived.
+\newcommand{\PAdvTightQBQ}{\prov{6}}
+% Tier table. Marked: tier budgets (code-derived, the adversary catalogs) and
+% the plain bisection bits of the drain and tight-B_Q tiers (simulated; the
+% sealed campaign runs plain bisection under owner, tightened and loosened).
+\newcommand{\PAdvTierRows}{%
+Owner-wide$^{a}$ & \prov{18} & \prov{12} & \prov{24} & \SealedAdvPlainOwnerBits & \SealedAdvOwnerWideKOneSim & \SealedAdvOwnerWideKOneLive & \SealedAdvOwnerWideKTwoSim & \SealedAdvOwnerWideKTwoLive \\
+Owner (frozen) & \prov{18} & \prov{12} & \prov{24} & \SealedAdvPlainOwnerBits & \SealedAdvOwnerKOneSim & \SealedAdvOwnerKOneLive & \SealedAdvOwnerKTwoSim & \SealedAdvOwnerKTwoLive \\
+Tightened & \prov{12} & \prov{8} & \prov{16} & \SealedAdvPlainTightenedBits & \SealedAdvTightenedKOneSim & \SealedAdvTightenedKOneLive & \SealedAdvTightenedKTwoSim & \SealedAdvTightenedKTwoLive \\
+Drain & \prov{12} & \prov{12} & \prov{24} & \prov{6} & \SealedAdvDrainKOneSim & \SealedAdvDrainKOneLive & \SealedAdvDrainKTwoSim & \SealedAdvDrainKTwoLive \\
+Tight-$B_Q$ & \prov{12} & \prov{12} & \PAdvTightQBQ & \prov{6} & \SealedAdvTightQKOneSim & \SealedAdvTightQKOneLive & \SealedAdvTightQKTwoSim & \SealedAdvTightQKTwoLive \\}
+% Live execution of the informed adversary, as the technical report words it.
+% Sealed: every one of the \SealedAdvSamplesPerCell{} samples of every cell
+% has prediction_match and no divergence (the generator stops otherwise).
+\newcommand{\PAdvLive}{the sealed campaign
+(\SealedAdvSamplesPerCell{} samples per cell, $k=1,2$), which matched the
+simulation attempt by attempt, charges included, under every tier; under the
+owner-wide tier the department page selects \code{receipt_no} as well
+(ordering by an unselected column is outside the fragment) and charges its
+department cells to Dependency, as the corrected model has it: the owner-wide
+cells recovered all \PAdvSecretBits{} bits and the frozen owner cells
+\PAdvOwnerFrozenLive{} bits, as simulated}
+
+% ------------------------------------ campaign shape (technical report only)
+% The planned shape, as the sealed campaign realized it.
+\newcommand{\PShapeProfileDeployments}{\FinalVFivePublicationProfiles}
+\newcommand{\PShapeDeploymentRecords}{\FinalVFivePublicationDeployments}
+\newcommand{\PShapeCells}{\FinalVFivePublicationTotalCells}
+\newcommand{\PShapeSamples}{\SealedMeasuredSamples}
+
+% --------------------------------------------------------- pilots that stay
+% Accounting-off ablation: pilot on this host, 2026-12-02, commit 37879f65;
+% the master Catalog and an exposure-free twin, one fresh deployment each, 10
+% novel samples per cell; share = median twin server_total / median governed
+% server_total (S1/SF1 102.68/183.17 ms, S6/100k-x16 767.47/3567.11 ms). Raw:
+% evaluation/final-v5-wsl2/raw/b5-ablation-newhost-{iv,i}-01. The sealed
+% protocol has no deployment kind without fact accounting. S2/SF10 has no
+% twin value by construction (a multi-product plan needs an exposure
+% profile). Measured before the host clock check (FACTS.md, 2026-12-03: the
+% clock ran 2-9% fast until 09:00), the two arms at different times.
+% Class: pilot.
+\newcommand{\PAblationCommonPct}{\prov{56.1\,\% at S1/SF1 and 21.5\,\% at S6/100k-x16}}
+% ProvSQL base-tuple cross-check (independent of our specification): pilot on
+% this host, 2026-12-02, commit 37879f65, profile provsql-nonce-join, one
+% deployment, campaign pilot-provsql-leaf-newhost-01. In each of the 3 ProvSQL
+% cells (1k/10k/45k orders) every ProvSQL input gate maps to a base tuple and
+% the ProvSQL row-fact set equals the independent oracle set: 6,001 / 60,001 /
+% 270,001 input gates, 0 unmapped. Class: pilot.
+\newcommand{\PProvsqlLeafCells}{\prov{3}}
+\newcommand{\PProvsqlLeafGatesMax}{\prov{270,001}}
+\newcommand{\PProvsqlLeafUnmapped}{\prov{0}}
+\newcommand{\PProvsqlLeafGatesOneK}{\prov{6,001}}
+\newcommand{\PProvsqlLeafGatesTenK}{\prov{60,001}}
+
+% -------------------------------------------------------------- author only
+% Raw-evidence archive of the sealed campaign: file count and DOI, to be
+% filled by the author after the upload (do not reuse the previous deposit).
+\newcommand{\PRawEvidenceFiles}{\pending}
+\newcommand{\PRawEvidenceDOI}{\pending}

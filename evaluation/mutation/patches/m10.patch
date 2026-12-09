@@ -1,0 +1,13 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -1210,9 +1210,6 @@
+ 		}
+ 		d.current = &ordinalGroupAccumulator{key: member.groupKey, visible: visible, targets: make(map[string]*ordinal.WeightedBuilder)}
+ 	}
+-	if err := member.row.addSupport(d.influence); err != nil {
+-		return err
+-	}
+ 	for _, group := range d.program.Groups {
+ 		cell, present := member.cells[group.Field.FieldID]
+ 		if !present {

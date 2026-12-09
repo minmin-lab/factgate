@@ -1,0 +1,315 @@
+{
+  "schema": "taskgate-final-v5-grain-record-v1",
+  "experiment": "grain",
+  "experiment_class": "pilot",
+  "arm_id": "block-m1-narrow",
+  "months": 1,
+  "grain": "block",
+  "width": "narrow",
+  "columns": 9,
+  "git_commit": "5e38b5a736b478c328c2866239d34bab3a1f574f",
+  "started_at": "2026-12-01T07:59:02.126217494Z",
+  "arm_timeout": "2h0m0s",
+  "size_caps_lifted": false,
+  "host": {
+    "cpus": "32",
+    "go": "go1.25.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "meminfo_total": "MemTotal:       98872440 kB"
+  },
+  "dataset": {
+    "blocks": "300",
+    "columns": "9",
+    "fingerprint": "0e457f297020c70b78f3d8eb6f273f7a",
+    "generator": "evaluation/final-v5-wsl2/sql/datasets/mart-v1-generate.sql",
+    "generator_sha256": "781b1dc83629e9f3cdac4cce64f16f5a8f78a10a8514fdca1935d94218300a0c",
+    "independent_unit_sql": "SELECT order_month::text, count(DISTINCT (order_month, region, channel, account_type)) FROM reporting.final_v5_mart_frozen WHERE department = 'dept_a' GROUP BY order_month",
+    "months": "1",
+    "probe_sha256": "f6fe1dbc3a87082fdfc3d09b6c1b203e0ac4d96bcce006d9214a00afc996ea8e",
+    "row_checksum": "-1476610615655038213746",
+    "rows": "522000",
+    "schema_digest": "620211a954c8acad0f1cfe39d79ee5f854d13d8798efefba6d6cfa70a249652a",
+    "status_row_sum": "522000",
+    "status_rows": "1",
+    "sum_measure_1": "156525800"
+  },
+  "source_rows": 522000,
+  "source_blocks": 300,
+  "published_rows": 300,
+  "phases": {
+    "compile": {
+      "seconds": 0.352692037,
+      "peak_rss_bytes": 21540864,
+      "cgroup_memory_peak_bytes": 17256448,
+      "cgroup_memory_max_bytes": 85899345920
+    },
+    "dataset": {
+      "seconds": 3.391177805
+    },
+    "gateway_start": {
+      "seconds": 4.639985342,
+      "peak_rss_bytes": 36925440,
+      "cgroup_memory_peak_bytes": 13504512,
+      "cgroup_memory_max_bytes": 68719476736
+    },
+    "infrastructure": {
+      "seconds": 9.964930375
+    },
+    "install": {
+      "seconds": 0.288816018,
+      "peak_rss_bytes": 14254080,
+      "cgroup_memory_peak_bytes": 8355840,
+      "cgroup_memory_max_bytes": 85899345920
+    },
+    "publish": {
+      "seconds": 1.614386857
+    },
+    "task": {
+      "seconds": 0.523431648
+    },
+    "workload": {
+      "seconds": 12.923176418
+    }
+  },
+  "bundle": {
+    "bytes": 3359156,
+    "files": {
+      "final-v5-mart-block-m1-narrow-v1.bundle.json": 8273,
+      "final-v5-mart-block-m1-narrow-v1.cold.tgord": 3066486,
+      "final-v5-mart-block-m1-narrow-v1.hot.tgord": 236716,
+      "final-v5-mart-block-m1-narrow-v1.sidecar.ndjson": 47681
+    },
+    "hot_bytes": 236716,
+    "manifest_digest": "bb73369f397db452f3fce99128d78fa4b2918c63088ae6e53ae763d26d0af0c1"
+  },
+  "gateway": {
+    "startup_seconds": 2.517578201,
+    "rss_after_load_bytes": 36925440,
+    "peak_rss_after_load_bytes": 36925440,
+    "cgroup_memory_peak_after_load_bytes": 13504512,
+    "dictionary_hot_bytes": 236716,
+    "configured_hot_limit_bytes": 2147483648,
+    "rss_after_workload_bytes": 53137408,
+    "peak_rss_after_workload_bytes": 53465088,
+    "cgroup_memory_peak_after_workload_bytes": 29061120,
+    "activation_diagnostic": {
+      "actual_hot_bytes": 236716,
+      "cache_namespace_digest": "31e8649d1b294f6d4346765df7f60acd84e02a5966a2ebbdc0203b29e9dfc10b",
+      "catalog_sha256": "908433195b9212633e65575fc07f065210219640d029eafe351c4bc2cccd5b4a",
+      "catalog_version": "final-v5-grain-block-m1-narrow",
+      "configured_hot_limit_bytes": 2147483648,
+      "hot_artifacts": [
+        {
+          "bytes": 236716,
+          "hot_index_digest": "a3ea4285d5e30dea7604770982f4f17ab0fc0bf8754f34609f2fd363950c7e98",
+          "manifest_digest": "bb73369f397db452f3fce99128d78fa4b2918c63088ae6e53ae763d26d0af0c1",
+          "publication": "final-v5-mart-block-m1-narrow-v1"
+        }
+      ],
+      "process_started_unix": 1796111957,
+      "products": [
+        "final_v5_mart"
+      ],
+      "publications": [
+        "final-v5-mart-block-m1-narrow-v1"
+      ],
+      "snapshot_loader_generation": 1
+    }
+  },
+  "task": {
+    "budget": {
+      "exposure_profile_version": "taskgate-exposure-v5",
+      "max_db_ms": 86400000,
+      "max_influence_facts": 1000000000000,
+      "max_outcome_facts": 1000000,
+      "max_queries": 10000,
+      "max_release_facts": 1000000000,
+      "max_rows": 1000000,
+      "predicate_footprint": {
+        "max_atom_payload_bytes": 4096,
+        "max_raw_literals_per_query": 1000,
+        "max_total_atom_payload_bytes": 262144,
+        "max_unique_atoms_per_query": 64,
+        "version": "taskgate-predicate-footprint-v1"
+      },
+      "query_timeout_ms": 7200000,
+      "task_ttl_seconds": 43200
+    },
+    "budget_profile": "final-v5-grain-v1",
+    "provision_ms": 523.401,
+    "task_id": "task_9e0b20ef2a460c3d74fffe82e9e65b4e"
+  },
+  "queries": [
+    {
+      "name": "month_by_region",
+      "sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM final_v5_mart WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+      "months": [
+        "2025-01-01"
+      ],
+      "evidence_fields": [
+        "department",
+        "order_month",
+        "region",
+        "measure_1"
+      ],
+      "result_rows": 10,
+      "first_ms": 346.851,
+      "pipeline_ms": {
+        "artifact_publication": 84.86419,
+        "artifact_stage": 31.625911,
+        "control_settlement": 97.263767,
+        "execute_and_derive": 77.627249,
+        "prepare": 50.840886,
+        "response_finalize": 2.605581,
+        "server_total": 344.827584
+      },
+      "charged": {
+        "release": 20,
+        "dependency": 1500,
+        "outcome": 3
+      },
+      "actual": {
+        "release": 20,
+        "dependency": 1500,
+        "outcome": 3
+      },
+      "expected_dependency": 1500,
+      "expected_dependency_formula": "sum over months of units x new (unit, field) facts: 300*5",
+      "dependency_matches_independent_count": true,
+      "replay": {
+        "warmups": 5,
+        "samples": 30,
+        "ms": [
+          182.127,
+          160.673,
+          159.36,
+          176.57,
+          149.931,
+          159.128,
+          162.596,
+          158.039,
+          167.808,
+          157.383,
+          164.505,
+          163.231,
+          154.851,
+          187.137,
+          165.703,
+          166.043,
+          189.892,
+          166.244,
+          189.633,
+          180.483,
+          193.8,
+          176.511,
+          161.858,
+          166.568,
+          169.586,
+          143.143,
+          155.694,
+          157.524,
+          191.105,
+          185.337
+        ],
+        "p50_ms": 165.703,
+        "p95_ms": 191.105,
+        "mean_ms": 168.74876666666665,
+        "charged_total": {
+          "release": 0,
+          "dependency": 0,
+          "outcome": 0
+        }
+      }
+    },
+    {
+      "name": "month_by_channel",
+      "sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM final_v5_mart WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel",
+      "months": [
+        "2025-01-01"
+      ],
+      "evidence_fields": [
+        "department",
+        "order_month",
+        "channel",
+        "measure_1"
+      ],
+      "result_rows": 10,
+      "first_ms": 318.109,
+      "pipeline_ms": {
+        "artifact_publication": 86.686956,
+        "artifact_stage": 24.883015,
+        "control_settlement": 89.406662,
+        "execute_and_derive": 82.828317,
+        "prepare": 31.145551,
+        "response_finalize": 1.564749,
+        "server_total": 316.51525
+      },
+      "charged": {
+        "release": 20,
+        "dependency": 300,
+        "outcome": 1
+      },
+      "actual": {
+        "release": 20,
+        "dependency": 1500,
+        "outcome": 3
+      },
+      "expected_dependency": 300,
+      "expected_dependency_formula": "sum over months of units x new (unit, field) facts: 300*1",
+      "dependency_matches_independent_count": true,
+      "replay": {
+        "warmups": 5,
+        "samples": 30,
+        "ms": [
+          192.363,
+          160.091,
+          166.54,
+          191.516,
+          187.972,
+          155.31,
+          141.946,
+          160.976,
+          158.069,
+          169.617,
+          157.544,
+          162.551,
+          164.993,
+          168,
+          160.983,
+          162.902,
+          192.784,
+          181.863,
+          162.342,
+          159.731,
+          166.117,
+          178.327,
+          163.664,
+          183.866,
+          184.098,
+          183.529,
+          156.531,
+          175.949,
+          164.415,
+          170.935
+        ],
+        "p50_ms": 164.993,
+        "p95_ms": 192.363,
+        "mean_ms": 169.51746666666665,
+        "charged_total": {
+          "release": 0,
+          "dependency": 0,
+          "outcome": 0
+        }
+      }
+    }
+  ],
+  "charged_totals": {
+    "release": 40,
+    "dependency": 1800,
+    "outcome": 4
+  },
+  "outcome": {
+    "status": "pass",
+    "elapsed_seconds": 33.702725248
+  }
+}

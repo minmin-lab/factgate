@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "name": "taskgate-sf1-four-baseline",
+  "mode": "full",
+  "seed": 20260722,
+  "workload_lineage": "TPC-derived",
+  "ordering_strategy": "seeded_random",
+  "cache_strategy": "warm",
+  "task_concurrency_mode": "distinct_task",
+  "environment_manifest_env": "EVAL_ENVIRONMENT_MANIFEST",
+  "warmup_runs_per_worker": 5,
+  "measured_runs_per_worker": 30,
+  "taskgate_queries_per_task": 105,
+  "concurrency": [1, 8, 32],
+  "baseline_order": [
+    "direct_postgresql",
+    "native_view",
+    "ast_only_gateway",
+    "resource_taskgate"
+  ],
+  "max_result_rows": 10000,
+  "statement_timeout": "30s",
+  "require_resource_metrics": true,
+  "experiments": [
+    {
+      "id": "tpch_sf1",
+      "family": "tpch",
+      "scale_factor": 1,
+      "workload": "../workloads/tpch/manifest.json",
+      "dataset_digest_env": "EVAL_TPCH_SF1_DATASET_SHA256",
+      "dataset_manifest_env": "EVAL_TPCH_SF1_DATASET_MANIFEST",
+      "direct_dsn_env": "EVAL_TPCH_SF1_DIRECT_DSN",
+      "native_dsn_env": "EVAL_TPCH_SF1_NATIVE_DSN",
+      "ast_url_env": "EVAL_TPCH_SF1_AST_URL",
+      "ast_token_env": "EVAL_TPCH_SF1_AST_TOKEN",
+      "taskgate_url_env": "EVAL_TPCH_SF1_TASKGATE_URL",
+      "taskgate_token_env": "EVAL_TPCH_SF1_TASKGATE_TOKEN",
+      "taskgate_tasks_file_env": "EVAL_TPCH_SF1_TASKS_FILE",
+      "metrics_probe_env": {
+        "direct_postgresql": "EVAL_TPCH_SF1_DIRECT_METRICS_COMMAND",
+        "native_view": "EVAL_TPCH_SF1_NATIVE_METRICS_COMMAND",
+        "ast_only_gateway": "EVAL_TPCH_SF1_AST_METRICS_COMMAND",
+        "resource_taskgate": "EVAL_TPCH_SF1_TASKGATE_METRICS_COMMAND"
+      }
+    },
+    {
+      "id": "tpcds_sf1",
+      "family": "tpcds",
+      "scale_factor": 1,
+      "workload": "../workloads/tpcds/manifest.json",
+      "dataset_digest_env": "EVAL_TPCDS_SF1_DATASET_SHA256",
+      "dataset_manifest_env": "EVAL_TPCDS_SF1_DATASET_MANIFEST",
+      "direct_dsn_env": "EVAL_TPCDS_SF1_DIRECT_DSN",
+      "native_dsn_env": "EVAL_TPCDS_SF1_NATIVE_DSN",
+      "ast_url_env": "EVAL_TPCDS_SF1_AST_URL",
+      "ast_token_env": "EVAL_TPCDS_SF1_AST_TOKEN",
+      "taskgate_url_env": "EVAL_TPCDS_SF1_TASKGATE_URL",
+      "taskgate_token_env": "EVAL_TPCDS_SF1_TASKGATE_TOKEN",
+      "taskgate_tasks_file_env": "EVAL_TPCDS_SF1_TASKS_FILE",
+      "metrics_probe_env": {
+        "direct_postgresql": "EVAL_TPCDS_SF1_DIRECT_METRICS_COMMAND",
+        "native_view": "EVAL_TPCDS_SF1_NATIVE_METRICS_COMMAND",
+        "ast_only_gateway": "EVAL_TPCDS_SF1_AST_METRICS_COMMAND",
+        "resource_taskgate": "EVAL_TPCDS_SF1_TASKGATE_METRICS_COMMAND"
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/predicate_footprint.go b/internal/queryplan/predicate_footprint.go
+--- a/internal/queryplan/predicate_footprint.go
++++ b/internal/queryplan/predicate_footprint.go
+@@ -309,7 +309,7 @@
+ 		if !ok || len(values) == 0 {
+ 			return "", nil, errors.New("IN requires a non-empty flat literal list")
+ 		}
+-		return op, values, nil
++		return op, values[:1], nil
+ 	}
+ 	return op, []any{filter.Value}, nil
+ }

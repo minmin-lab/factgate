@@ -1,0 +1,84 @@
+{
+  "schema_version": 2,
+  "profile_version": "taskgate-exposure-v2",
+  "relations": [
+    {
+      "name": "expenses",
+      "source_namespace": "travel.expense",
+      "snapshot": "snapshot-2026-01",
+      "stable_role": "expense",
+      "fields": [
+        {"id":"expense.department","sql_type":"text","collation":"C","collation_version":"builtin","collation_deterministic":true},
+        {"id":"expense.amount","sql_type":"numeric"}
+      ],
+      "rows": [
+        {"entity_key":"r01","values":{"expense.department":"sales","expense.amount":10}},
+        {"entity_key":"r02","values":{"expense.department":"sales","expense.amount":20}},
+        {"entity_key":"r03","values":{"expense.department":"rnd","expense.amount":30}},
+        {"entity_key":"r04","values":{"expense.department":"sales","expense.amount":10}},
+        {"entity_key":"r05","values":{"expense.department":"ops","expense.amount":5}},
+        {"entity_key":"r06","values":{"expense.department":"ops","expense.amount":35}},
+        {"entity_key":"r07","values":{"expense.department":"rnd","expense.amount":15}},
+        {"entity_key":"r08","values":{"expense.department":"legal","expense.amount":25}},
+        {"entity_key":"r09","values":{"expense.department":"legal","expense.amount":0}},
+        {"entity_key":"r10","values":{"expense.department":null,"expense.amount":40}},
+        {"entity_key":"r11","values":{"expense.department":"sales","expense.amount":null}},
+        {"entity_key":"r12","values":{"expense.department":"sales","expense.amount":40}}
+      ]
+    },
+    {
+      "name": "departments",
+      "source_namespace": "travel.department",
+      "snapshot": "snapshot-2026-01",
+      "stable_role": "department",
+      "fields": [
+        {"id":"department.department","sql_type":"text","collation":"C","collation_version":"builtin","collation_deterministic":true},
+        {"id":"department.manager","sql_type":"text","collation":"C","collation_version":"builtin","collation_deterministic":true}
+      ],
+      "rows": [
+        {"entity_key":"d01","values":{"department.department":"sales","department.manager":"Ana"}},
+        {"entity_key":"d02","values":{"department.department":"rnd","department.manager":"Rui"}},
+        {"entity_key":"d03","values":{"department.department":"ops","department.manager":"Omar"}},
+        {"entity_key":"d04","values":{"department.department":"legal","department.manager":"Lea"}}
+      ]
+    }
+  ],
+  "ground_truth": [
+    {"id":"projection_amount","operation":"projection_amount"},
+    {"id":"projection_department","operation":"projection_department"},
+    {"id":"projection_pair","operation":"projection_pair"},
+    {"id":"selection_sales_amount","operation":"selection_sales_amount"},
+    {"id":"selection_rnd_amount","operation":"selection_rnd_amount"},
+    {"id":"selection_ops_amount","operation":"selection_ops_amount"},
+    {"id":"selection_legal_amount","operation":"selection_legal_amount"},
+    {"id":"selection_missing_amount","operation":"selection_missing_amount"},
+    {"id":"selection_positive_boundary","operation":"selection_positive_boundary"},
+    {"id":"group_sum_count","operation":"group_sum_count"},
+    {"id":"group_hidden_key_sum","operation":"group_hidden_key_sum"},
+    {"id":"global_count","operation":"global_count"},
+    {"id":"global_count_column_null","operation":"global_count_column_null"},
+    {"id":"global_sum","operation":"global_sum"},
+    {"id":"global_min_all_inputs","operation":"global_min_all_inputs"},
+    {"id":"global_max_all_inputs","operation":"global_max_all_inputs"},
+    {"id":"department_join","operation":"department_join"},
+    {"id":"page_first_four","operation":"page_first_four"},
+    {"id":"page_middle_five","operation":"page_middle_five"},
+    {"id":"page_order_boundary","operation":"page_order_boundary"},
+    {"id":"union_hidden_distinct","operation":"union_hidden_distinct"},
+    {"id":"global_avg","operation":"global_avg"},
+    {"id":"global_count_distinct_department","operation":"global_count_distinct_department"},
+    {"id":"group_sum_having","operation":"group_sum_having"}
+  ],
+  "adversarial_cases": [
+    {"id":"join_multiplicity","execution":"deterministic"},
+    {"id":"split_merge","execution":"deterministic"},
+    {"id":"overlapping_pagination","execution":"deterministic"},
+    {"id":"cache_retry","execution":"deterministic"},
+    {"id":"snapshot_update","execution":"deterministic"},
+    {"id":"task_family_delegation","execution":"postgres_integration","package":"taskbound.local/agent-data-gateway/internal/control","test":"TestDelegatedTasksShareRootAccountingState"},
+    {"id":"concurrent_settlement","execution":"postgres_integration","package":"taskbound.local/agent-data-gateway/internal/control","test":"TestConcurrentTaskFamilySettlementCannotOverspend"},
+    {"id":"online_relational_postgres","execution":"postgres_integration","package":"taskbound.local/agent-data-gateway/internal/gateway","test":"TestRelationalOnlinePathAgainstPostgreSQL"},
+    {"id":"online_relational_gateway_settlement","execution":"postgres_integration","package":"taskbound.local/agent-data-gateway/internal/gateway","test":"TestRelationalGatewayEndToEndAgainstPostgreSQL"},
+    {"id":"distinct_zero_result_predicates","execution":"postgres_integration","package":"taskbound.local/agent-data-gateway/internal/gateway","test":"TestExposureV3ChargesDistinctZeroResultPredicates"}
+  ]
+}

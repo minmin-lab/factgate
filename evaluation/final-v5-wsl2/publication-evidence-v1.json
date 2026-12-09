@@ -1,0 +1,20 @@
+{
+ "version": "taskgate-final-v5-publication-evidence-v1",
+ "purpose": "Names the frozen publication campaign the manuscript cites and binds it to the exact sealed campaign-evidence bytes. Every paper macro is re-derived from the retained sample bytes the campaign's own deployment records digest, so a number can never drift onto a rerun, a pilot, or a partial campaign.",
+ "publication_eligible": true,
+ "campaign": {
+  "id": "formal-v114-publication-02",
+  "path": "evaluation/final-v5-wsl2/raw/formal-v114-publication-02",
+  "campaign_evidence_sha256": "a71da3913b6d26b9192655e3c48000f5effceae6e16ee5f76816cefe4b6e6990",
+  "submission_commit": "d1f980916be9b0e32c5cb2c62743cbe3b8dd698e",
+  "contract_release": "final-v5-contracts-v1.14",
+  "deployments": 63,
+  "profile_cells": 181,
+  "scale_non_profile_cells": 36,
+  "compiler_non_profile_cells": 11,
+  "total_cells": 253,
+  "launched_at": "2026-12-06T06:17:37Z",
+  "sealed_at": "2026-12-08T14:08:51Z",
+  "host": "WSL2 Ubuntu-22.04.5 (kernel 6.18.58.1-microsoft-standard-WSL2) on a single host, AMD Ryzen AI Max+ 395 (16 cores / 32 threads), 94 GiB visible to WSL, ext4 VHD on NVMe; Docker 29.10.1; formal Gateway image sha256:a047eaef542b63419145bf01877e5f56eb24dc472d99be72041d10fefcdaed12; host clock held at tick 10000 with systemd-timesyncd disabled since 2026-12-03 and recorded per deployment in environment.json host.clock; second launch from the same submission commit: formal-v114-publication-01 was stopped by a host shutdown on 2026-12-05 during scale7/002 after 61 passing deployments and was discarded whole under rule C, none of its data is used; no deployment-free re-run"
+ }
+}

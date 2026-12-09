@@ -1,0 +1,11 @@
+diff --git a/internal/exposure/fact.go b/internal/exposure/fact.go
+--- a/internal/exposure/fact.go
++++ b/internal/exposure/fact.go
+@@ -397,7 +397,6 @@
+ 		writeCanonicalString(&payload, f.OutputRowKey)
+ 		writeCanonicalString(&payload, f.NormalizedExpression)
+ 		writeCanonicalString(&payload, f.SQLType)
+-		writeCanonicalString(&payload, f.CanonicalValue)
+ 		writeCanonicalString(&payload, f.WitnessCommitment)
+ 	case FactOutcome:
+ 		writeCanonicalString(&payload, f.QueryNormalFormVersion)

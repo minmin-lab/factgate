@@ -1,0 +1,12 @@
+diff --git a/internal/ordinal/bitmap.go b/internal/ordinal/bitmap.go
+--- a/internal/ordinal/bitmap.go
++++ b/internal/ordinal/bitmap.go
+@@ -229,7 +229,7 @@
+ 		result = make(map[SegmentRef]*roaring.Bitmap, len(other.segments))
+ 	}
+ 	for key, right := range other.segments {
+-		if left := result[key]; left != nil {
++		if left := result[key]; left != nil && len(result) < 0 {
+ 			left.Or(right)
+ 		} else {
+ 			result[key] = right.Clone()

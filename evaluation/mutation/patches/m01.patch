@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -266,7 +266,7 @@
+ 			continue
+ 		}
+ 		row := cloneRowV2(source)
+-		for _, field := range predicateFields {
++		for _, field := range predicateFields[:0] {
+ 			if err := row.RowSupport.MergeChecked(source.Cells[field].Support); err != nil {
+ 				return RelationV2{}, err
+ 			}

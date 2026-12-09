@@ -1,0 +1,12 @@
+diff --git a/internal/control/ordinal_exposure.go b/internal/control/ordinal_exposure.go
+--- a/internal/control/ordinal_exposure.go
++++ b/internal/control/ordinal_exposure.go
+@@ -1019,7 +1019,7 @@
+ }
+ 
+ func exceedsOrdinalLimit(used, rootLimits, taskLimits, delta ExposureLimits) bool {
+-	return (delta.ReleaseFacts > 0 && (delta.ReleaseFacts > rootLimits.ReleaseFacts-used.ReleaseFacts ||
++	return (delta.ReleaseFacts > 0 && (delta.ReleaseFacts >= rootLimits.ReleaseFacts-used.ReleaseFacts ||
+ 		delta.ReleaseFacts > taskLimits.ReleaseFacts-used.ReleaseFacts)) ||
+ 		(delta.InfluenceFacts > 0 && (delta.InfluenceFacts > rootLimits.InfluenceFacts-used.InfluenceFacts ||
+ 			delta.InfluenceFacts > taskLimits.InfluenceFacts-used.InfluenceFacts)) ||

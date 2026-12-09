@@ -1,0 +1,14 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -63,6 +63,10 @@
+ }
+ 
+ func (w WitnessMultiset) Merge(other WitnessMultiset) error {
++	return w.MergeMax(other)
++}
++
++func (w WitnessMultiset) mergeAdd(other WitnessMultiset) error {
+ 	for _, item := range other {
+ 		if err := w.Add(item.Fact, item.Multiplicity); err != nil {
+ 			return err

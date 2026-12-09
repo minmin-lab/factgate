@@ -1,0 +1,12 @@
+diff --git a/internal/ordinal/bitmap.go b/internal/ordinal/bitmap.go
+--- a/internal/ordinal/bitmap.go
++++ b/internal/ordinal/bitmap.go
+@@ -244,7 +244,7 @@
+ 	for key, left := range s.segments {
+ 		bitmap := left.Clone()
+ 		if right := other.segments[key]; right != nil {
+-			bitmap.AndNot(right)
++			bitmap.And(right)
+ 		}
+ 		if !bitmap.IsEmpty() {
+ 			result[key] = bitmap

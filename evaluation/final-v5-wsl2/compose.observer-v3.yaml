@@ -1,0 +1,72 @@
+# Formal measurement override for observer-accounting-v3 (contracts v1.5).
+#
+# Ordinary compose.yaml healthchecks the Gateway against /health/ready every
+# three seconds. That endpoint calls connector.Ping, and Ping performs a full
+# Business PostgreSQL Attestation: one datasource identity read plus, per
+# ExpectedSchema entry, a column attestation, a view-definition attestation and
+# the nested pg_rewrite lookup PostgreSQL performs inside pg_get_viewdef.
+#
+# Under pg_stat_statements.track=all those are counted as gateway_reader
+# statements. A measured sample lasting longer than the healthcheck interval
+# would therefore accumulate an unpredictable number of them inside the observer
+# window, and every derived per-class multiplicity would be wrong by an amount
+# that depends on wall-clock timing.
+#
+# The fix is to stop the *periodic* probe from touching Business PostgreSQL, not
+# to model background noise into GatewayControlPlanV3 and not to disable health
+# monitoring. Readiness is still proven -- explicitly, by the harness, outside
+# the accounting window.
+#
+# This override is for v1.5 qualification and publication deployments only.
+# Ordinary production compose.yaml keeps /health/ready.
+#
+# The formal harness must:
+#   1. start the deployment;
+#   2. poll /health/ready explicitly until it passes;
+#   3. retain a readiness qualification record;
+#   4. only then begin any sample;
+#   5. perform one explicit /health/ready check immediately before observerBefore;
+#   6. take observerBefore after that check;
+#   7. execute the measured operation;
+#   8. take observerAfter;
+#   9. perform a second explicit /health/ready check after observerAfter.
+#
+# Steps 5 and 9 sit outside the SQL accounting window by construction: the
+# window is bounded by observerBefore and observerAfter.
+#
+# The source-built observer rejects a formal v1.5 measurement whose running
+# Gateway container carries any periodic healthcheck command other than the
+# exact /health/live command below, and binds that command into its runtime
+# identity, so this override cannot be silently omitted.
+
+#
+# This overlay also pins the PostgreSQL runtime identity. compose.yaml runs
+# business-postgres and control-postgres on the tag postgres:16-bookworm, which
+# is mutable: the same Compose file yields a different server whenever the tag is
+# republished upstream. Business PostgreSQL is the server the whole observer
+# accounting measures and the one an Attestation footprint is qualified against,
+# so a floating tag makes every qualified measurement unreproducible in
+# principle -- the footprint would name an environment that no longer exists.
+#
+# The digest below is not a new choice. compose.real-pilot.yaml already pins
+# final-v5-direct-postgres to exactly it; the Business and control servers were
+# simply left unpinned. Verified to yield "PostgreSQL 16.14 (Debian
+# 16.14-1.pgdg12+1)", which is the server_version_num 160014 that
+# RequiredMeasurementEnvironment demands, so this fixes reproducibility rather
+# than changing the frozen measurement environment.
+
+services:
+  gateway:
+    healthcheck:
+      # Liveness only. This handler returns 204 without touching the control
+      # store or the data source, so it issues no Business PostgreSQL statement.
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8082/health/live"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  business-postgres:
+    image: postgres@sha256:92620daddcd947f8d5ab5ba66e848702fe443d87fed30c4cea8e389fd78dfc55
+
+  control-postgres:
+    image: postgres@sha256:92620daddcd947f8d5ab5ba66e848702fe443d87fed30c4cea8e389fd78dfc55

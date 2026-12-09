@@ -1,0 +1,193 @@
+{
+  "compose_execution": {
+    "receipt": "evaluation/v5-outcome/compose-receipt.json",
+    "receipt_sha256": "5d8234566804b409448ac65a1772e49db4d06d0bf49363c90c140f09713561e5"
+  },
+  "deterministic_set": {
+    "duplicate_idempotent": true,
+    "members": 10000,
+    "permutation_deterministic": true,
+    "tamper_rejected": true
+  },
+  "implementation_base_commit": "38a2e5d3e60c9d9dbd578c7c94156db1a4be8461",
+  "postgres_committed_graph": {
+    "blocks_loaded": 1,
+    "blocks_reused": 255,
+    "candidate_cardinality": 1,
+    "hashes_loaded": 2,
+    "leaves_changed": 1,
+    "leaves_loaded": 1,
+    "replay_changed_objects": 0,
+    "root_block_count": 256,
+    "root_cardinality": 100000,
+    "transaction_boundary": "commit_then_independent_merge"
+  },
+  "raw_execution": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "./internal/exposure",
+      "./internal/control",
+      "-run",
+      "Test(ValidateCanonicalSQLValueEncodingCoversAdmissibleDomain|ValidateCanonicalSQLValueEncodingSpecialValues|ValidateCanonicalJSONBEncodingRejectsMalformedTrees|PredicateAtomsAcceptCanonicalTimeAndJSONB|CanonicalTimeValidatorMatchesEncoderAtMicrosecondBoundaries|V5SettlementAndSemanticReplayPostgres|OutcomeHashSetV5PostgresLoadsOnlyTouchedBranches|OutcomeHashSetV5SamePrefixMultiChunkBoundaries|NormalizeV5OutcomeFactsValidatesAtomCompositeBinding|OutcomeHashSetV5ExactDifferenceUnionAndReplay|OutcomeHashSetV5DeterministicAndTamperEvident|OrdinalRootFamilyRandomSequencesConserveExactNovelty)$"
+    ],
+    "exit_code": 0,
+    "go_version": "go version go1.25.0 linux/amd64",
+    "packages_passed": 2,
+    "postgres_version": "PostgreSQL 16.14 (Debian 16.14-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+    "raw_log": "evaluation/v5-outcome/raw/go-test.jsonl",
+    "raw_log_sha256": "0491333825e6d8750efcf7d63fe47db4ca17ba4c759ec22c82f5d4975a41326c",
+    "tests_failed": 0,
+    "tests_passed": 12,
+    "tests_skipped": 0
+  },
+  "same_prefix_multichunk": {
+    "chunk_size": 4096,
+    "chunks_before": 3,
+    "contiguous_rechunking": true,
+    "full_rebuild_reference_match": true,
+    "insert_positions": [
+      "first",
+      "middle",
+      "last"
+    ],
+    "members": 8193,
+    "missing_chunk_rejected": true,
+    "prefix16": "4224",
+    "replay_changed_objects": 0
+  },
+  "schema_version": 3,
+  "source_manifest": {
+    "algorithm": "sha256(canonical-json(sorted-path-sha256-list))",
+    "files": [
+      {
+        "path": "config/catalog.yaml",
+        "sha256": "3543c219e634b5bfa1b9683dc26bba340a305ef3f7667eacfc77eec548922275"
+      },
+      {
+        "path": "go.mod",
+        "sha256": "4371e50643a8e7c7c3df96917a1e61ca7babda31ccb146f2cc2e36915405e20d"
+      },
+      {
+        "path": "go.sum",
+        "sha256": "74fab9bab7eb3804d3c845cd07e7b76d1606e423964aee9330f16af928ff7389"
+      },
+      {
+        "path": "internal/control/budget.go",
+        "sha256": "0c12b4a89e5756a2a59aa8619f2414552eb5e5ea8cf1da180a8a38eafad145b8"
+      },
+      {
+        "path": "internal/control/migrations/018_predicate_footprint_v5.sql",
+        "sha256": "3e15bc1891b20be86ae9bbdd3fe38d5c4b86c70c1d5b2e605935e355c04012f8"
+      },
+      {
+        "path": "internal/control/ordinal_exposure_v5.go",
+        "sha256": "a398883df1a1204b18fe07fae1111b38355b35d940bd19598d76292b48085dbd"
+      },
+      {
+        "path": "internal/control/ordinal_materialization_artifact_test.go",
+        "sha256": "802bf7f3babbee2b4f0087888ecfbf810ef68580d1ff3b2f3815bf02fe954a73"
+      },
+      {
+        "path": "internal/control/outcome_hashset_v5.go",
+        "sha256": "c50873b4c2b656de761102d3d34eef3a32166fef4fef9fc87e2344f24ae70500"
+      },
+      {
+        "path": "internal/control/outcome_hashset_v5_test.go",
+        "sha256": "a76d7b2f6e69cdb0d7c48779e71e7b7c8c725a44b79acced8aa20cfd6b56d07c"
+      },
+      {
+        "path": "internal/control/result.go",
+        "sha256": "6eb117213ed703c5ed82d37f87c0369b67b6cd7de51d93da21e2365151029b90"
+      },
+      {
+        "path": "internal/control/result_artifact.go",
+        "sha256": "d70a498a1f66b4d831d52cba562a853edd90d614e411e37852508bff8042f539"
+      },
+      {
+        "path": "internal/control/result_artifact_test.go",
+        "sha256": "c34f262484be8f589eb2a0dfe35210cacbc98f2c401b72a2b4a12484dab063a4"
+      },
+      {
+        "path": "internal/exposure/canonical_validation_test.go",
+        "sha256": "25d390d15df3c59f97e28336e1cf76f75a9e407c25cce0608f79f43e31dfb27a"
+      },
+      {
+        "path": "internal/exposure/fact.go",
+        "sha256": "c023c4ebd1000d494846727b29ee2b270145e84b5ca3ff219c02a18328ba8b41"
+      },
+      {
+        "path": "internal/exposure/outcome_v5_test.go",
+        "sha256": "d69d36c6cf0aab5b6eb2b6c79124ce4810d514bace6e9c4b36bb0a96399b2ec9"
+      },
+      {
+        "path": "internal/gateway/exposure.go",
+        "sha256": "7b6e8d46a02d0ffc9802d77e52ecd986d814ce37a4e5bad4bf44015903dad5c7"
+      },
+      {
+        "path": "internal/gateway/ordinal_derivation_scale_test.go",
+        "sha256": "2ff8c2d823a664d5af00f445eda8d29d3f5e3e5ce5f54919c4f06a81165dbbb4"
+      },
+      {
+        "path": "internal/gateway/query.go",
+        "sha256": "41fdb0e2f99eb6e88c651ab900d7bcd09d58054d04c2bcce039e0df44886f44e"
+      },
+      {
+        "path": "internal/gateway/query_test.go",
+        "sha256": "4e63168a470325929832e2e6d3172b7e482fef953134e1a808b725627fd305d0"
+      },
+      {
+        "path": "internal/gateway/result_artifact.go",
+        "sha256": "52ba9ec9ebbf3264d43659306358b8742b1c687bd17ed0f88d7e512397690e0b"
+      },
+      {
+        "path": "internal/gateway/result_artifact_test.go",
+        "sha256": "349446ed975d41fc7b9bca0285f0fb73d6853580302027f79e818e9d4a65a385"
+      },
+      {
+        "path": "internal/gateway/service.go",
+        "sha256": "348ef5d855b485387fe57025de9d9aca203470486f6da8e82d41a72dc13f8a7e"
+      },
+      {
+        "path": "internal/queryplan/normalform.go",
+        "sha256": "762c013bd57351113344e6f532d7eb227ec1ec965f5f9ae68d65b668e4f50f4d"
+      },
+      {
+        "path": "internal/queryplan/predicate_footprint.go",
+        "sha256": "4c3f85cb1fd24ccd4de0ad0ade663483756e69bb4a693793ed9e3c2c9cea0926"
+      },
+      {
+        "path": "internal/queryreceipt/queryreceipt.go",
+        "sha256": "e90330ba79a1481cdfc72c74fff6e128bcc48fb5e57c583de23da45768f9edaf"
+      },
+      {
+        "path": "internal/queryreceipt/queryreceipt_test.go",
+        "sha256": "aad1aef155429167a7a05a118a7cfb7a47bc1a64b16e8c91c9f5fbf7fc7b58e4"
+      },
+      {
+        "path": "internal/resultartifact/artifact.go",
+        "sha256": "b79605445f565eaabe4d7d8d1d6e06941e9642dad1baff56821876ec088e50cb"
+      },
+      {
+        "path": "internal/resultartifact/s3_live_test.go",
+        "sha256": "70c57e37f3cd02b996a9ae30fd5d062dbb331893cc0a318aadc396cd333667d1"
+      },
+      {
+        "path": "internal/snapshotbundle/scale_test.go",
+        "sha256": "97e1884ddd9de2c96cd553642a3fa311668a1046a6e34f8d7543d1f5deec890e"
+      },
+      {
+        "path": "scripts/integration-test.sh",
+        "sha256": "1239dcad4fb4204035fa8293941f48882ca5b56ccb76402b125b1f5ac2cd4598"
+      },
+      {
+        "path": "scripts/record-compose-e2e.sh",
+        "sha256": "dbb5dfd5839feec55f102c4f02d2ff069e0312d99abd99812620dfd02ff87ffd"
+      }
+    ],
+    "sha256": "ea42d06486c482d71b581eceefdf25e324b0601a17ce40f6a4b4c50fb8a64170"
+  },
+  "submission_commit": "38a2e5d3e60c9d9dbd578c7c94156db1a4be8461"
+}

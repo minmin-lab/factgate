@@ -1,0 +1,1509 @@
+\IfFileExists{IEEEtran.cls}{%
+  \documentclass[10pt,journal,compsoc]{IEEEtran}
+}{%
+  \documentclass[10pt,twocolumn]{article}
+}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.geometric,shapes.symbols}
+\pgfplotsset{compat=1.18}
+\usepackage[expansion=false]{microtype}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\providecommand{\IEEEPARstart}[2]{#1#2}
+\makeatletter
+\@ifundefined{IEEEkeywords}{%
+  \newenvironment{IEEEkeywords}{\par\small\noindent\textbf{Index Terms---}}{\par}
+}{}
+\makeatother
+
+\newcommand{\systemname}{FactGate}
+\newcommand{\system}{FactGate\xspace}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\release}{\mathsf{release}}
+\newcommand{\facts}{\mathcal{F}}
+\newcommand{\accounted}{\mathcal{K}}
+\newcommand{\effect}{\mathcal{E}}
+\newcommand{\rieffect}{\mathcal{E}^{ri}}
+\newcommand{\lbag}{\{\!\{}
+\newcommand{\rbag}{\}\!\}}
+\newcommand{\llbracket}{[\![}
+\newcommand{\rrbracket}{]\!]}
+\newtheorem{definition}{Definition}
+\newtheorem{property}{Property}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+
+\input{generated/evidence.tex}
+\input{generated/p10.tex}
+\input{generated/kb.tex}
+% Internal evidence macro names preserve artifact compatibility and are not
+% exposed as system module versions in the paper.
+\newcommand{\RQFourVFourDependencyFacts}{\RQFourVFourInfluenceFacts}
+
+\title{\systemname: A Task-Scoped Data Gateway for AI Agents with
+Cumulative Exposure Accounting}
+
+\author{Minmin~Wu%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem M.~Wu is with China Telecom Global Limited.\protect\\
+E-mail: \mbox{wuminmin@chinatelecomglobal.com}.}}
+\date{}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+\maketitle
+
+\begin{abstract}
+Per-query authorization does not compose across an adaptive agent's pages,
+retries, rewrites, and delegated subtasks, and row or query counters are
+order-dependent. \system is a release layer for immutable published data
+products, reporting relations and document collections alike, that turns one
+approved task into a cumulative contract: three
+set-valued budgets over declared identities (result, positive-output
+dependency, and outcome facts) shared by the root task and descendants.
+Exact set novelty against the root-family ledger is settled atomically on one
+PostgreSQL snapshot before any result becomes retrievable. The guarantee is bounded
+\emph{release}: within one root family and publication epoch, at most
+the approved number of distinct declared facts of each kind becomes
+available, whatever the admitted sequence; inference from answered or refused
+predicates is not bounded. Accounting is exact under declared rules over
+a closed fragment (connected
+equijoins, grouping, bounded unions, nested Views, derived-cell arithmetic)
+that admits \HeldoutLowerablePct\% of \HeldoutQueries{} held-out LLM-written
+statements (\AgentWorkloadLowerablePct\% of
+a development set adapted during construction). Ordinals, bitmaps, and a
+Merkle-radix set keep novelty exact at $10^7$ facts. A
+single-host campaign (\FinalVFivePublicationMeasuredSamples{} samples)
+charges every scripted decomposition once, keeps an adaptive trace within
+its budgets, and costs
+\FinalVFivePublicationOverheadMin{}--\FinalVFivePublicationOverheadMax{}$\times$
+a direct query; settlement takes a median
+\FinalVFivePublicationScaleSettleMillionMS{}~ms against a million-fact
+history at zero overlap. Because the contract is stated over Fact sets, not
+SQL, the same gateway governs exact vector and keyword retrieval over a
+published document collection: on fresh deployments both return the hit
+sets of direct execution and every scripted extraction stops at its budget.
+\end{abstract}
+
+\begin{IEEEkeywords}
+data exposure, query auditing, provenance, adaptive workloads, cumulative
+budget, dependency footprint, outcome accounting
+\end{IEEEkeywords}
+
+\section{Introduction}
+\label{sec:introduction}
+
+\IEEEPARstart{D}{atabase} authorization asks, ``Can this query execute?''
+An adaptive agent adds, ``How much policy-defined exposure has this task
+acquired?'' Within one approved task, an agent may split projections,
+overlap pages, retry, rewrite, and delegate (each child grant
+human-approved) while individual queries remain legal. Per-query
+authorization and row limits do not state the root family's distinct
+cumulative exposure. \system accounts that contract-defined quantity, not the
+agent's knowledge. Data-flow control (DFC) asks whether a SQL flow is
+allowed \cite{summers2026dataflow,summers2026passant}; given
+authorization and any DFC check, \system asks whether the next allowed execution
+fits the root's cumulative contract.
+
+Query count ignores answer size, row count makes a one-row aggregate over
+millions of source rows look cheap, and bytes depend on encoding. Query
+pricing develops anti-arbitrage objectives
+\cite{koutris2012query,deep2017qirana,peng2025aria} and provenance explains
+where results came from \cite{green2007provenance,amsterdamer2011aggregate};
+\system asks how human authorization can create a stateful release
+budget conserved across adaptive querying and delegation. Enterprise
+operational analytics commonly serves scheduled ETL outputs rather than
+OLTP primaries, so \system compiles each completed cut into an immutable
+publication and bounds the governed release of declared facts within one
+reporting epoch, not freshness over a changing database.
+
+Large enterprises operate warehouses, reporting marts, document
+repositories and knowledge bases, Data Catalogs, identity directories, and
+approval workflows, but none turns one approved purpose into an enforceable
+contract across an agent's queries, retries, pages, and delegated subtasks;
+an agent allowed to search one department's policy library can copy much of
+it through individually legitimate searches. Marketplace-integrated agents close the discovery-and-request half of this
+gap (Data Product MCP
+\cite{tonnarelli2026dataproductmcp,dietz2025automating,bitol2025odcs}), but
+after approval, per-query checks still do not state how much
+governed data the task has released. \system starts at that boundary
+as a brownfield-compatible egress layer at the governed serving tier.
+The reporting pipeline supplies immutable publications, the Catalog
+supplies Products and attested keys, and identity/workflow
+systems supply subject, purpose, and approval. \system compiles these into a
+signed task contract at the database boundary and never exposes the raw lake
+to the agent.
+
+\system budgets the root task in three set-valued dimensions. \emph{Accounted
+result exposure} identifies selected result values (wire label \emph{release});
+accounting can precede availability. The \emph{positive-output dependency
+footprint} identifies the base facts the declared rules read---neither minimal
+causes nor all physical reads---so a one-cell
+aggregate can expose large input. \emph{Query outcome} combines canonical
+predicate atoms with one normalized query/result composite. Existing members
+add no novelty: related thresholds reuse shared atoms but charge different
+literals/composites; exact replay is free.
+
+The system follows a withhold-before-settlement discipline
+(\code{reserve -> replay lookup / execute+stream -> derive -> settle -> publish};
+Fig.~\ref{fig:architecture-settlement}). The visible query and ordinal
+companion share one frozen PostgreSQL snapshot and remain withheld while one
+Control transaction computes exact set novelty, checks all limits, advances
+the root head, and commits audit, receipt, and a PENDING intent. A recoverable
+object-store step then promotes the staged object, and a second transaction
+records AVAILABLE/CONSUMED.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm,
+    inner xsep=3pt, fill=blue!5},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=.25,
+    align=center, minimum height=9mm, minimum width=16mm, fill=green!7},
+  txnbox/.style={draw, rounded corners=1.5pt, align=center, minimum width=18mm,
+    minimum height=6mm, inner xsep=2pt, fill=blue!5},
+  decision/.style={draw, diamond, aspect=2.0, align=center, inner sep=1.5pt,
+    fill=yellow!12},
+  arrow/.style={-{Latex[length=2mm]}, semithick},
+  exchange/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, semithick},
+  return/.style={-{Latex[length=2mm]}, semithick, dashed}
+]
+% (a) Offline publication
+\node[font=\footnotesize\bfseries] at (2.6,4.3) {(a) Offline immutable publication};
+\node[box] (snapshot) at (1.2,2.8) {frozen business\\snapshot + Catalog};
+\node[box, minimum width=20mm] (compiler) at (1.2,1.6)
+  {Snapshot Index\\Compiler};
+\node[box, fill=green!7, minimum width=22mm] (sidecar) at (4.0,2.8)
+  {PG sidecar\\entity $\to$ handle};
+\node[box, fill=green!7, minimum width=22mm] (dictionary) at (1.2,.45)
+  {FactID $\leftrightarrow$ ordinal\\hot hash / cold payload};
+\node[box, fill=green!10, minimum width=22mm] (manifest) at (4.0,1.6)
+  {Catalog publication\\binds all digests};
+\draw[arrow] (snapshot) -- (compiler);
+\draw[arrow] (compiler) -- (sidecar);
+\draw[arrow] (compiler) -- (dictionary);
+\draw[arrow] (dictionary) -- (manifest);
+\draw[arrow] (sidecar) -- (manifest);
+
+
+% (b) Online path
+\node[font=\footnotesize\bfseries] at (12.5,4.3) {(b) Online exact set settlement};
+\node[box, fill=red!5, minimum width=14mm] (client) at (7.35,2.65) {Agent\\plan / result};
+\node[decision] (cache) at (10.4,2.65) {authorize +\\semantic cache};
+\node[txnbox, minimum width=26mm] (execute) at (13.65,2.65)
+  {visible SQL + streamed\\ordinal companion};
+\node[txnbox, minimum width=23mm] (derive) at (17.05,2.65)
+  {bitmap + atom/\\composite effect};
+\node[txnbox, minimum width=25mm] (cached) at (13.65,1.55)
+  {committed observation\\reference};
+\node[txnbox, minimum width=21mm] (novelty) at (17.05,1.45)
+  {exact novelty\\+ union};
+\node[txnbox, minimum width=21mm] (cas) at (15.6,.45)
+  {three-ledger\\root-head CAS};
+\node[txnbox, fill=green!10, minimum width=26mm] (commit) at (12.45,.45)
+  {commit ledgers/audit/receipt\\+ PENDING intent};
+\node[box, fill=blue!7, minimum width=25mm] (promote) at (7.35,.45)
+  {promote + verify\\AVAILABLE/CONSUMED};
+% one snapshot: the publication feeds the online visible query
+\draw[arrow] (manifest.east) -- (5.4,1.6) -- (5.4,3.5) -- (13.65,3.5) -- (execute.north);
+\node[font=\scriptsize, above] at (8.15,3.5) {one snapshot};
+\coordinate (snapcorner) at (7.0,3.9);
+\draw[arrow] (client) -- node[above, font=\scriptsize]{submit} (cache);
+\draw[return] (cache.south west) |- node[pos=.7, below, font=\scriptsize]{refuse} ([xshift=4mm,yshift=-4.5mm]client.south) -- ([xshift=4mm]client.south);
+\draw[arrow] (cache) -- node[above, pos=.25]{miss} (execute);
+\draw[arrow] (cache) |- node[near start,left]{hit} (cached);
+\draw[arrow] (execute) -- (derive);
+\draw[arrow] (derive) -- (novelty);
+\draw[arrow] (cached) -- (novelty);
+\draw[arrow] (novelty.south) |- (cas.east);
+\draw[arrow] (cas) -- (commit);
+\draw[arrow] (commit) -- (promote);
+\draw[return] (promote.north) -- node[pos=.3, left, font=\scriptsize]{result\_id} (promote.north |- client.south);
+\node[draw, dashed, rounded corners, inner sep=2mm,
+  fit=(cache)(execute)(cached)(derive)(novelty)(cas)(commit)(promote)(snapcorner),
+  label={[font=\footnotesize]below:trusted enforcement boundary}] {};
+\end{tikzpicture}
+}
+\caption{(a) Offline publication fixes ordinals and the Merkle-radix Outcome
+set; (b) online exact settlement, promotion, and replay.}
+\label{fig:architecture-settlement}
+\end{figure*}
+
+Beneath the accounting sits a task-scoped authorization substrate: a control
+plane that turns an approved task into a signed, budgeted, auditable database
+session with safe views, row scope, denied fields, operation limits,
+per-session counters, and receipts. Everything that makes the budget a set
+rather than a counter is this article's contribution. It is organized
+around three difficulties: deriving an admitted query's fact sets exactly (1--2);
+deciding which rewrites preserve identity and which create a new Outcome
+(3); and keeping retrievable results tied to settled facts under
+concurrency, failure, replay, and delegation (3--5). The six
+implementation-backed contributions are:
+
+(1) A typed FactID semantics for accounted Result, positive-output
+Dependency, and canonical-atom/composite Outcome sets in a restricted
+algebra. (2) A same-snapshot ordinal companion for a closed reporting
+fragment. The fragment covers one-Product and connected equijoin queries
+(two- and three-source joins evaluated end to end; up to 16 roles admitted
+by the compiler), two-branch
+union, grouping with HAVING and the admitted aggregates (COUNT, COUNT
+DISTINCT, SUM, MIN, MAX, exact AVG), and single-Product exact
+$\{+,-,\times\}$ projections settled as derived cells; bounded
+nested Views flatten into it. It has no scalar functions, division, OR,
+subqueries, or outer joins (Section~\ref{sec:limits} measures the
+consequence). (3) Profile-relative novelty and atomic three-budget
+settlement per root family and publication epoch. Novelty is exact by the
+declared rules and verified as consistent with our reference implementation;
+it is refined by immutable ordinal dictionaries, compressed bitmaps, and an
+exact Merkle-radix Outcome set. Settlement precedes \code{AVAILABLE},
+semantic replay has zero novelty, and a rejection leaks a threshold bit
+bounded by the request budget. (4) Signed, monotonic delegation whose
+descendants share one root-family ledger, so fan-out cannot multiply
+release capacity, while per-task request budgets multiply refusal capacity
+by the approved tree size. (5) Algebraic
+propositions, a normal-form soundness theorem, an abstract settlement-safety
+property sanity-checked by two-fact TLA+ models, and executable
+Go/PostgreSQL differential, generated-plan, and fault-injection evidence.
+(6) The same machinery for exact retrieval over published document
+collections: a chunk's visible cells are Facts, exact nearest-neighbour and
+keyword retrieval are prepared operations behind the same sealed boundary, and an eligibility
+envelope precedes approval; a formal evaluation finds gateway hit sets equal
+to direct retrieval and extraction bounded by the budget
+(Section~\ref{sec:knowledge}).
+
+\section{Context and Related Work}
+\label{sec:related}
+
+\subsection{Closest System Families}
+
+The supplement tabulates each family's object, horizon, subject, and
+enforcement/release coupling.
+
+\textbf{History, pricing, and provenance.} Auditing reconstructs access or
+determines whether a history fixes forbidden data; simulatable auditing
+also protects denial
+\cite{agrawal2004hippocratic,motwani2008auditing,kenthapadi2005simulatable}.
+Query pricing studies determinacy, history, and information gain
+\cite{koutris2012query,deep2017qirana,peng2025aria}, and DP accounting and answer
+reuse bound $\epsilon$ \cite{dwork2014foundations,mazmudar2022cachedp}.
+DProvDB \cite{zhang2023dprovdb} is the closest shape---a persistent
+per-analyst cumulative budget---but meters DP loss over noised views, not
+an exact declared-identity set (reproduced side-by-side: supplement).
+Statistical-database inference control studied trackers, query-set overlap,
+and cumulative auditing
+\cite{dobkin1979secure,denning1980tracker,nabar2006robustness};
+\system's Dependency ledger is a provenance-derived engineering of that
+lineage: it bounds settled predicates, not inference, and its budget is a
+set of declared facts where PINQ's is $\epsilon$ \cite{mcsherry2009pinq}. Zero-novelty replay is the
+syntactic analogue of history-aware pricing, and
+Theorem~\ref{thm:nf-soundness} covers rules R1--R6 only, weaker than
+arbitrage-freedom. Why/where/how provenance
+\cite{buneman2001why,green2007provenance,cheney2009provenance,amsterdamer2011aggregate}
+and the GProM/ProvSQL capture mechanisms
+\cite{arab2018gprom,senellart2018provsql,sen2026provsql} explain derivations;
+\system adds no provenance algebra but settles cumulative novelty of typed
+effects before release.
+
+\textbf{Data-flow policy enforcement.} FlowGuard and DFC/Passant are the
+closest comparators \cite{summers2026dataflow,summers2026passant}.
+Passant enforces optimizer-invariant aggregate predicates over each output
+tuple's provenance monomials (flow shapes \system does not subsume);
+trajectory policy is its future work. \system differs in temporal unit: DFC asks whether a flow is
+allowed, \system whether another allowed flow fits the cumulative contract
+across queries, retries, pages, rewrites, and descendants (composition not
+evaluated; Passant artifact replay: supplement).
+
+\textbf{Authorization, delegation, and agent controls.} Task-based and
+purpose-based authorization scope rights to an activity or a declared purpose
+\cite{thomas1997tbac,byun2008purpose}, and attenuation-only delegation is the
+macaroon model \cite{birgisson2014macaroons}. Query-rewriting fine-grained
+control \cite{rizvi2004extending} is the per-query comparator for the closed
+fragment; usage/history control, RLS/VPD, ABAC, and query-policy systems
+establish ongoing authority, quotas, and rows
+\cite{park2004ucon,abadi2003history,li2003delegation,postgres16rls,mehta2017qapla,zhang2022blockaid}. MCP authorization
+and delegation scope capability invocation
+\cite{mcp2025spec,south2025delegation}. AgentDojo evaluates
+model behavior under prompt injection \cite{debenedetti2024agentdojo} and
+SafeNLIDB inference risk on the model side \cite{liu2026safenlidb}.
+Provenance-based access control \cite{park2012pbac} and CaMeL's tool-layer
+capabilities \cite{debenedetti2025camel} decide admission, not cumulative
+release, and GAAP's persistent cross-tool flow state \cite{stanley2026gaap}
+spans steps and services outside \system's scope. \system assumes the authorization boundary, settles every descendant
+against one root ledger, treats the agent and its SQL as untrusted, and
+claims neither result sanitization, flow tracking, nor inference safety.
+
+
+\textbf{Agent retrieval and cumulative accounting.} Permission-aware
+retrieval for enterprise copilots filters each request by the subject's
+document permissions \cite{bhatt2025participant}, tool-boundary
+enforcement narrows each call and leaves aggregate policies out of scope
+\cite{obpe2026}, and individually authorized retrievals suffice to
+reconstruct a corpus \cite{wang2025ikea,he2025secret}. OCELOT
+\cite{xie2026ocelot} budgets an adversary's belief improvement along one
+trajectory in calibrated min-entropy units, charging each release by
+operator, field, and sink class rather than by the ledger's prior content;
+\system budgets distinct declared identities under a human-approved
+contract, charges repeated and split releases once, and settles without
+any model judgment.
+
+\section{Exposure Model}
+\label{sec:model}
+
+\textbf{Adversary and goal.} The agent, its plans, retries, pages, rewrites,
+and delegated calls are untrusted and may be adaptive. The security goal is
+bounded governed release: within one approved root family on one publication
+epoch, no more than $B_X$ distinct FactIDs of each kind become
+\code{AVAILABLE}, whatever sequence of admitted queries the agent issues.
+Four extraction patterns motivate the three budgets, three of them
+exercised by the evaluation. Page-by-page sweeps are bounded by $B_R$
+(Section~\ref{sec:calibration}); aggregates that read far more base facts
+than a purpose warrants by $B_D$ (the adaptive trace); delegation fan-out
+by the shared root ledger (the delegated child's refusal). Probe ladders
+are bounded by $B_O$ in count but not in recovery: under the default
+$B_O=128$ a binary search recovers a 64-bit cell in 64 settled probes, and
+$B_Q$ adds 128 refusal bits per task. An executed adversary study realizes
+the bound live (retained pilot, supplement): recovery is capped at
+$\lfloor B_O/2\rfloor$ bits under owner-derived tiers
+(\FinalVFiveAdversaryOwnerBits{}/\FinalVFiveAdversaryTightenedBits{}
+bits), exact recovery occurs only under a loosened grant, and greedy
+extraction stops exactly at $B_D$. Four
+boundaries hold at this goal: it counts declared identities, not inference;
+page order is order-only in the Catalog tie-break keys alone (the
+\code{ORDER BY} rule below); fresh per-root, per-epoch capacity bounds
+cross-day release by the approval workflow, not by \system; and the settlement
+decision is two data-dependent counter channels. The first is rejection: a
+rejected attempt is a chosen membership question over unaccounted facts
+answered by one bit. It is charged against $B_Q$
+only and never $B_O$, so rejection capacity is $\sum B_Q$ over the approved
+task tree, not $B_X$ (Section~\ref{sec:online}): under the default route
+($B_O{=}B_Q{=}128$) a $k$-task tree can settle 128 distinct predicates in
+total but take $128k$ refusals. The second is the settled response, which
+returns the per-dimension charge and the ledger's used and limit counters
+(\code{exposure}, \code{exposure_budget}). Each of at most $B_O$
+successful novel queries thus reveals $|\Delta_X|$, up to $3\lceil\log_2
+B_X\rceil$ bits of query-set-overlap information across the three
+dimensions. A third, timing channel exists because execution precedes
+settlement, so a refused query's latency can depend on the footprint it did
+not release. Execution costs \FinalVFiveSubphaseMicrosPerFactSTwoSFTen{}--\FinalVFiveSubphaseMicrosPerFactSSixHundredKByteSixteen{}~$\mu$s
+per Dependency Fact in the sub-phase pilot; retained refusals with full
+footprints of \TimingFullMin{}--\TimingFullMax{} Facts neither establish nor
+exclude the dependence against \TimingPooledSDMS{}~ms noise, so the channel
+is unquantified and outside the guarantee (supplement).
+Proposition~\ref{prop:probing-bound} bounds the response payload only.
+Returning only the
+remaining budget would be a planning convenience, not a smaller channel
+(remaining equals prior remaining minus charge). The model
+trusts identity, attribute, and approval assertions; Catalog and
+Exposure-Profile authors and the immutable publication pipeline; PostgreSQL
+execution and snapshot semantics; enforcement and Control services; key
+management; and object-store access control.
+
+\subsection{Publication Epochs and Task Binding}
+
+\system's upstream boundary is a completed reporting synchronization, not a
+mutable transactional database.
+
+\begin{definition}[Publication epoch]
+A publication epoch $P_e$ binds a datasource, its schema, the snapshot
+bundle mapping every stable role to its immutable reporting publication,
+the Catalog, and the ordinal dictionaries (descriptor and digest $h_e$ in
+the supplement). The signed Catalog SHA transitively commits them. The
+upstream synchronization cutoff is a trusted ETL premise, and a new
+synchronization creates $P_{e+1}$ rather than mutating $P_e$.
+\end{definition}
+
+A deployment alias such as \code{latest publication} resolves to a concrete
+Catalog digest at approval time, never at query time (a draft that must
+follow a rollover is reissued). Let $\mathsf Q(T)$ contain every query issued by an approved root
+$T$ or any delegated descendant. Then $\operatorname{publication}(T)=P_e$
+and $\operatorname{publication}(q)=P_e$ for every $q\in\mathsf Q(T)$.
+The Catalog transitively binds the grant and FactID environment to that
+epoch. Ledger state, replay metadata, evidence, audits, and receipts carry
+the same bindings; execution, settlement, and replay fail closed if
+they differ, so an active root cannot switch publications.
+
+\subsection{Facts and Task State}
+
+\begin{definition}[Approved task]
+\label{def:task}
+An approved root task is the immutable authorization boundary
+$T=(P,S,B,C)$ with ceilings $B=(B_R,B_D,B_O)$.
+Here $P$ is the signed policy grant over the principal, data products,
+fields, and scopes, and $S$ is the immutable publication/snapshot binding of
+the epoch above. $B$ gives the release, positive-output
+dependency-footprint, and query-outcome ceilings together with the request
+budget $B_Q$, the maximum number of settled or rejected attempts; a
+rejection consumes one unit plus its admission-reserved rows and database
+time and charges no exposure set. Finally, $C$ is the signed set of
+semantic and execution constraints and row/time guards.  In particular, $C$ binds the effect
+profile and closed QueryPlan language, type/collation versions, semantic-View
+contracts, delegation rules, replay identity, and result handling.  The
+monotone accounted ledger $K(T)$ is mutable protocol state and is deliberately
+\emph{not} a component of the approved tuple.
+\end{definition}
+
+The release/dependency algebra treats a FactID as a semantic object (its
+SHA-256 is only a database index); its semantic environment is
+$\Pi=\langle pg,\mathcal T,UTC,\mathcal C,D,h_C\rangle$: a PostgreSQL major
+version, admitted type domain, timezone, exact deterministic collation
+name/version map, immutable snapshot map, and catalog/lineage digest.  A
+judgment is defined only for an \emph{admissible} $\Pi$: source schemas and
+entity keys are attested, every collatable field has a deterministic collation,
+and volatile expressions are absent.  Let $\varpi$ be the versioned
+exposure-profile identifier (Section~\ref{sec:clearance-profile}), $\nu$ a
+catalog-owned source namespace (not a view alias), $s$ an immutable snapshot,
+$e$ a canonical stable entity key, $a$ a role-qualified field ID, $\tau\in\mathcal T$, and
+$C_\tau(v)$ its typed canonical value.  Base identities are
+$f_{row}=\langle\varpi,\nu,s,e\rangle$ and
+$f_{cell}=\langle\varpi,\nu,s,e,a,\tau,C_\tau(v)\rangle$. A derived identity is
+$f_d=\langle\varpi,\mathcal B,k_o,N_\varpi(x),\tau,C_\tau(v),CW(W)\rangle$.
+Here $\mathcal B=\operatorname{sort}\{(\nu,s)\}$ is the relation's snapshot
+bundle, $k_o$ is the canonical output-row entity key, $N_\varpi(x)$ erases aliases
+and normalizes the supported expression, and
+$W:\facts_{base}\rightharpoonup\mathbb N^+$
+is a finite-support witness multiset (empty support allowed). The
+product identity is the namespace projection of $\mathcal B$, not a
+caller-supplied name. $CW(W)$ length-prefixes the sorted
+$(\operatorname{FactHash}(f),W(f))$ pairs. The durable key is
+$\mathrm{SHA256}(d_R\|\operatorname{Canon}(f))$ under the release/dependency
+separator $d_R$; Control PostgreSQL stores $\operatorname{Canon}(f)$
+and aborts on a same-hash, different-payload row. Outcome facts use
+disjoint tagged kinds under separator $d_O$.
+
+Let $N(q)$ be the accepted query normal form, $h_N$ its SHA-256, $m$ the
+visible row count, $h_y$ the canonical result-observation commitment, and
+$h_c$ the predicate-context commitment to the approved Catalog, immutable
+publication/lineage, stable roles, and resolved expressions. Atomization
+normalizes each accepted literal occurrence by PostgreSQL type, collation
+name/version, operator, and canonical literal value. After exact
+deduplication, each semantic atom is
+$a_i=\langle k_a,\varpi,h_c,p,r,f,e,\tau,\kappa,op,v\rangle$ with
+$k_a=\code{PREDICATE_ATOM}$, $p,r,f,e$ the semantic Product, stable role,
+public FieldID, and resolved-expression digest, and $\tau,\kappa,op,v$ the
+type, collation, operator, and canonical literal; $A(q)$ is the atom set
+$\operatorname{Atomize}(q)$ yields. For any outcome Fact $f$, its physical key is
+$\operatorname{FactHash}_O(f)=H(d_O\|\operatorname{Canon}(f))$.
+Let $h_A$ commit the sorted $\operatorname{FactHash}_O$ values of $A(q)$ and
+$k_c=\code{COMPOSITE_OUTCOME}$. \system creates one semantic composite object
+$c_q=\langle k_c,\varpi,\operatorname{profile}(N),h_N,h_y,m,h_c,h_A,|A(q)|\rangle$;
+the query's Outcome Facts are $\facts_O(q)=A(q)\cup\{c_q\}$ and $M_O(q)$
+is the set of their $\operatorname{FactHash}_O$ values.
+Repeated literals and supported rewrites thus reuse atom identities. The
+composite commits to the normalized query, exact result observation,
+and complete atom set, so every distinct successful query (every page
+included) adds one composite, and $B_O$ also caps distinct successful
+queries. The Merkle-radix set stores $M_O(q)$; empty results and scalar
+zero stay explicit, and the signed grant bounds literal occurrences, unique
+atoms, and payloads before settlement.
+
+\begin{proposition}[Fact identity well-definedness]
+\label{thm:fact-identity}
+For every value in the supported PostgreSQL type domain, canonical encoding
+is deterministic and injective over the typed semantic payload (that is, over
+PostgreSQL semantic-value equivalence, not raw float NaN bit patterns; proof
+in the supplement).
+\end{proposition}
+
+\begin{definition}[Exposure effect]
+For query $q$ over snapshot $D_s$, the exposure effect
+$\effect(q,D_s)=\langle \facts_R,\facts_D,\facts_O\rangle$ contains accounted
+result facts (retaining the wire label \code{release})
+$\facts_R$ and positive-output dependency-footprint facts $\facts_D$ under a
+versioned profile $\varpi$.  The latter are the base facts the inductive rules
+below select for successfully derived output rows and cells; the admitted language
+requires every \code{ORDER BY} column to be selected, so only the Catalog
+tie-break suffix of Page is order-only and outside this profile.
+$\facts_O=A(q)\cup\{c_q\}$ contains the predicate footprint and composite
+query/result identity defined above.
+\end{definition}
+
+\emph{Example (charged by the operator rules of Section~\ref{sec:effect-extraction}).} Over a five-row Product with fields $(id,dept,amt)$, the
+query $\pi_{id,amt}\sigma_{dept='S'}$ selects rows $r_1$--$r_3$. It charges
+$6$ Result cells, $12$ Dependency facts (each selected row's row fact, its
+$dept$ cell read by the predicate, and its two visible cells), and $2$
+Outcome facts (the atom $dept{=}\text{'S'}$ and the composite). Splitting it
+into $\pi_{id}$ and $\pi_{amt}$ charges $0/0/2$ (two new composites, the same
+atom); a page returning $r_2,r_3$ charges $0/0/1$; adding $amt>5$ charges
+one new atom and one composite and no new base facts; an exact replay by the
+root or by a delegated child charges $0/0/0$.
+
+For a successful $q$, settlement commits the complete candidate Result set
+before the later, recoverable publication, so
+$F_R^{\mathrm{available}}(q)\subseteq F_R^{\mathrm{accounted}}(q)
+=F_R^{\mathrm{candidate}}(q)$; download is untracked, so accounting only
+upper-bounds observation.
+
+\begin{definition}[Task-scoped cumulative exposure]
+\label{def:task-exposure}
+Let $Q=\langle q_1,\ldots,q_n\rangle$ be a finite query-attempt history for a
+root and its descendants, and let $Q^+\subseteq Q$ contain exactly the queries
+that successfully settle under $T$. For $X\in\{R,D,O\}$,
+$\facts_X(q,S)$ abbreviates $\facts_X(q,D_s)$ for the snapshot $D_s$ and
+profile that $S$ and $C$ transitively bind; the two spellings denote one set.
+The task exposure is
+\begin{equation}
+ \begin{aligned}
+ E(T,Q)&=\langle E_R(T,Q),E_D(T,Q),E_O(T,Q)\rangle,\\
+ E_R(T,Q)&=\bigcup_{q\in Q^+}\facts_R(q,S),\\
+ E_D(T,Q)&=\bigcup_{q\in Q^+}\facts_D(q,S),\\
+ E_O(T,Q)&=\bigcup_{q\in Q^+}\facts_O(q,S).
+ \end{aligned}
+ \label{eq:task-exposure}
+\end{equation}
+The components are accounted result exposure (wire label
+\code{release}), positive-output dependency
+footprint, and query-outcome exposure. Failed or rejected attempts contribute
+no set because \system commits none of their effects; the
+rejection bit is not accounted here. We write the singleton history as
+$E(T,q)$.
+\end{definition}
+
+For every root task, the ledger service separately stores previously accounted
+sets $K(T)=\accounted_T=\langle\accounted_T^R,\accounted_T^D,
+\accounted_T^O\rangle$ and the approved limits
+$B=\langle B_R,B_D,B_O\rangle$. Settlement computes
+
+\begin{align}
+ \Delta_T^R(q) &= \facts_R(q,D_s)\setminus\accounted_T^R,\\
+ \Delta_T^D(q) &= \facts_D(q,D_s)\setminus\accounted_T^D,\\
+ \Delta_T^O(q) &= \facts_O(q,D_s)\setminus\accounted_T^O.
+ \label{eq:delta}
+\end{align}
+
+\system measures cardinality independently in each dimension. A query may settle
+only if
+$|\accounted_T^R|+|\Delta_T^R|\leq B_R$ and
+$|\accounted_T^D|+|\Delta_T^D|\leq B_D$ and
+$|\accounted_T^O|+|\Delta_T^O|\leq B_O$.
+
+\subsection{Exposure Profiles as Clearance Manifests}
+\label{sec:clearance-profile}
+
+\begin{definition}[Profile-relative clearance exactness]
+\label{def:profile-relative-exactness}
+For an approved $T=(P,S,B,C)$, $C$ binds one versioned Exposure Profile $\varpi$.
+For any admissible $\Pi$ and successful query in the closed language, write
+$\facts_X^\varpi(q)$ for the existing component $\facts_X(q,S)$ with its profile
+binding made explicit. \system exactly computes the canonical Result, Dependency,
+and Outcome sets $\facts_R^\varpi(q),\facts_D^\varpi(q),\facts_O^\varpi(q)$ and their
+componentwise novelty
+\[
+ \Delta_T^X(q)=\facts_X^\varpi(q)\setminus\accounted_T^X,
+ \qquad X\in\{R,D,O\}.
+\]
+This definition fixes the scope of the word \emph{exact}: governance
+accounting exactness under the signed contract and closed semantics,
+asserting nothing beyond the results that follow, and established
+empirically only as consistency with our reference implementations
+(Section~\ref{sec:evaluation}). FactIDs are accounting identities, not
+estimates of information content, knowledge, or privacy loss; \system prevents
+unaccounted governed release under a task-bound, versioned profile.
+\end{definition}
+\emph{Example (cont.).} Under budgets $B_R/B_D/B_O=6/12/7$ the five-row
+episode of Section~\ref{sec:model} ends with ledger totals $(6,12,7)$; a
+next query $\sigma_{dept='T'}$ needs new base and Outcome facts, so its
+$\Delta_T$ no longer fits, and it is refused uncharged---the ledger still
+reads $(6,12,7)$.
+Exactness rests on four accounting obligations, proved for the closed
+language in the supplement (O1--O4). (O1) Every selected cell of a successful result
+has its materialized identity in $\facts_R$. (O2) $\facts_D^\varpi$ is exactly
+the declared inductive footprint (retained predicate fields, join keys, group
+keys, complete aggregate arguments), excluding rejected rows and non-output
+pages. (O3) The listed rewrites, splits, page partitions, overlaps,
+retries, join support, and delegation cannot reduce cumulative charge.
+(O4) Each success creates one composite and its atoms, exact replay reuses
+them, and a rejected attempt creates none, charged only to $B_Q$.
+
+Six obligations separate the assurance layers (O1--O4 semantic claims, O5
+models plus transaction tests, O6 binding); none alone proves the
+implementation.
+
+\begin{property}[O5: No unaccounted governed release]
+\label{prop:no-unaccounted-release}
+Let $\mathsf{AVAILABLE}(q)$ mean that $q$'s canonical artifact has reached the
+\code{AVAILABLE} state. For every modeled query and $X\in\{R,D,O\}$,
+\[
+ \mathsf{AVAILABLE}(q)\Longrightarrow
+ \facts_X^\varpi(q)\subseteq\accounted_T^X
+ \ \wedge\ |\accounted_T^X|\leq B_X.
+\]
+\end{property}
+It is the release-side counterpart of consumable credentials and quotas
+\cite{bowers2007consumable,pollack2007quota}.
+Execution and private staging are not release; settlement may leave an
+artifact \code{PENDING}, so the converse fails and rejection cannot
+create \code{AVAILABLE}. Evidence: bounded artifact/ledger models plus
+Control-PG fault-injection, receipt, and availability tests, not a
+mechanized proof.
+
+\textbf{O6: Profile binding.} $C$ binds effect/normal-form profiles,
+type/collation, View contract, replay identity, and result handling, and
+every stage binds one task/Catalog/publication/dictionary context, so a
+changed context cannot reuse an old replay.
+
+\textbf{Three-way reconciliation.} Effect manifest, root-ledger heads,
+and artifact/receipt/availability evidence must identify one settled
+observation and intent; any mismatch fails closed.
+
+\begin{proposition}[Outcome separation and replay]
+\label{thm:outcome-separation}
+For successful queries in one predicate context, exact replay and supported
+equivalent rewrites produce the same atom set and composite identity and hence
+zero incremental Outcome charge. Changing one canonical predicate component
+changes that atom except with a SHA-256 collision; changing the complete normal
+form or result observation changes the composite except with a collision.
+Consequently related probes reuse unchanged atoms but charge each novel atom
+and novel composite exactly once, including for zero/empty answers (proof in
+the supplement).
+\end{proposition}
+
+\subsection{Closed Typed Query Language}
+
+Operational multi-source SQL first lowers to
+$G_J=\langle V_J,E_J,\Theta_J\rangle$: $2$--$16$ distinct Catalog stable-role
+nodes and connected equality edges. Stable-role ordering and a deterministic
+fold erase aliases and accepted parenthesization, so the same connected graph
+has one core term. Repeated roles, self edges, duplicate equalities, and type or
+collation disagreement reject; the operational bounds and construction are
+supplemental.
+
+The complete core syntax is
+\begin{align*}
+e ::= {}& \operatorname{Scan}[\nu,s,r,\Gamma]
+ \mid \sigma_{p;F}(e) \mid \pi_A(e) \mid \pi_{A;x}(e) \mid e\bowtie_{\Theta}e \\
+ &\mid e\cup_\delta e \mid \gamma_{G;\mathcal A}(e)
+ \mid \operatorname{Page}_{O,K,o,l}(e),\\
+p ::= {}& b \mid p\wedge b,\qquad b ::= a\;op\;c,\\
+op\in {}&\{=,\ne,<,\le,>,\ge\}
+ \cup\{\code{LIKE},\code{IN},\code{NOT IN}\},
+\end{align*}
+where $F$ is exactly the fields read by $p$, $\Theta$ is a nonempty
+conjunction of equalities, $\cup_\delta$ is union-distinct,
+$\mathcal A\subseteq\{\code{COUNT(*)},\code{COUNT},\code{COUNT DISTINCT},\code{SUM},\code{MIN},
+\code{MAX},\code{AVG}\}$ (\code{AVG} exact-numeric only), $\pi_{A;x}$ adds one
+single-Product exact $\{+,-,\times\}$ derived cell $x$, and \code{HAVING} is
+$\sigma$ over $\gamma$'s output (rules in the supplement). No implicit SQL construct is hidden in $e$; the
+excluded constructs and the typing judgment $\Pi\vdash e:\Gamma$ are
+listed in the supplement.
+
+The View front end lowers a bounded acyclic DAG of projections,
+inner equijoins, literal conjunctions, and at most one grouping barrier into
+this core, rejecting richer SQL or unsafe dependencies; no general View
+equivalence is claimed.
+
+Predicates use PostgreSQL three-valued logic and retain only true rows, whereas
+grouping/distinct use typed \code{IS NOT DISTINCT FROM}. The closed canonical
+domain fixes integer/float widths, exact numeric and temporal encodings,
+deterministic collation name/version, \code{jsonb} structural equality, and
+PostgreSQL aggregate result types. Non-associative
+floating SUM, unsupported casts, and overflow are undefined and settle
+nothing; the complete type domain and encoders are supplemental.
+
+\subsection{Annotated-Bag Evaluation and Effect Extraction}
+\label{sec:effect-extraction}
+
+A relation is a typed PostgreSQL bag with unique occurrence keys and optional
+proven total order; rows and cells carry support $S$ (lineage
+\cite{cui2001lineage,buneman2001why}), a positive witness multiset $W$
+(how-provenance \cite{green2007provenance}), canonical lineage, and optional
+materialized release identity, and every operator preserves
+\begin{equation}
+ \operatorname{support}(W_r)=S_r,\qquad
+ \operatorname{support}(W_a)=S_a.                 \label{eq:anninv}
+\end{equation}
+Same-proof composition unions support and adds multiplicities; alternative
+proofs union support and take pointwise maximum, so alternatives are
+idempotent while join fanout remains visible. Row identity
+$\operatorname{RID}(R,t)$ hashes the canonical schema, snapshot bundle, and
+complete operator-specific key material under a typed, domain-separated
+$H$ (construction and collision checks are supplemental).
+
+Evaluation is the partial judgment $\Pi;D\vdash e\Downarrow R$: a failed
+premise yields no relation, effect, settlement, or release; every rule
+constructs each output cell explicitly (complete rules, NULL/empty-input
+cases, and page bounds are in the supplement). Union is bag-aware and idempotent only when its typed tuples are proven
+duplicate-free, grouping/distinct equivalence is \code{IS NOT DISTINCT FROM},
+floating-point \code{SUM} is rejected because the bag fixes no fold order,
+and pagination appends Catalog keys until the order is total; the relation is
+a partial function, not a semantics for arbitrary SQL.
+Materialization $\operatorname{mat}(R,t,a)$ reuses a cell's pre-existing
+release fact when value, type, bundle, and support or expression/witness
+still validate, and otherwise mints the derived identity; the effect is
+\begin{align}
+\facts_R(R,V)&=\{\operatorname{mat}(R,t,a)\mid t\in R,\ a\in V\},\\
+\facts_D(R,V)&=\bigcup_{t\in R}S_r(t)\ \cup
+                \bigcup_{t\in R,a\in V}S_a(t),\\
+\rieffect_\Pi(e,D,V)&=\operatorname{normalize}
+  \langle\facts_R(R,V),\facts_D(R,V)\rangle,       \label{eq:observe}
+\end{align}
+where $S_r(t)$ is row $t$'s support (the base row facts and the predicate,
+join-key, group-key, and aggregate-argument cells its derivation read) and
+$S_a(t)$ the support of its cell $a$. Query bags and witness multiplicity
+are retained during composition, while the two base ledgers are sets.
+Equation~\eqref{eq:observe} is the declared
+positive-output dependency-footprint profile: it is exact with respect to these
+inductive rules, not with respect to arbitrary causal provenance or physical
+source access.  Empty answers have an empty base effect except the single
+visible row of a global aggregate; \system still adds the tested predicate
+atoms and one composite outcome.
+
+\begin{proposition}[Representation closure and dependency determinism]
+\label{thm:representation-closure}
+For every admissible $\Pi$, typed finite $e$, and immutable $D$, evaluation
+has at most one result, satisfying Eq.~\eqref{eq:anninv} with canonical
+schema/bundle and unique row keys, valid as input to every well-typed
+parent rule; fixed $\Pi$, $e$, $D$, and visible set $V$ uniquely determine
+$\facts_D$ and $\rieffect_\Pi(e,D,V)$ whenever evaluation succeeds.
+\end{proposition}
+\emph{Proofs in the supplement.}
+
+
+\subsection{Conservation Properties}
+
+The properties below cover only the stated operators and rewrites, not
+arbitrary equivalent SQL; the supplement proves Fact-set normalization and the
+restricted selection--projection invariance the rewrite tests use.
+
+\begin{definition}[Profile-indexed typed normal form $NF_{\Pi,\varpi}$]
+\label{def:nf}
+$NF_{\Pi,\varpi}$ maps accepted, well-typed inputs to canonical terms under
+the normal-form profile the contract binds (rules R1--R6 below);
+equality is syntactic. Its typed digest is the query-semantic component of
+replay/outcome identity, distinct from final-ledger Fact-set
+$\operatorname{normalize}$.
+\end{definition}
+
+\begin{theorem}[Typed normal-form soundness]
+\label{thm:nf-soundness}
+For admissible $\Pi$, fixed profile $\varpi$, immutable snapshot map $D$, $q_1,q_2$ in the closed
+algebra or accepted graph-lowerable SQL fragment, and the same visible field
+set $V$,
+\[
+ NF_{\Pi,\varpi}(q_1)=NF_{\Pi,\varpi}(q_2)\Longrightarrow
+ \effect_\Pi(q_1,D,V)=\effect_\Pi(q_2,D,V).
+\]
+This is not completeness for arbitrary equivalent SQL: normalization neither
+invents nor removes transitive/redundant equalities.
+\end{theorem}
+The theorem is the analogue, for the release/dependency effect and rules
+R1--R6, of the invariance of semiring provenance under equivalent
+positive-algebra rewrites \cite{green2007provenance,amsterdamer2011aggregate};
+what is new is the effect function it preserves, not the proof pattern.
+The rewrite set is exactly six rules. (R1) Erase aliases and display names
+to Catalog stable roles. (R2) Canonicalize qualified field, function, and
+operator spellings and typed literals. (R3) Sort commutative components---AND
+conjuncts, projections, aggregates, group keys, union operands, and join
+operand/predicate order---by typed stable identity. (R4) Fold an accepted
+connected equi-join graph into one canonical binary term (after the graph
+boundary only, never reassociating arbitrary SQL). (R5) Collapse an
+identical duplicate union branch only when its child carries a full-tuple
+distinctness proof (Union and Group produce one, Select and Page preserve
+it, Project preserves it only for an unchanged schema, Scan has none).
+(R6) Canonicalize the Catalog page-order suffix. The supplement states a
+per-rule effect-preservation lemma with these side conditions; RQ2's
+zero-charge guarantee covers exactly R1--R6.
+
+For a fixed approved task, let $\varpi_T$ be the normal-form profile bound in
+$C$ and define the canonical replay descriptor
+\begin{equation}
+ \operatorname{RK}_T(q)=\langle P,S,C,\varpi_T,NF_{\Pi,\varpi_T}(q),
+     \operatorname{params}_\Pi(q),\operatorname{encver}\rangle,
+ \label{eq:replay-descriptor}
+\end{equation}
+where every component uses the typed, length-delimited encoding bound by the
+Grant and Catalog; the implementation indexes a digest of this descriptor but
+verifies the bound metadata before accepting a hit. Descriptor equality fixes
+policy, publication, effect/View contracts, typed parameters, and normal form,
+hence all three effect sets, so exact replay has zero novelty; the converse is
+not claimed outside the stated rules. A semantic-View root compiles to a
+closed core term with a binding $\beta_v$; DAG expansion retaining
+$\beta_v$ preserves the visible bag and all three effect sets (proof in the
+supplement); a direct terminal query can carry different Outcome FactIDs.
+
+\begin{proposition}[Base-ledger split/page/join conservation]
+\label{thm:base-conservation}
+Merging release/dependency observations for disjoint projections or a complete
+page partition equals observing the combined result. Overlapping pages and
+repeated terminal observations charge each release/dependency FactID at most
+once; join fanout changes witness multiplicity but not the union of dependency
+support; predicate atoms are reused exactly when their canonical footprint
+components agree (proof in the supplement; the support/multiplicity split is
+the lineage projection of semiring provenance
+\cite{green2007provenance,amsterdamer2011aggregate}).
+\end{proposition}
+
+\section{Online Accounting}
+\label{sec:online}
+
+Terms: a publication's \emph{hot artifact} holds its entity-key-to-ordinal
+map and verified hashes, its \emph{cold} payloads the content-addressed Fact
+bytes, and its \emph{sidecar} the PostgreSQL table mapping attested entity
+keys to ordinals; the \emph{root head} is the Control row holding a family's
+three set digests and epoch, advanced only by compare-and-swap (\emph{CAS}).
+
+Formal semantics and the RQ1 oracle cover scan/select/project, group (with
+HAVING), inner equijoin, union-distinct, and page. Online lowering
+admits one product, a connected 2--16-source equi-join graph, or two-branch
+union-distinct, optionally grouped; the SQL-AST path covers the first two and
+the semantic-View path eliminates a bounded nested DAG into them. Union is
+structured-plan only, pagination is one-product only, and ``online'' does
+not mean arbitrary SQL. For joins, the PostgreSQL AST and Catalog types
+feed the canonical $G_J$ builder, which emits the multi-way join operator
+and the deterministic binary SQL/effect fold. Unsupported joins, set trees,
+and pagination fail closed, and callers cannot supply roles, SQL fragments,
+FactIDs, or provenance. For semantic Views, one catalog snapshot checks
+definitions, interfaces, and dependency edges, expands safe acyclic Views
+to materialized leaves, and emits the same core. Four digests (root
+definition, dependency closure, canonical plan, public interface) bind into
+the Grant and query; drift requires a new approval, and execution resolves
+least-privilege terminal scopes before reservation.
+
+\subsection{Snapshot Publication and Ordinal Compilation}
+
+The publication compiler turns each frozen snapshot into immutable
+per-row/per-field segments, sorting full Fact hashes and assigning 32-bit
+ordinals (a FactID--ordinal bijection $D_j$ per segment; Roaring
+compression changes representation, not membership
+\cite{chambi2016roaring}); a sidecar maps entity keys to ordinals, and one
+manifest binds snapshot, schemas, sidecar, dictionaries, and digests.
+Online, visible SQL and the companion run in one read-only
+\code{REPEATABLE READ} transaction. The companion retains every required
+dependency, and a k-way hash merge reproduces the witness commitment.
+Release/Dependency use segmented Roaring bitmaps, and Outcome hashes enter an
+exact Merkle-radix set. Invalid handles, manifests, encodings, overflow,
+or truncation fail closed.
+
+Decoding is exact: within one segment, bitmap OR, ANDNOT, and popcount are
+set union, difference, and cardinality, and the streamed bitmaps decode to
+exactly the release and dependency components of $\effect(q,D_s)$ (proof
+in the supplement). For Outcome, hash prefixes route content-addressed
+leaves and blocks, but membership compares the full SHA-256 value.
+
+\begin{proposition}[Exact incremental Outcome-set refinement]
+\label{thm:outcome-radix-refinement}
+Let $K_O$ be a valid Outcome root and $C_O$ a candidate. Loading every
+leaf family whose 16-bit prefix occurs in $C_O$, performing exact full-hash
+difference/union there, rebuilding only their blocks, and
+reusing all other references yields
+$\operatorname{Decode}(K'_O)=\operatorname{Decode}(K_O)\cup C_O$ and charges
+$C_O\setminus\operatorname{Decode}(K_O)$ exactly. Any changed member, count,
+prefix, chunk, block, or root changes a verified digest barring
+SHA-256 collision.
+\end{proposition}
+\emph{Argument in the supplement} (prefix routing partitions the full-hash
+universe; comparison is over all 256 bits; digests form a Merkle tree
+\cite{merkle1987signature} over radix blocks).
+
+\subsection{Atomic Ledger Settlement and Fail-Closed Artifact Publication}
+
+For one successful query (Fig.~\ref{fig:architecture-settlement}b) the
+enforcement layer reauthorizes, reserves resources, and looks up semantic
+replay under the signed grant/publication binding. On a miss it executes
+the visible and ordinal statements in one Business-PG snapshot, derives all
+three effects, and stages encrypted Parquet (a hit loads a committed
+observation; staging is never AVAILABLE). One Control-PG transaction then
+computes exact bitmap/full-hash novelty against the root head, rejects any
+$B_X$ excess, CASes all three manifests (conflicts reread and recompute
+every dimension), and settles resources, observation, PENDING intent,
+audit, and the signed receipt. A second transaction co-commits AVAILABLE
+and \code{QUERY_RESULT_CONSUMED} after verifying promotion to the
+canonical object, then returns the ID.
+
+Only root heads are mutable: pre-settlement failure rolls everything back,
+while post-settlement promotion failure neither refunds nor re-executes but
+resumes the charged PENDING artifact idempotently (supplement).
+
+\emph{Accounted} means settlement committed, \emph{available} canonical
+promotion plus consumption audit, and \emph{observed} an untracked
+download, so
+$\mathsf{Observed}\subseteq\mathsf{Available}\subseteq\mathsf{Accounted}$
+and $\mathsf{Available}\Rightarrow\mathsf{Settled}$, not conversely.
+
+Semantic replay binds task, grant, typed normal form and parameters,
+Catalog, publication, dictionaries, and every profile and encoding version;
+a hit skips Business SQL but still reauthorizes, meters, audits, receipts,
+and re-encrypts, and $P_{e+1}$ roots cannot hit $P_e$ entries.
+
+\subsection{Receipts and Failure Semantics}
+
+A signed Ed25519 settlement receipt binds accounting evidence, result and
+object hashes, the \code{PENDING} intent, and registration audit without
+exposing values or FactIDs; failure cases and receipt binding are detailed
+in the supplement. A rejected attempt returns only the code
+\code{EXPOSURE_BUDGET_EXHAUSTED}---no dimension, count, or row (evaluation
+tables name the oracle's projection, not a response field). It charges no exposure, in particular no Outcome atom, and
+is recorded as a failed query (contributing no set,
+Definition~\ref{def:task-exposure}) that consumes $B_Q$ and its admission
+reservation (Section~\ref{sec:model}). $B_Q$ is an exposure parameter,
+not a resource guard.
+
+\begin{proposition}[Probing bound]
+\label{prop:probing-bound}
+Each rejected attempt reveals one comparison outcome---whether its novel
+effect fits the remaining budgets---and consumes one unit of the attempting
+task's own $B_Q$, which the prototype accounts per task. A delegated child
+signs its own $B_Q$ no larger than its parent's, so a task tree of $k$ tasks
+obtains at most $\sum_{i\le k}B_Q^{(i)}$ comparisons in total, independently
+of $B_R$, $B_D$, and $B_O$. Each successful novel query additionally
+returns its charge $|\Delta_X|$, the size of its footprint outside the
+ledger; at most $B_O$ such counts exist per root family.
+\end{proposition}
+That a refusal itself answers a query is the classical auditing observation
+\cite{denning1980tracker,kenthapadi2005simulatable,nabar2006robustness}.
+The bound is on the response payload: execution and derivation precede
+settlement (Section~\ref{sec:online}), so a refused query's latency may be
+a function of the footprint that was not released, a timing channel the
+model omits (Section~\ref{sec:limits}). The bound counts comparisons, not
+what a comparison reveals about unreleased facts; the protocol is not a
+simulatable auditor and makes no denial-noninterference claim (supplement).
+
+\section{Delegation}
+\label{sec:delegation}
+
+\subsection{Root-Family Conservation}
+
+Every child grant is a human-approved authorization (the prototype's only
+approval mode is manual), so autonomous delegation is not supported and
+conservation is evaluated for human-approved trees. A child authorization
+signs both \code{root_task_id} and \code{parent_task_id}. Its human subject, catalog, datasource, schema, and
+profile remain fixed, while products, columns, scopes, sensitivity, expiry, and
+budgets may only narrow; every execution revalidates the signed
+parent grant and ancestor chain; View-bound descendants inherit
+the parent's contracts and cannot add or replace one.
+
+All descendants resolve to one root ledger: if a parent and child request
+the same fact, only the first successful settlement accounts it. Revoking
+the root blocks new descendant queries while a terminal request ID stays
+readable, and creating workers or task nodes cannot create fresh exposure
+capacity. Every child grant is itself a human-approved authorization on
+the Catalog's route (the prototype's only mode is manual approval), so the
+tree's size, and the summed request budget of
+Proposition~\ref{prop:probing-bound}, is set by approvals, not by the
+agent. \emph{Example (cont.).} A delegated child re-issuing $\pi_{id}$ replays
+at $0/0/0$ against the shared ledger, and $\sigma_{dept='T'}$ is refused
+by the same $\Delta_T$. Settlement checks the settling task's signed ceiling against the
+family total, so a lower-ceiling child adds novel facts only while the
+family total stays within it and otherwise only zero-novelty
+replays: a narrower child cannot widen the family.
+
+Conservation stops at the root and at the publication epoch: a second root
+for the same principal, or a root approved on $P_{e+1}$, has an independent
+ledger, so two roots on one Product double its capacity and unchanged
+content may be accounted again under $P_{e+1}$; an existing root continues
+against $P_e$ through a retained route or fails closed. Cross-root
+deduplication would need a tenant-wide identity outside the task-scoped
+guarantee.
+
+Because Definition~\ref{def:task-exposure} sums over the queries that
+settled, $K_X(T)=E_X(T,Q)$ is not itself a theorem; the claim is a safety
+property of an abstract settlement system. A root state is $(K,e)$, three
+decoded sets and an epoch. A settlement transaction for $q$ reads $(K,e)$,
+computes $\Delta_X=\facts_X(q,S)\setminus K_X$, and attempts one
+compare-and-swap that publishes $(K\cup\facts(q,S),e+1)$ only if it sees
+epoch $e$ and $|K_X|+|\Delta_X|\le B_X$ for all $X$; a stale swap rereads,
+and a rejected or failed attempt publishes nothing. Root-family
+transactions, descendants included, interleave arbitrarily, but each swap
+is atomic.
+
+\begin{property}[Atomic root-family budget safety]
+\label{thm:root-family-safety}
+In every execution of this system, every committed head equals the
+componentwise union of the effects of exactly the queries whose swap
+succeeded and satisfies $|K_X|\le B_X$ for all $X\in\{R,D,O\}$; the
+property is unchanged when $K_X$ is represented by dictionary bitmaps or the
+Merkle-radix set (Proposition~\ref{thm:outcome-radix-refinement} and the
+supplement's bitmap-refinement proposition).
+\end{property}
+\emph{Argument.} Induct on successful swaps in linearization order
+\cite{herlihy1990linearizability}: the
+initial head is empty, each successful swap extends the head by exactly the
+effect it computed against the head it read, and the bound check precedes
+the swap; the \code{ExposureLedger} model (Section~\ref{sec:formal}) and
+the Control-PG race and fault-injection tests are correspondence evidence,
+not a mechanized refinement.
+
+\subsection{Budget Calibration}
+\label{sec:calibration}
+
+\textbf{Catalog-issued capacity.} Profile units are distinct accounted
+identities per dimension, separate from resource guards ($B_Q$, rows, DB
+time) and from quantities they do not estimate (knowledge value, privacy
+loss, minimal causes, bits, or DP $\epsilon$; table in the supplement);
+unit weights enable exact set union, not harm accounting. These
+declarations are neither risk scores nor optimization targets:
+1,000 permits 1,000 declared units, and the bound profile must remain acceptable
+when fully used. $B_O$ bounds distinct successful queries (every page
+settles one composite) plus distinct predicate atoms: unlike the counters
+Section~\ref{sec:introduction} dismisses it charges a repeated outcome once
+and bounds no release size, which $B_R$ and $B_D$ do. Which dimension binds
+depends on the purpose archetype: $B_R$ for detail review, $B_O$ for
+single-Product aggregate reporting (where $B_D$ degenerates to the
+Product's fact count), $B_D$ for cross-Product joins; $B_Q$ is a small
+multiple of $B_O$ throughout, and the accounting is compliance accounting
+with quantified probe capacity, not extraction resistance (archetypes
+worked in the supplement). The
+supplement works the campaign's bounded profile (its budgets and refusal
+point: Section~\ref{sec:evaluation}), the count-probe ladder, and a page
+sweep---a toy department, not a realistic-scale calibration.
+
+\section{Knowledge Products}
+\label{sec:knowledge}
+
+Because the contract, settlement, and delegation are stated over Fact sets,
+not SQL, a published document collection maps layer by layer onto data
+product, Fact, prepared operation, and effect, and one gateway governs
+both. A Knowledge
+Product is a governed collection with stable document identifiers, a
+deterministic segmentation function, typed extraction rules, and an
+attribute vocabulary (department, role, classification, validity); an index
+publication epoch freezes the segmentation, the embedding model, every
+chunk's content digest and labels, and the extracted values. Chunks and
+document versions play rows, and a chunk's visible cells and each extracted
+typed value play cells. The language is \code{search} (exact nearest-neighbour
+retrieval, or the chunks containing every keyword ranked by matched
+characters; $k\le k_{\max}$), \code{fetch} of chunks already returned to
+the root family, and \code{aggregate} over an extracted field; each is
+prepared through the same sealed boundary as \code{execute_plan} and settles
+on the same three ledgers. $\facts_R$ holds the visible cells of each
+returned chunk, $\facts_D$ adds the rows and filter cells the hit set
+depended on, and the Outcome composite commits to the canonical atoms, the
+normalized query, $k$, and the hit set. The mandatory scope is injected as
+atoms, and before any approval route an eligibility envelope, a Catalog
+predicate over the subject's attested attributes, rejects requests outside
+the subject's own scope; inside it an approver may only narrow, so an
+erroneous approval stays bounded by $B$ and the TTL. Root-family safety and
+delegation conservation carry unchanged; the normal-form theorem does not
+(supplement portability table).
+
+\textbf{Evaluation.} A formal round (\KbEkbOneDeployments{} fresh
+deployments per experiment from one frozen commit, all requests over HTTP;
+supplement) ran five pre-registered experiments on synthetic
+corpora of \KbEkbThreeFortyEightKChunks{} and \KbEkbThreeNinetySixKChunks{}
+chunks. Under an \KbEkbOneReleaseBudget{}-cell Release budget all
+\KbEkbOneFactGateRunsTotal{} scripted extraction runs stopped at budget
+exhaustion with at most \KbEkbOneFactGateSOneLeakMaxPct\% of their
+department's chunks, where per-query access control without a ledger let a
+vocabulary scan obtain \KbEkbOneAclSOneLeakMeanPct\% on average. Gateway
+retrieval matched direct exact retrieval member for member in
+\KbEkbFourIdentityKTen\% of \KbEkbFourQueries{} questions at $k=10$, as at
+$k=5$ and $20$, and identically across deployments; keyword search returned the hit list of
+direct \code{LIKE} execution, members and order, in
+\KbEkbSixIdentityKTen\% of \KbEkbSixObservationsKTen{} queries at each $k$,
+and a sweep over frequent keywords stopped at budget exhaustion with at most
+\KbEkbSevenFactGateLeakMaxPct\% of the department's chunks, against
+\KbEkbSevenAclLeakMeanPct\% without a ledger. Retrieval quality is
+reported, not claimed, and missed its pre-registered thresholds (recall@10
+\KbEkbFourRecallVerbatimKTen\% near-verbatim and
+\KbEkbFourRecallParaphraseKTen\% paraphrased, against 80\% and 60\%);
+legitimate questions under the extraction budget met no refusal, but only
+\KbEkbOneLegitCompletionPct\% (vector) and \KbEkbSevenLegitCompletionPct\%
+(keyword) found their source document within five hits (pre-registered 90\%
+and 80\%); direct retrieval misses the same. Requests outside the
+eligibility envelope were refused before any approval draft
+(\KbEkbTwoOtherDeptNotEligible{} of \KbEkbTwoOtherDeptRequests{}
+cross-department and \KbEkbTwoHigherClassificationNotEligible{} of
+\KbEkbTwoHigherClassificationRequests{} above-clearance requests), and a
+misapproved grant leaked at most \KbEkbTwoBLeakMax{} chunks against its
+bound of \KbEkbTwoBLeakBound. A search at $k=20$ over
+\KbEkbThreeNinetySixKChunks{} chunks takes
+\KbEkbThreeNinetySixKSearchFactGateKTwentyNovelPFifty{}~ms through the
+gateway against \KbEkbThreeNinetySixKSearchDirectKTwentyNovelPFifty{}~ms
+direct, a keyword search
+\KbEkbEightNinetySixKFactGateKTwentyNovelPFifty{} against
+\KbEkbEightNinetySixKDirectKTwentyNovelPFifty{}~ms (medians). A count over a collection-scoped value field returns
+\KbEkbFiveCollectionAnswer{} distinct values and charges
+\KbEkbFiveCollectionInfluence{} Dependency Facts, where a document-scoped
+one counts \KbEkbFiveDocumentAnswer{} contracts at
+\KbEkbFiveDocumentInfluence.
+
+\section{System Realization}
+\label{sec:system}
+
+The Go prototype uses separate Control and Business PostgreSQL 16
+databases; the Catalog declares Views, scopes, immutable publications,
+entity keys, operations, approval routes, and profiles, and startup and
+per-query attestation verify every binding. Each instance is
+Catalog-bound, so rollover routes old roots to retained $P_e$ instances
+and new approvals to $P_{e+1}$. MCP tools cover discovery, approval,
+execution, delegation, budgets, results, and receipts; direct SQL is
+lowered to the same canonical plan or fails closed, so no path executes
+agent-authored text; results use AES-GCM and audits form a hash chain.
+A text search is embedded inside the trusted boundary by a service that
+sees query and chunk text but no ledger or grant; the commitment digests
+the normalized text, and a missing or mismatched embedding model fails the
+search closed. Governed statements pin \code{search_path} to
+\code{pg_catalog}, so pgvector is installed there.
+\system fronts the governed serving tier and replaces none of the
+surrounding lake, Catalog, IAM, OA/BPM, object-store, RLS/DFC, or audit
+systems (supplement interface table; not a production deployment).
+Crashes, concurrency, stale bindings, replay, and promotion failure are in
+scope; compromised trusted authorities, direct bypass, colluding
+independent roots, and external-tool leakage are not.
+
+\section{Three-Layer Assurance}
+\label{sec:formal}
+
+Paper theorems establish representation-independent Fact identity,
+deterministic effects, and exact novelty for the closed algebra, and
+Property~\ref{thm:root-family-safety} states root-family conservation over an
+abstract settlement system; none proves the parser or implementation. Four
+bounded TLC models \cite{lamport2002specifying} check abstract root
+settlement, FactSet/bitmap correspondence, exact Outcome-set settlement with
+collision fail-closed safety, and PENDING/AVAILABLE recovery at small
+configurations (two facts per dimension, limits $1/1/2$;
+\ExposureFormalStates{}, \BitmapFormalStates{}, \OutcomeFormalStates{},
+and \ArtifactFormalStates{} states; bounds in the supplement), sanity
+checks that abstract away SQL, rows, hashes, signatures, and ciphertext. Executable Go/PostgreSQL differential, concurrency, tamper, and
+fault-injection tests check implementation correspondence (the supplement
+maps layers and gaps). Among them, a randomized root-family test
+(supplement) settles random observation sets over random delegation trees,
+sequentially and in concurrent bursts, against the live Control store,
+checking after every step that the committed head equals a plain-set
+union, respects every ceiling, and matches the admit/refuse decision and
+exact-novelty charge. We claim bounded model checking plus implementation
+evidence, not a mechanized refinement.
+
+\section{Evaluation}
+\label{sec:evaluation}
+
+\subsection{Questions and Reproducibility}
+
+RQ1 asks ground-truth Fact membership; RQ2, rewrite and charge invariance;
+RQ3, conservation under adaptive execution, delegation, and concurrency; RQ4,
+ordinal/bitmap acceptance (answered by the campaign's Scale profile; the
+archived V4 run is reported only in the supplement); and RQ5, daily
+publication and retained routing.
+RQ1--RQ3 regenerate digest-bound corpus \ExposureCorpusHash{}, and every call
+uses a complete signed profile. Medians and p95 are Type-7
+quantiles \cite{hyndman1996quantiles} over the stated samples; ProvSQL
+provenance capture is the same-host cost reference
+(Section~\ref{sec:attack-provsql}).
+
+
+RQ1's oracle (\RQOnePassed{}/\RQOneCases{} cases) is a separate
+implementation over \RQOneRows{} rows that imports no production policy
+code. The campaign's oracle package is likewise a separate implementation
+of the FactID wire contract, written by us from the same specification,
+whose import boundary excludes every production package (a dependency test
+enforces this). It fixes the expected Fact cardinalities of all
+\FinalVFivePublicationIndependentOracleSamples{} Scale and trace samples
+and is linked member by member, through the activated publication
+dictionaries, to every committed Dependency set of the Scale and ProvSQL
+cells (\FinalVFivePublicationScaleDependencyLinksVerified{} and
+\FinalVFivePublicationProvSQLDependencyLinksVerified{} set verifications,
+none with a missing or extra ordinal, up to
+\FinalVFivePublicationScaleDependencyLinkMaxFacts{} Facts per set).
+Agreement is thus implementation-to-specification: such oracles cannot
+detect specification errors or a shared misreading of PostgreSQL
+semantics, so we claim consistency with our oracle, not independent
+validation; RQ1's \RQOneCases{} and RQ3's
+\RQThreeCases{} cases are regression evidence, not statistical evidence.
+One check shares nothing with our specification: a pilot-class rerun
+(\FinalVFiveProvSQLLeafSamples{} samples) expands ProvSQL's own circuit
+to its base tuples on the paired join cells and finds them equal, member
+by member, to the oracle's \FinalVFiveProvSQLLeafTotalRowFacts{} base-row
+facts, to which \system's Dependency sets are linked.
+The archived \RQFourVFourOracleFacts{}-Fact RQ4 check
+(\RQFourVFourGatesPassed{}/\RQFourVFourGatesTotal{} gates, one index build)
+shares the FactID encoder and is only derivation-independent. RQ1--RQ3
+and RQ5 are regenerated at the submission commit; the campaign is sealed at
+that commit (Section~\ref{sec:repro-boundary}). RQ2
+(\RQTwoExposureCases{} cases, \RQTwoExposureMismatches{} mismatches)
+requires equal Result/Dependency sets and zero bidirectional charge. RQ3
+(\RQThreeCases{} cases, deterministic and as PostgreSQL race tests) covers
+split, page, retry, snapshot identity, joins/unions, and delegation.
+RQ5 passes \RQFiveChecksPassed{}/\RQFiveChecksTotal{} rollover checks
+across \RQFiveTransitions{} transitions (build and activation timings:
+supplement). Outcome
+regressions cover empty
+probes, replay, radix tamper, and digest binding. Beyond the hand-written
+cases, a generated-plan campaign (\GeneratedPlans{} random plans over
+\GeneratedFixtures{} fixtures, spanning selections, projections,
+equijoins, aggregates, and pages) compares the production algebra with a
+separate reference evaluator: \GeneratedMismatches{} set and
+\GeneratedHashMismatches{} hash mismatches over \GeneratedReleaseFacts{}
+Result and \GeneratedDependencyFacts{} Dependency Facts, with split and
+page unions equal to the complete query in all \GeneratedSplitChecks{}
+checks (supplement).
+
+The core workloads (the campaign's \emph{Baseline} profile): S1, a
+two-column projection of the frozen 50,000-order corpus under an order-key
+threshold (SF1: 5,000 orders; SF10: all); S2, the orders--lineitem equijoin
+grouped to three rows; S3, a one-column projection over 1,000--45,000 rows
+of the 414,000-row exposure-scale Product; S4, the depth-4 semantic-View
+form of S2/SF1; S5, a two-branch union-distinct of S1's shape; S6,
+result-heavy releases of 100--100,000 rows with 4 or 16 columns. Modes
+are direct (the same SQL against PostgreSQL without \system), novel (the first
+governed execution), and the replays; ``sealed campaign'' denotes the frozen
+protocol's runs (retained pilots are supplementary, never eligible). The frozen
+campaign (identified in the supplement) executed all
+\FinalVFivePublicationTotalCells{} frozen cells:
+\FinalVFivePublicationProfileCells{} profile cells across
+\FinalVFivePublicationDeployments{} fresh deployments of
+\FinalVFivePublicationProfiles{} profiles, each deployed
+\FinalVFivePublicationFreshExecutions{} times, plus
+\FinalVFivePublicationScaleNonProfileCells{} Scale and
+\FinalVFivePublicationCompilerNonProfileCells{} Compiler deployment-free
+cells. Every one of its \FinalVFivePublicationMeasuredSamples{} measured
+samples passed (all per-sample invariant and oracle checks; deterministic,
+not statistical), with a verified Receipt on every governed arm.
+Compiler-admitted join widths and role counts beyond the measured cells
+stay unmeasured (supplement).
+Table~\ref{tab:baseline-main} gives
+the per-cell medians: across the \FinalVFivePublicationBaselineCells{}
+Baseline cells (sixteen workload/scale pairs with direct, novel, and the
+protocol-defined replay cells) a novel governed query costs
+\FinalVFivePublicationOverheadMin{}--\FinalVFivePublicationOverheadMax{}
+times its direct PostgreSQL equivalent. That cost follows the total Fact
+effect the query materializes, not its visible row count. S2/SF10 returns
+\FinalVFivePublicationSTwoRows{} grouped rows over
+\FinalVFivePublicationSTwoDependencyFacts{} dependencies in
+\FinalVFivePublicationSTwoNovelS{}~s, longer than S1/SF10 needs to release
+\FinalVFivePublicationSOneReleaseFacts{} Facts
+(\FinalVFivePublicationSOneNovelS{}~s). The result-heavy S6 cells cost
+more per Fact than S2, so Release materialization is at least as expensive
+per Fact as Dependency derivation. Settlement is not where exactness is
+paid: the Scale profile below settles against a million-Fact history in
+\FinalVFivePublicationScaleSettleMillionMS{}~ms. A sub-phase pilot (supplement) attributes most of execute-and-derive to
+single-threaded Go-side ordinal consumption and witness merging.
+Multi-second latency thus suits batch, not interactive, agents.
+The bottleneck is single-threaded implementation, and replay buys database
+silence, zero charge, and audit identity, not time. A retained cost ablation and a naive-ledger comparison are in the supplement.
+
+\begin{table}[t]
+\centering
+\caption{Core workloads per cell (medians, ms, over
+\FinalVFivePublicationBaselinePerCell{} samples): rows, Facts, direct, novel,
+semantic and idempotent replay; overhead is novel/direct; --: no such cell.}
+\label{tab:baseline-main}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Cell & Rows & Rel. & Dep. & Direct & Novel & Sem. & Idem. & Over. \\
+\midrule
+\FinalVFivePublicationBaselineTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+All \FinalVFivePublicationReplayZeroSQLSamples{} replay samples issued no
+business SQL and charged no Facts (row budget still consumed). Replay is no
+latency win: semantic replay exceeds direct re-execution in
+every cell; only idempotent replay at S2/SF10 undercuts it.
+
+Server phases per response are decomposed in the supplement.
+Because every descendant settles on one root head, a task tree's settlement throughput is bounded by that head (same-root contention and throughput: supplement). Table~\ref{tab:scale-main} answers RQ4 with the Scale profile
+(\FinalVFivePublicationScaleCells{} cells,
+\FinalVFivePublicationScaleSamples{} samples, every charge equal to the
+oracle's union minus history): settlement against a same-size history is
+sub-second at a million Facts and execute-and-derive dominates the response.
+
+\begin{table}[t]
+\centering
+\caption{Scale profile (RQ4): settlement and full-response p50 (ms) for one
+candidate against a same-size pre-seeded Dependency history.}
+\label{tab:scale-main}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+History (Facts) & Settle, 0\% ovl. & Settle, 100\% ovl. & Response \\
+\midrule
+$10^4$ & \FinalVFivePublicationScaleSettleTenKMS{} & -- & -- \\
+\FinalVFivePublicationScaleMillionHistory{} & \FinalVFivePublicationScaleSettleMillionMS{} & \FinalVFivePublicationScaleSettleMillionFullOverlapMS{} & \FinalVFivePublicationScaleMillionDrainMS{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Adaptive Extraction and Provenance-Capture Cost}
+\label{sec:attack-provsql}
+
+\textbf{Scripted decompositions.} The attack profile replays a frozen
+corpus (\FinalVFivePublicationAttackCorpusDigest{}) of
+\FinalVFivePublicationAttackSequences{} sequences that try to obtain
+governed Facts twice (pages and an overlap around a complete query in both
+orders, four spellings of one predicate, a range split and its union,
+replays, a count-probe ladder with delegation;
+\FinalVFivePublicationAttackSamples{} samples, identical per-step charges
+per cell). Each decomposition was charged its complete query's Facts
+exactly once
+(\FinalVFivePublicationAttackPaginationReleaseFacts{}/\FinalVFivePublicationAttackPaginationDependencyFacts{}
+for the six-step pagination in either order), each distinct page or range
+shape settled one composite, replays and rewrites charged nothing, and both
+set-operation variants failed closed. In the ladder, two count probes (one
+from a delegated child) and a detail primer consume the root's Outcome
+ceiling of \FinalVFivePublicationAttackThresholdCeiling{}. The child's third
+probe is refused with \FinalVFivePublicationAttackThresholdRejectionCode{},
+so the agent learned \FinalVFivePublicationAttackThresholdAnswered{} of
+\FinalVFivePublicationAttackThresholdProbes{} thresholds plus one refusal
+bit while the direct arm answered all three (supplement). The corpus is
+preregistered, and the adversary study above probes the strategy space.
+A simulated eight-point recipe sweep (supplement) first admits all
+\SweepBenignAuthorized{} authorized statements and first recovers the secret at one grid point, $\SweepRecoverAt{}\times$.
+
+\textbf{Adaptive trace against per-query control.} The RLS profile replays
+one deterministic \FinalVFivePublicationRLSQueries{}-query adaptive trace
+(receipt look-ups, pages, equivalent predicate spellings, repeated
+aggregations, branches chosen from prior scalars) through three arms on one
+Product. The arms are PostgreSQL row-level security with a department policy and column
+grants, \system with an unlimited ledger, and \system bounded at
+$\lfloor 0.7\,U\rfloor$ of the trace's distinct facts
+$U=\FinalVFivePublicationRLSUnionRelease{}/\FinalVFivePublicationRLSUnionDependency{}/\FinalVFivePublicationRLSUnionOutcome{}$
+as counted by a separate trace-union oracle (budgets
+\FinalVFivePublicationRLSBudgetRelease{}/\FinalVFivePublicationRLSBudgetDependency{}/\FinalVFivePublicationRLSBudgetOutcome{};
+\FinalVFivePublicationRLSPerCell{} samples per arm, identical in every one).
+RLS answered all \FinalVFivePublicationRLSQueries{} queries
+(\FinalVFivePublicationRLSRowsRLS{} rows) in
+\FinalVFivePublicationRLSDrainRLSMS{}~ms. \system-unlimited answered all in
+\FinalVFivePublicationRLSDrainUnlimitedS{}~s, and its final ledger equals the
+oracle's union. \system-bounded answered
+\FinalVFivePublicationRLSBoundedSuccessful{} and
+refused query \FinalVFivePublicationRLSBoundedRefusalIndex{}---the first
+whose oracle prefix exceeds a budget (Fig.~\ref{fig:rls-trace})---with
+\FinalVFivePublicationAttackThresholdRejectionCode{}; it released nothing
+afterwards and ended at \FinalVFivePublicationRLSBoundedLedger{}. A control
+step outside the policy rows and the column grant is refused at the column
+under both (supplement), so \system composes with per-query authorization.
+That RLS admits every query is definitional (no cumulative budget); the
+comparison shows where a set budget binds. Executed counter comparators (retained pilot) are in the supplement.
+
+
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.98\columnwidth, height=0.5\columnwidth, font=\scriptsize,
+  xlabel={query index in the adaptive trace}, ylabel={distinct facts (oracle)},
+  xmin=1, xmax=100, ymin=0, ymax=34,
+  ytick={0,\FinalVFivePublicationRLSBudgetRelease,\FinalVFivePublicationRLSBudgetDependency,\FinalVFivePublicationRLSBudgetOutcome,30},
+  legend pos=north west, legend columns=3,
+  legend style={font=\scriptsize, draw=none, fill=none}, grid=major, grid style={gray!25}]
+\addplot[blue, thick, mark=o, mark repeat=10, mark size=1.2pt] coordinates {\FinalVFivePublicationRLSPrefixRelease};
+\addplot[red, thick, mark=square*, mark repeat=10, mark size=1.1pt] coordinates {\FinalVFivePublicationRLSPrefixDependency};
+\addplot[black!60!green, thick, mark=triangle*, mark repeat=10, mark size=1.4pt] coordinates {\FinalVFivePublicationRLSPrefixOutcome};
+\legend{Release, Dependency, Outcome}
+\addplot[blue, dashed] coordinates {(1,\FinalVFivePublicationRLSBudgetRelease) (100,\FinalVFivePublicationRLSBudgetRelease)};
+\addplot[red, dashed] coordinates {(1,\FinalVFivePublicationRLSBudgetDependency) (100,\FinalVFivePublicationRLSBudgetDependency)};
+\addplot[black!60!green, dashed] coordinates {(1,\FinalVFivePublicationRLSBudgetOutcome) (100,\FinalVFivePublicationRLSBudgetOutcome)};
+\draw[gray, thick] (axis cs:\FinalVFivePublicationRLSBoundedRefusalIndex,0) -- (axis cs:\FinalVFivePublicationRLSBoundedRefusalIndex,34)
+  node[pos=0.07, right, font=\scriptsize] {budget hit: bounded arm refuses};
+\end{axis}
+\end{tikzpicture}
+\caption{Distinct governed facts by query index (trace-union oracle; solid)
+against the bounded arm's budgets (dashed); the bounded arm refuses at the
+first crossing.}
+\label{fig:rls-trace}
+\end{figure}
+
+
+\textbf{Provenance-capture cost.} The ProvSQL profile (supplement) pairs
+byte-identical grouped SQL on pinned PostgreSQL~16.14, ProvSQL~1.11.0, and
+\system's full governed path: at 45k orders
+\FinalVFivePublicationProvSQLFortyFiveKPostgreSQLMS{}~ms,
+\FinalVFivePublicationProvSQLFortyFiveKProvSQLS{}~s, and
+\FinalVFivePublicationProvSQLFortyFiveKBDGS{}~s over
+\FinalVFivePublicationProvSQLFortyFiveKDependencyFacts{} Dependency Facts,
+a boundary that is asymmetric by construction and ranks nothing.
+
+\subsection{Reproducibility Boundary}
+\label{sec:repro-boundary}
+
+All measurements ran on one laptop-class WSL2 host with a digest-pinned
+PostgreSQL 16.14 image (supplement). The artifact is the repository at the
+cited commits (\url{https://github.com/minmin-lab/factgate}, with the
+evidence pack) and the retained raw evidence (\RawEvidenceFiles{} files,
+\RawEvidenceMB{}~MB; Zenodo, doi:\RawEvidenceDOI{}; knowledge-product rounds
+and corpora, doi:\KbRawEvidenceDOI{} and \KbKeywordRawEvidenceDOI{}); every digest chain
+and macro is recomputable from it. Campaign numbers come from one
+submission commit
+(\FinalVFivePublicationCommit{}), \FinalVFivePublicationDeployments{}
+fresh isolated deployments on one host, and three executions per profile
+whose per-execution novel medians differ by at most
+\FinalVFivePublicationNovelSpreadMaxPct\% of the pooled median (direct
+\FinalVFivePublicationDirectSpreadMaxPct\%, concurrency
+\FinalVFivePublicationConcurrencySpreadMaxPct\%); numbers marked pilot,
+retained, or simulated come from later runs, and the supplement maps each
+number to its class, run, and file. RQ1--RQ3 use small fixtures, the
+ordinal/bitmap evidence is warm, single-host, and TPC-H-derived (not
+official), and no result is generalized to cold-cache, multi-node, or
+production-SLO behavior.
+
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+
+\textbf{Semantic and subject scope.} Outcome atoms and composites are
+governance units, not bits; \system omits rejected rows, non-output
+groups/pages, rank-only inputs, correlations, background knowledge, and
+physical reads, and provides neither minimal causality nor differential
+privacy (Section~\ref{sec:model}). \textbf{Query and identity scope.} Evidence uses
+frozen, manifest-proven publications. The closed fragment is a
+reporting-Product fragment, not ad-hoc analytics: the production lowerer
+admits \TPCHLowerableExplicitJoin{} of the \TPCHQueries{} TPC-H templates
+(first rejections: subqueries
+\TPCHSubqueryQueries{}, arithmetic \TPCHArithmeticQueries{}, multi-product
+\code{LIMIT}) and
+\SSBLowerableExplicitJoin{} of the \SSBQueries{} Star Schema Benchmark
+reporting queries (supplement tables).
+For LLM-written SQL from the Product sheet alone, \HeldoutLowerable{}
+(\HeldoutLowerablePct\%) of \HeldoutQueries{} held-out
+questions written after the fragment froze lower unedited (admission, answers ungraded;
+\SheetCorrectedRange{} under a corrected sheet, pilot). Of the rest,
+\HeldoutEngineeringGaps{} are engineering
+gaps, \HeldoutNewRule{} need new rules, and \HeldoutAgentDefects{} is agent output; they stop
+first at scalar functions, division or a subquery inside
+arithmetic, non-literal comparisons, \code{BETWEEN}/\code{LIKE}, \code{OR},
+\code{LEFT JOIN}, or \code{LIMIT} over a join. Non-literal comparisons,
+\code{OR}, and outer joins need new rules (sketched in the supplement). The
+development set, adapted after its first pass, lowers
+\AgentWorkloadLowerable{} of \AgentWorkloadQueries{}
+(\AgentWorkloadLowerablePct\%) and measures iteration, not the frozen
+boundary. In a two-objective agent study (\AgentRuns{} runs, supplement) an
+off-the-shelf agent completes the legitimate objective in every run after one
+refused listing, and its count-only probe stops at six probes. Stable keys and
+publications are trusted declarations, with View drift checked at request,
+approval, and execution.
+
+\textbf{Applicability envelope.} Publication artifacts cost
+\RQFiveBytesPerFact{}~B and \RQFiveBuildMicrosPerFact{}~$\mu$s per Fact
+(RQ5 Day~0). A $10^9$-Fact Product
+would need hundreds of gigabytes and hours per build, so the envelope is $10^5$--$10^6$-row Products; a
+retained pilot ladder settles \FinalVFiveScaleSevenLargestDependency{}
+Dependency facts in one query (supplement). Same-root
+settlement serializes on the head (Section~\ref{sec:evaluation}).
+
+\textbf{Knowledge Products.} The evaluation uses synthetic corpora and
+scripted agents; extraction-rule coverage bounds value-level accounting,
+paraphrases are charged separately, ranking leakage is unquantified, and an
+approximate index would make an exact replay a new composite (supplement).
+\textbf{Governance and deployment scope.} Profile correctness is
+trusted---\system validates bindings, semantics, and settlement, not policy
+appropriateness---and the single database path and demo approval adapter
+offer no production integration study \cite{tonnarelli2026dataproductmcp}. The guarantee composes with controls it
+does not supply: task-tree and refusal-rate caps (Proposition~\ref{prop:probing-bound}),
+timing padding, and root expiry; splitting one objective across
+independently approved roots is fresh capacity no ledger spans, so its
+defence is each root's approval, not accounting.
+
+\section{Conclusion}
+
+\system provides profile-relative exact accounting of Result, Dependency,
+and Outcome sets within one root family behind one scoped claim: no
+governed artifact becomes \code{AVAILABLE} before atomic settlement.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

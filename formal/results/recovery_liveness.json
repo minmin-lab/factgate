@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at": "2026-08-09T12:44:40Z",
+  "tool": "TLC",
+  "tool_version": "1.7.1",
+  "model": "formal/RecoveryLiveness.tla",
+  "config": "formal/RecoveryLiveness.cfg",
+  "model_sha256": "399f98b630e77f2ae8e6cb8311d36e36d12a7fec0794b0d592e3b7d1844d3536",
+  "config_sha256": "d912f683839f265736540945cf08303e6830f1c780446b43217c4e68e27d754d",
+  "raw_log": "formal/results/recovery_liveness.log",
+  "log_sha256": "b1399158885da4a6836c5edfdb371ccb8f4969ac82be079a0d0d572c2d96acaa",
+  "states_generated": 221,
+  "distinct_states": 135,
+  "search_depth": 7,
+  "exit_code": 0
+}

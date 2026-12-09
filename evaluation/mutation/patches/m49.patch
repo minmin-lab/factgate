@@ -1,0 +1,13 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -930,7 +930,8 @@
+ 	for _, row := range input.Rows {
+ 		matches := true
+ 		for _, field := range fields {
+-			equal, err := SQLValueNotDistinctV2(types[field], row.Cells[field].Value, output[field])
++			truth, err := SQLValueEqualV2(types[field], row.Cells[field].Value, output[field])
++			equal := truth == SQLTrue
+ 			if err != nil {
+ 				return nil, err
+ 			}

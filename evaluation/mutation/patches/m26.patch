@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/predicate_footprint.go b/internal/queryplan/predicate_footprint.go
+--- a/internal/queryplan/predicate_footprint.go
++++ b/internal/queryplan/predicate_footprint.go
+@@ -300,7 +300,7 @@
+ 	case "IN":
+ 		op = "EQ"
+ 	case "NOT IN":
+-		op = "NE"
++		op = "EQ"
+ 	default:
+ 		return "", nil, fmt.Errorf("operator %q is outside %s", filter.Op, PredicateFootprintVersion)
+ 	}

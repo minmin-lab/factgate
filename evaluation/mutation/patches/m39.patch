@@ -1,0 +1,12 @@
+diff --git a/internal/control/ordinal_exposure.go b/internal/control/ordinal_exposure.go
+--- a/internal/control/ordinal_exposure.go
++++ b/internal/control/ordinal_exposure.go
+@@ -1023,7 +1023,7 @@
+ 		delta.ReleaseFacts > taskLimits.ReleaseFacts-used.ReleaseFacts)) ||
+ 		(delta.InfluenceFacts > 0 && (delta.InfluenceFacts > rootLimits.InfluenceFacts-used.InfluenceFacts ||
+ 			delta.InfluenceFacts > taskLimits.InfluenceFacts-used.InfluenceFacts)) ||
+-		(delta.OutcomeFacts > 0 && (delta.OutcomeFacts > rootLimits.OutcomeFacts-used.OutcomeFacts ||
++		(delta.OutcomeFacts < 0 && (delta.OutcomeFacts > rootLimits.OutcomeFacts-used.OutcomeFacts ||
+ 			delta.OutcomeFacts > taskLimits.OutcomeFacts-used.OutcomeFacts))
+ }
+ 

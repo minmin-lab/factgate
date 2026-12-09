@@ -1,0 +1,16 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -757,10 +757,10 @@
+ 					}
+ 					continue
+ 				}
+-				if err := support.MergeChecked(member.Cells[spec.Field].Support); err != nil {
++				if err := support.MergeChecked(newEmptyFactSet()); err != nil {
+ 					return RelationV2{}, err
+ 				}
+-				if err := witness.Merge(member.Cells[spec.Field].Witness); err != nil {
++				if err := witness.Merge(make(WitnessMultiset)); err != nil {
+ 					return RelationV2{}, err
+ 				}
+ 			}

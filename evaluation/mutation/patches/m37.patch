@@ -1,0 +1,11 @@
+diff --git a/internal/exposure/fact.go b/internal/exposure/fact.go
+--- a/internal/exposure/fact.go
++++ b/internal/exposure/fact.go
+@@ -2090,6 +2090,7 @@
+ 			return Observation{}, fmt.Errorf("%w: mixed exposure profiles", ErrInvalid)
+ 		}
+ 		set, _ := NewFactSet(normalized.Release...)
++		release = newEmptyFactSet()
+ 		if err := release.MergeChecked(set); err != nil {
+ 			return Observation{}, err
+ 		}

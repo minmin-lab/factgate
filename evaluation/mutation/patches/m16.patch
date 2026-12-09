@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -262,7 +262,7 @@
+ 	}
+ 	result := cloneRelationShapeV2(input)
+ 	for _, source := range input.Rows {
+-		if predicate(source) != SQLTrue {
++		if predicate(source) == SQLFalse {
+ 			continue
+ 		}
+ 		row := cloneRowV2(source)

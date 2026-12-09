@@ -1,0 +1,1400 @@
+% PVLDB Vol. 20 (VLDB 2027) version of the FactGate manuscript.
+% Restructured 2026-12-01 (see README.md); it no longer follows
+% paper/tkde/main.tex section by section. Template: TEMPLATE-SOURCE.md.
+% Numbers no generator produces (pilot, simulated, code-derived, deployment)
+% live in provisional.tex and carry a dagger; generated/sealed.tex holds the
+% sealed campaign's.
+\documentclass[sigconf, nonacm]{acmart}
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\usepackage{pvldb}% VLDB/PVLDB formatting overrides, see pvldb.sty for details.
+                      % Do not remove -- required for consistent proceedings
+                      % formatting across all VLDB submissions.
+%%% VLDB block end %%%
+
+%% The following must be set for each paper (values below are placeholders).
+\renewcommand\vldbdoi{XX.XX/XXX.XX}
+\renewcommand\vldbpages{XXX-XXX}
+% leave empty if no availability url should be set
+\renewcommand\vldbavailabilityurl{https://github.com/minmin-lab/factgate}
+
+% amssymb is not loaded: acmart loads newtxmath, which already provides the AMS
+% symbol set and makes a later amssymb fail with "Command \Bbbk already defined".
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.geometric,shapes.symbols}
+\pgfplotsset{compat=1.18}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{url}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newcommand{\systemname}{FactGate}
+\newcommand{\system}{FactGate\xspace}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+% A DOI that may break at its slashes and dots in the narrow ACM column (same font).
+\newcommand{\doibreak}[1]{{\urlstyle{same}\expandafter\nolinkurl\expandafter{#1}}}
+\newcommand{\release}{\mathsf{release}}
+\newcommand{\facts}{\mathcal{F}}
+\newcommand{\accounted}{\mathcal{K}}
+\newcommand{\effect}{\mathcal{E}}
+\newcommand{\rieffect}{\mathcal{E}^{ri}}
+% newtxmath (loaded by acmart) already defines these four delimiters; they are
+% redefined so the rendering matches the TKDE manuscript.
+\renewcommand{\lbag}{\{\!\{}
+\renewcommand{\rbag}{\}\!\}}
+\renewcommand{\llbracket}{[\![}
+\renewcommand{\rrbracket}{]\!]}
+
+% acmart (acmthm=true) already defines theorem, conjecture, proposition,
+% lemma, corollary, example and definition; only Property is added here.
+\newtheorem{property}{Property}
+
+\input{../tkde/generated/evidence.tex}
+\input{../tkde/generated/p10.tex}
+% Internal evidence macro names preserve artifact compatibility and are not
+% exposed as system module versions in the paper.
+\newcommand{\RQFourVFourDependencyFacts}{\RQFourVFourInfluenceFacts}
+
+\input{provisional.tex}
+\input{generated/sealed.tex}
+% Lets TeX stretch interword space a little more before overfilling a line.
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+
+\title{\systemname: A Task-Scoped Data Gateway for AI Agents with
+Cumulative Exposure Accounting}
+
+% Author names, affiliations and e-mail addresses confirmed by the author on 2026-12-09.
+\settopmatter{authorsperrow=2}
+\author{Minmin Wu}
+\affiliation{%
+  \institution{China Telecom Global Limited}
+  \country{China}
+}
+\email{wuminmin@chinatelecomglobal.com}
+
+\author{Yonghua Zhao}
+\affiliation{%
+  \institution{China Telecom Global Limited}
+  \country{China}
+}
+\email{zhaoyonghua@chinatelecomglobal.com}
+
+\author{Ronghua Huang}
+\affiliation{%
+  \institution{China Telecom Global Limited}
+  \country{China}
+}
+\email{huangronghua@chinatelecomglobal.com}
+
+\author{Jiayun Xu}
+\affiliation{%
+  \institution{China Telecom Global Limited}
+  \country{China}
+}
+\email{xujiayun@chinatelecomglobal.com}
+
+\author{Hua Jiang}
+\authornote{Corresponding author.}
+\affiliation{%
+  \institution{China Telecom Global Limited}
+  \country{China}
+}
+\email{jianghua@chinatelecomglobal.com}
+
+\begin{abstract}
+Per-query authorization does not compose across an agent's pages, retries,
+rewrites, and delegated subtasks. \system is a release layer for immutable,
+pre-aggregated reporting products that accounts what one human-approved task
+draws from them. Its claim is one sentence: within one approved root family
+and one publication epoch, no governed result becomes available before atomic
+settlement, and at most the approved number of distinct declared facts of
+each kind is released, whatever the admitted sequence. The kinds are result
+cells, positive-output dependency facts, and query outcomes. This is
+compliance accounting and quota. It bounds neither inference nor extraction
+and is not a privacy guarantee, and each epoch and each separately approved
+root starts a fresh budget. Accounting is exact under declared rules over a
+closed reporting fragment and is settled on one PostgreSQL snapshot. A
+Product may declare a coarser accounting grain; a lemma shows that block
+grain is the image of row grain under a homomorphism, so conservation carries
+over. On a synthetic mart shaped like a \PMartRows{}-row pre-aggregated
+marketing mart of a large service operator, block grain builds in \PGrainBlockBuildS{}~s while row grain
+does not build beyond four months on our host; all \PMartStatements{} statements (\PMartShapes{} shapes) of the mart's
+chat assistant are admitted, against
+\TPCHLowerableExplicitJoin{} of \TPCHQueries{} TPC-H and
+\SSBLowerableExplicitJoin{} of \SSBQueries{} SSB queries. No single dependency
+budget both admits the assistant's broad tasks and holds a sweep of the mart to
+a small share. Mutation testing raises the share of seeded accounting faults
+our oracles detect from \PMutBefore{} to \PMutAfter{} of \PMutants{}.
+\end{abstract}
+
+\keywords{data exposure, query auditing, provenance, cumulative budget,
+accounting grain, reporting marts, outcome accounting}
+
+\maketitle
+
+%%% do not modify the following VLDB block %%
+%%% VLDB block start %%%
+\vldbtopmatter
+%%% VLDB block end %%%
+
+%==================================================================== 1
+\section{Introduction}
+\label{sec:introduction}
+
+Database authorization decides whether one query may execute. It does not
+say how much of a governed data product an approved task has already drawn.
+Within one approved task an agent may split projections, overlap pages,
+retry, rephrase, and delegate to subtasks while every individual query stays
+legal. Query counts ignore answer size, row counts make a one-row aggregate
+over millions of rows look cheap, and byte counts depend on encoding.
+
+\system turns one human approval into a cumulative quota over declared
+identities. Its single claim, which the evaluation tests and the conclusion
+repeats, is: \emph{within one approved root family and one publication epoch,
+no governed result becomes available before atomic settlement, and at most the
+approved number of distinct declared facts of each kind is released, whatever
+the admitted sequence.} A root family is a root task and the subtasks
+delegated from it. The three kinds are Result facts (released cells),
+Dependency facts (the base facts the declared rules say the released cells
+were derived from), and Outcome facts (predicate atoms and one composite per
+distinct query). A fact already in the ledger is not charged again, so pages,
+retries, rewrites, and delegated repeats cost nothing extra.
+
+The claim is deliberately narrow. It is not an inference bound: answered and
+refused predicates leak information that the ledger does not count
+(Section~\ref{sec:probing}). It is not a privacy guarantee and it does not
+resist extraction: an agent may take the whole approved quantity, chosen as
+it likes. The budget resets with every publication epoch and with every
+separately approved root, and every approval, including each delegated
+child's, is made by a person through the prototype's only approval mode,
+which is manual. What \system offers is that the quantity an approver signs is
+the quantity released, counted without double charging and enforced before
+any result is retrievable.
+
+The motivating case is one the mechanism handles. A chat assistant answers
+marketing questions over a pre-aggregated reporting mart whose rows are
+already aggregates per month, region, channel, account type, and finer
+segments. A task is approved to review one quarter's regional performance.
+The assistant issues grouped statements, pages through value lists, retries
+after timeouts, rephrases, and hands a sub-question to a delegated subtask.
+Per-query authorization admits every one of these statements. Under a
+declared block grain (month $\times$ region $\times$ channel $\times$ account
+type), \system charges each block of the mart at most once per field the task
+reads, so the Dependency budget reads as ``how much of the mart this task may
+draw on''; a statement sequence that tries to read every block's values stops
+when the approved number of blocks is reached. Section~\ref{sec:casestudy}
+measures this on synthetic data of the mart's shape, including its negative
+side: a broad legitimate overview reads as many blocks as a sweep, so no
+single Dependency budget separates the two.
+
+\begin{sloppypar}
+\system withholds results until settlement
+(\code{reserve ->} \code{replay lookup /} \code{execute+stream ->} \code{derive ->} \code{settle ->} \code{publish};
+Fig.~\ref{fig:architecture-settlement}). The visible statement and a
+companion statement share one frozen PostgreSQL snapshot; one Control
+transaction computes exact set novelty, checks all limits, advances the root
+head, and commits audit, receipt, and a PENDING intent; a recoverable
+object-store step then promotes the staged result to AVAILABLE.
+\end{sloppypar}
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.72\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=1.5pt, align=center, minimum height=6mm,
+    inner xsep=3pt, fill=blue!5},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=.25,
+    align=center, minimum height=9mm, minimum width=16mm, fill=green!7},
+  txnbox/.style={draw, rounded corners=1.5pt, align=center, minimum width=18mm,
+    minimum height=6mm, inner xsep=2pt, fill=blue!5},
+  decision/.style={draw, diamond, aspect=2.0, align=center, inner sep=1.5pt,
+    fill=yellow!12},
+  arrow/.style={-{Latex[length=2mm]}, semithick},
+  exchange/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, semithick},
+  return/.style={-{Latex[length=2mm]}, semithick, dashed}
+]
+% (a) Offline publication
+\node[font=\footnotesize\bfseries] at (2.6,4.3) {(a) Offline immutable publication};
+\node[box] (snapshot) at (1.2,2.8) {frozen business\\snapshot + Catalog};
+\node[box, minimum width=20mm] (compiler) at (1.2,1.6)
+  {Snapshot Index\\Compiler};
+\node[box, fill=green!7, minimum width=22mm] (sidecar) at (4.0,2.8)
+  {PG sidecar\\entity $\to$ handle};
+\node[box, fill=green!7, minimum width=22mm] (dictionary) at (1.2,.45)
+  {FactID $\leftrightarrow$ ordinal\\hot hash / cold payload};
+\node[box, fill=green!10, minimum width=22mm] (manifest) at (4.0,1.6)
+  {Catalog publication\\binds all digests};
+\draw[arrow] (snapshot) -- (compiler);
+\draw[arrow] (compiler) -- (sidecar);
+\draw[arrow] (compiler) -- (dictionary);
+\draw[arrow] (dictionary) -- (manifest);
+\draw[arrow] (sidecar) -- (manifest);
+
+
+% (b) Online path
+\node[font=\footnotesize\bfseries] at (12.5,4.3) {(b) Online exact set settlement};
+\node[box, fill=red!5, minimum width=14mm] (client) at (7.35,2.65) {Agent\\plan / result};
+\node[decision] (cache) at (10.4,2.65) {authorize +\\semantic cache};
+\node[txnbox, minimum width=26mm] (execute) at (13.65,2.65)
+  {visible SQL + streamed\\ordinal companion};
+\node[txnbox, minimum width=23mm] (derive) at (17.05,2.65)
+  {bitmap + atom/\\composite effect};
+\node[txnbox, minimum width=25mm] (cached) at (13.65,1.55)
+  {committed observation\\reference};
+\node[txnbox, minimum width=21mm] (novelty) at (17.05,1.45)
+  {exact novelty\\+ union};
+\node[txnbox, minimum width=21mm] (cas) at (15.6,.45)
+  {three-ledger\\root-head CAS};
+\node[txnbox, fill=green!10, minimum width=26mm] (commit) at (12.45,.45)
+  {commit ledgers/audit/receipt\\+ PENDING intent};
+\node[box, fill=blue!7, minimum width=25mm] (promote) at (7.35,.45)
+  {promote + verify\\AVAILABLE/CONSUMED};
+% one snapshot: the publication feeds the online visible query
+\draw[arrow] (manifest.east) -- (5.4,1.6) -- (5.4,3.5) -- (13.65,3.5) -- (execute.north);
+\node[font=\scriptsize, above] at (8.15,3.5) {one snapshot};
+\coordinate (snapcorner) at (7.0,3.9);
+\draw[arrow] (client) -- node[above, font=\scriptsize]{submit} (cache);
+\draw[return] (cache.south west) |- node[pos=.7, below, font=\scriptsize]{refuse} ([xshift=4mm,yshift=-4.5mm]client.south) -- ([xshift=4mm]client.south);
+\draw[arrow] (cache) -- node[above, pos=.25]{miss} (execute);
+\draw[arrow] (cache) |- node[near start,left]{hit} (cached);
+\draw[arrow] (execute) -- (derive);
+\draw[arrow] (derive) -- (novelty);
+\draw[arrow] (cached) -- (novelty);
+\draw[arrow] (novelty.south) |- (cas.east);
+\draw[arrow] (cas) -- (commit);
+\draw[arrow] (commit) -- (promote);
+\draw[return] (promote.north) -- node[pos=.3, left, font=\scriptsize]{result\_id} (promote.north |- client.south);
+\node[draw, dashed, rounded corners, inner sep=2mm,
+  fit=(cache)(execute)(cached)(derive)(novelty)(cas)(commit)(promote)(snapcorner),
+  label={[font=\footnotesize]below:trusted enforcement boundary}] {};
+\end{tikzpicture}
+}
+\caption{(a) Offline publication fixes ordinals; (b) online exact
+settlement, promotion, and replay.}
+\label{fig:architecture-settlement}
+\end{figure*}
+
+The contributions are: (1) a typed fact-identity semantics with inductive
+evaluation rules that define Result, positive-output Dependency, and Outcome
+sets over a closed reporting fragment, with the rules, a worked example, and
+conservation proof sketches in the paper (Section~\ref{sec:model}); (2) a
+declared accounting grain and a lemma that relates block-grain to row-grain
+accounting, with its conservative and non-conservative sides stated
+(Section~\ref{sec:grain}); (3) a same-snapshot companion statement and an
+atomic three-budget settlement protocol whose results are never available
+before settlement (Section~\ref{sec:online}); (4) a case study on a synthetic
+reporting mart of a real mart's shape (Section~\ref{sec:casestudy}); and (5)
+an evaluation organized around five questions, including a mutation study of
+how strong our correctness checks are and a probing bound with its
+calibration rule (Section~\ref{sec:evaluation}). Delegation shares one ledger
+per root family; Section~\ref{sec:delegation} describes it as part of the
+design.
+
+%==================================================================== 2
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Access auditing by lineage.} Kaushik and Ramamurthy audit complex SQL
+queries by computing which sensitive tuples a query accessed, defined through
+the query's lineage \cite{kaushik2011auditing}; SELECT triggers fire an action
+for each sensitive tuple a SELECT accesses \cite{fabbri2013select}. They are
+the closest prior work on the Dependency definition: both decide, at query
+time, which base data a result was derived from. They produce an audit trail
+or an event after the answer; \system instead keeps a cumulative set per
+approval and withholds the answer until the set fits its bound.
+Offline auditing and simulatable auditing decide whether a history determines
+protected data, and the latter also protects denials
+\cite{agrawal2004hippocratic,motwani2008auditing,kenthapadi2005simulatable};
+statistical-database inference control studied trackers and query-set overlap
+\cite{dobkin1979secure,denning1980tracker,nabar2006robustness}. \system is not
+a simulatable auditor: its refusals leak, and Section~\ref{sec:probing}
+bounds how much.
+
+\textbf{Provenance.} Lineage \cite{cui2001lineage,buneman2001why},
+semiring provenance \cite{green2007provenance,amsterdamer2011aggregate}, and
+Perm's influence-contribution semantics computed by query rewriting
+\cite{glavic2009perm} define which inputs contributed to an output; GProM and
+ProvSQL capture it inside the database \cite{arab2018gprom,senellart2018provsql}.
+\system adds no provenance model. Its Dependency footprint is cell-granular
+positive lineage (predicate, join-key, group-key, and aggregate-argument cells
+of contributing rows), and its witness is a homomorphic image of $\mathbb N[X]$
+(Section~\ref{sec:rules}). What it adds is cumulative set accounting of these
+footprints and a settle-before-release protocol.
+
+\textbf{Aggregation and history-based policies.} The cardinality-aggregation
+problem of multilevel-secure databases asks that individually releasable
+records become sensitive in quantity, which requires per-subject history
+\cite{lunt1989aggregation}; the Chinese Wall policy makes access depend on
+what a subject has already accessed \cite{brewer1989chinese}; usage control
+and history-based access control generalize both
+\cite{park2004ucon,abadi2003history}. \system's bound is a cardinality
+constraint of this family, kept per approval and per epoch over declared
+identities, with charging defined by derivation rules rather than by record
+counts.
+
+\textbf{Cumulative budgets.} DP accounting and DProvDB bound privacy loss
+\cite{dwork2014foundations,mcsherry2009pinq,zhang2023dprovdbpacmmod}. DProvDB is
+the closest in shape: a persistent per-analyst budget over views with a bound
+that also holds when analysts collude. \system's budget is weaker on both
+axes: it is per task and per epoch, and colluding roots are outside its scope.
+It meters a different quantity (distinct declared facts, no noise). OCELOT
+budgets an adversary's belief improvement along an agent trajectory
+\cite{xie2026ocelot}; that is an inference quantity, closer to what extraction
+resistance needs, which \system does not claim. Query pricing studies
+arbitrage and history-aware charges
+\cite{koutris2012query,deep2017qirana,peng2025aria}; zero-novelty replay is
+its syntactic analogue under six rewrite rules only.
+
+\textbf{Per-query and agent controls.} Data-flow control decides whether one
+SQL flow is allowed \cite{summers2026dataflow,summers2026passant}; \system
+decides whether a further allowed flow fits a cumulative contract, and the two
+compose (not evaluated). Row-level security, ABAC, query rewriting, and
+query-policy systems decide per query
+\cite{postgres16rls,rizvi2004extending,mehta2017qapla,zhang2022blockaid}; we
+keep one RLS observation in Section~\ref{sec:q2}. Task- and purpose-based
+authorization and attenuating delegation scope rights
+\cite{thomas1997tbac,byun2008purpose,birgisson2014macaroons}. Agent-side
+controls (tool capabilities, cross-tool flow state, prompt-injection
+benchmarks, data-product MCP servers)
+\cite{debenedetti2025camel,stanley2026gaap,debenedetti2024agentdojo,tonnarelli2026dataproductmcp}
+act at the tool layer; \system sits at the governed serving tier behind them.
+
+%==================================================================== 3
+\section{Accounting Model}
+\label{sec:model}
+
+\subsection{Goal, Non-Goals, and Trust}
+\label{sec:goal}
+
+The agent, its statements, retries, pages, rewrites, and delegated calls are
+untrusted and may be adaptive. The goal is the claim of
+Section~\ref{sec:introduction}: for each kind $X\in\{R,D,O\}$, at most $B_X$
+distinct FactIDs become \code{AVAILABLE} within one root family and one
+publication epoch, and nothing becomes available before the settlement that
+charges it. The model trusts identity, attribute, and approval assertions;
+the Catalog and its Exposure-Profile authors; the immutable publication
+pipeline; PostgreSQL execution and snapshot semantics; the enforcement and
+Control services; key management; and object-store access control. It does
+not cover compromised trusted services, direct database access that bypasses
+the gateway, colluding independent roots, or leakage through other tools.
+
+Three boundaries follow from the goal and are stated here so that later
+numbers are read against them. First, the ledger counts declared identities,
+so a budget fully used is a release the approver accepted, whatever the
+agent chose to take. Second, refusals and settled responses are channels: a
+refusal answers whether a novel effect fits, and a settled response returns
+the per-dimension charge; Section~\ref{sec:probing} bounds what they reveal.
+Third, a refused query has already executed, so its latency may depend on the
+footprint it did not release; this timing channel is not quantified.
+
+\subsection{Publications, Tasks, and Facts}
+
+A \emph{publication epoch} $P_e$ binds a datasource, its schema, the snapshot
+bundle that maps every stable role to an immutable reporting publication, the
+Catalog, and the ordinal dictionaries; a signed Catalog digest commits them.
+A new ETL cut creates $P_{e+1}$ and never mutates $P_e$. An approved root task
+is $T=(P,S,B,C)$: a signed policy grant $P$ (principal, Products, fields,
+scopes), the epoch binding $S$, ceilings $B=(B_R,B_D,B_O)$ with the request
+budget $B_Q$ (settled or refused attempts), and signed constraints $C$ that
+bind the Exposure Profile $\varpi$, the query language and normal-form
+version, type and collation versions, and replay identity. Every query of the
+root and its descendants runs on $P_e$; a changed binding fails closed.
+
+Base identities are $f_{row}=\langle\varpi,\nu,s,e\rangle$ and
+$f_{cell}=\langle\varpi,\nu,s,e,\allowbreak a,\tau,C_\tau(v)\rangle$ for a Catalog
+namespace $\nu$, snapshot $s$, attested entity key $e$, field $a$, type
+$\tau$, and canonical typed value $C_\tau(v)$. A derived cell has
+$f_d=\langle\varpi,\mathcal B,k_o,\allowbreak N(x),\tau,\allowbreak C_\tau(v),CW(W)\rangle$ with the
+snapshot bundle $\mathcal B$, canonical output-row key $k_o$, normalized
+expression $N(x)$, and a commitment $CW(W)$ to its witness. Encoding is typed,
+length-prefixed, and injective over PostgreSQL semantic-value equivalence
+(for example, numeric scale and NaN bit patterns do not distinguish values); a same-hash,
+different-payload row aborts. Outcome facts are the query's predicate atoms
+$A(q)$, one per canonical (field, type, collation, operator, literal), and one
+composite $c_q$ that commits to the normal form, the result observation, the
+row count, and $A(q)$. Every distinct successful query, every page included,
+therefore adds one composite, and repeated literals reuse atoms.
+
+\subsection{Evaluation Rules}
+\label{sec:rules}
+
+The closed core is
+\begin{align*}
+e ::={}& \operatorname{Scan} \mid \sigma_{p;F}(e) \mid \pi_A(e) \mid \pi_{A;x}(e)
+\mid e\bowtie_\Theta e\\
+&\mid e\cup_\delta e \mid \gamma_{G;\mathcal A}(e)
+\mid \operatorname{Page}_{O,K,o,l}(e)
+\end{align*}
+with conjunctive predicates over $\{=,\ne,<,\le,>,\ge,\code{LIKE},\code{IN},
+\code{NOT IN}\}$ and literals, inner equijoins over a connected graph of at
+most 16 Catalog roles, two-branch union-distinct, \code{COUNT}, \code{COUNT
+DISTINCT}, \code{SUM}, \code{MIN}, \code{MAX}, exact \code{AVG}, \code{HAVING}
+as $\sigma$ over $\gamma$, and single-Product exact $\{+,-,\times\}$ derived
+cells. It has no \code{OR}, \code{BETWEEN}, scalar functions, division,
+subqueries, or outer joins; unsupported input is refused.
+
+Every row $t$ and cell $t.a$ carries an annotation $\alpha=(S,W)$: a support
+set $S$ of base FactIDs and a witness multiset $W$ with
+$\operatorname{support}(W)=S$. Same-proof composition is
+$\alpha\oplus\alpha'=(S\cup S',W+W')$; alternative proofs (union-distinct
+members) compose by $\alpha\sqcup\alpha'=(S\cup S',\max(W,W'))$. Scan gives
+row $i$ the annotation $(\{BR_i\},[BR_i\mapsto1])$ and each cell
+$(\{BC_i^a\},[BC_i^a\mapsto1])$. The evaluation rules are big-step and
+partial (a failed premise yields no relation and settles nothing); in the
+following $R$ is the child result and $t\in R$:
+{\small
+\begin{align*}
+&[\text{E-Select}]\ \lbag t[\alpha_r:=\alpha_r(t)\oplus
+  \textstyle\bigoplus_{a\in F}\alpha_a(t)] \mid \llbracket p\rrbracket_t=\mathsf T\rbag\\
+&[\text{E-Project}]\ \text{restrict the cells of each } t \text{ to } A;\ \alpha_r \text{ unchanged}\\
+&[\text{E-Join}]\ \lbag J(t_1,t_2)\mid
+  \textstyle\bigwedge_{(a=b)\in\Theta}\llbracket t_1.a=t_2.b\rrbracket=\mathsf T\rbag,\\
+&\quad\alpha_r(J)=\alpha_r(t_1)\oplus\alpha_r(t_2)\oplus
+  \textstyle\bigoplus_{(a=b)\in\Theta}\big(\alpha_a(t_1)\oplus\alpha_b(t_2)\big)\\
+&[\text{E-Union}]\ \text{one row } U_C \text{ per class } C \text{ of } R_1\uplus R_2
+  \text{ under } {\equiv_\Gamma},\\
+&\quad\alpha_r(U_C)=\textstyle\bigsqcup_{t\in C}\big(\alpha_r(t)\oplus
+  \bigoplus_{a\in\Gamma}\alpha_a(t)\big)\\
+&[\text{E-Group}]\ \lbag G_Q\mid Q\in\operatorname{Part}_G(R)\rbag,\\
+&\quad\alpha_r(G_Q)=\textstyle\bigoplus_{t\in Q}\big(\alpha_r(t)\oplus
+  \bigoplus_{g\in G}\alpha_g(t)\big),\\
+&\quad\alpha_{a'}(G_Q)=\textstyle\bigoplus_{t\in Q}\alpha_{\arg(a')}(t)\\
+&[\text{E-Page}]\ \text{the slice } [o,o{+}l) \text{ of } R \text{ sorted by } O
+  \text{ then the Catalog keys } K
+\end{align*}}
+Predicates use three-valued logic and keep only true rows; $\equiv_\Gamma$ and
+$\operatorname{Part}_G$ use typed \code{IS NOT DISTINCT FROM}. Union includes
+every candidate and every distinctness field, hidden ones included; Group
+includes group-key inputs and the complete aggregate argument bag, NULL and
+non-extreme \code{MIN}/\code{MAX} inputs included; Page copies annotations only
+for the selected slice, and every \code{ORDER BY} column must be selected, so
+only the Catalog tie-break suffix is order-only. A derived cell $\pi_{A;x}$
+has the annotation $\bigoplus_{a\in\mathrm{cols}(x)}\alpha_a(t)$, and
+\code{HAVING} is E-Select over the group rows, adding each read aggregate
+cell's annotation. A join row's key hashes its two
+children's keys, so fanout stays visible in $W$. For \code{COUNT(*)} the
+argument is the member row: its witness is the member rows' full row
+witnesses (row fact, predicate cells, and join-key cells) without the group
+keys. The group-key cells enter the Dependency set through the output row's support
+$\alpha_r(G_Q)$ and not through this cell's witness; the deployed (V5)
+derivation implements exactly this. Floating-point \code{SUM} is refused because a bag fixes no
+fold order.
+
+For the visible fields $V$ of the result $R$, the effect is
+\begin{align}
+\facts_R&=\{\operatorname{mat}(R,t,a)\mid t\in R,\ a\in V\},\nonumber\\
+\facts_D&=\textstyle\bigcup_{t\in R}S_r(t)\cup\bigcup_{t\in R,a\in V}S_a(t),
+\label{eq:effect}
+\end{align}
+and $\facts_O=A(q)\cup\{c_q\}$, where $\operatorname{mat}$ reuses a cell's base
+FactID when it is an unchanged base cell and otherwise mints $f_d$. Rows a
+predicate rejects, groups \code{HAVING} drops, and rows outside a page
+contribute nothing (positive output); an empty answer has an empty Dependency
+set but still charges its atoms and composite.
+
+\emph{Provenance position.} $S$ is lineage at cell granularity. $W$ is not
+how-provenance: if a row's $\mathbb N[X]$ annotation is mapped to the
+componentwise maximum of its monomials' exponent vectors, sums become $\max$
+and products become $+$, which is a semiring homomorphism onto the $(\max,+)$
+semiring on $\mathbb N^X\cup\{\bot\}$ (the zero polynomial maps to $\bot$).
+$W$ is that image. It forgets coefficients and
+which exponents co-occur in one monomial, so it is a strict coarsening of
+$\mathbb N[X]$; it keeps join multiplicity and makes alternative proofs
+idempotent, which is what the Result identity needs.
+
+\emph{Example.} A Product \code{orders(id,dept,amt)} holds
+$r_1=(1,S,4)$, $r_2=(2,S,7)$, $r_3=(3,S,9)$, $r_4=(4,T,8)$, and
+$r_5=(5,T,2)$. Query
+$q_1=\pi_{id,amt}\sigma_{dept=S}$ returns $r_1$--$r_3$ and charges 6 Result
+cells, 12 Dependency facts (three row facts, three \code{dept} cells read by
+the predicate, six visible cells), and 2 Outcome facts (atom $dept{=}S$,
+composite). Splitting it into $\pi_{id}$ and $\pi_{amt}$ charges $0/0/2$; a page
+returning $r_2,r_3$ charges $0/0/1$; an exact replay, by the root or a
+delegated child, charges $0/0/0$. Query
+$q_2=\gamma_{dept;\code{SUM}(amt)}\sigma_{amt>5}$ returns $(S,16)$ and $(T,8)$
+from members $r_2,r_3$ and $r_4$. Its Dependency set is each member's row
+fact, \code{amt} cell (predicate and argument), and \code{dept} cell (group
+key), 9 facts, of which only the 3 of $r_4$ are new after $q_1$; it charges 4
+new Result cells and 2 Outcome facts. Under $B=(10,15,4)$ both settle
+and the ledger reads $(10,15,4)$; any further query with a new atom is
+refused uncharged. Sections~\ref{sec:grain} and~\ref{sec:companion} continue
+the example.
+
+\subsection{Conservation and What Is Proved}
+\label{sec:conservation}
+
+\begin{proposition}[Split, page, and join conservation]
+\label{thm:base-conservation}
+For one result $R$, merging the effects of disjoint visible field sets
+$V_1\cup V_2=V$, or of a complete partition of $R$'s rows into pages, gives the
+effect of the complete query; overlapping pages and repeats charge each
+Result and Dependency FactID once; join fanout changes witness multiplicity
+but not the Dependency set.
+\end{proposition}
+\emph{Proof sketch.} In Eq.~\eqref{eq:effect}, both unions distribute over
+$V=V_1\cup V_2$, and E-Page copies each selected row with its annotations, so
+a partition of row indices distributes the same unions; overlap and repetition
+vanish by idempotence of $\cup$. E-Join adds multiplicities with $\oplus$, but
+$\facts_D$ takes supports, and $\operatorname{support}(W+W')=S\cup S'$, so a
+base fact reached through $k$ join partners contributes once; for a
+connected join graph, induct over the deterministic fold. The Result side
+needs one more step: a derived cell's identity contains $CW(W)$, so the same
+expression over the same rows has one identity in every split, while a
+changed witness (a different member set) yields a different Result fact, as
+intended. $\square$
+
+\begin{lemma}[Normal-form soundness]
+\label{thm:nf-soundness}
+For queries $q_1,q_2$ in the closed fragment over the same task binding, if
+their typed normal forms are equal then their effects are equal.
+\end{lemma}
+The normal form applies six rewrites only: alias erasure, canonical spelling
+of fields, operators, and typed literals, sorting of commutative components,
+one canonical fold of a connected equijoin graph, collapse of a duplicate
+union branch when its child has a full-tuple distinctness proof, and the
+Catalog page-order suffix. Because the effect is computed from the normalized
+term, the lemma holds by construction once each rewrite is shown to preserve
+the evaluated bag; the side conditions (for instance, a narrowing projection
+can merge distinct tuples, so it does not carry a distinctness proof) are
+where the content is. The lemma gives zero-charge replay for these rewrites
+and claims nothing for other equivalent SQL.
+
+What is by construction and what is not. By construction: $|E_X|\le B_X$ for
+the settled set (settlement checks it), Lemma~\ref{thm:nf-soundness} given the
+per-rule side conditions, and Outcome replay identity. Proved from the rules:
+Proposition~\ref{thm:base-conservation} and Lemma~\ref{lem:grain}. Not proved:
+that the deployed derivation computes Eq.~\eqref{eq:effect}. That is an
+empirical claim, checked against oracles written by us from the same
+specification, and Section~\ref{sec:q1} measures how strong those checks are.
+
+%==================================================================== 3.5
+\subsection{Declared Accounting Grain}
+\label{sec:grain}
+
+A pre-aggregated Product's rows are already aggregates, so row grain treats
+each of them as a separately sensitive detail row and charges a grouped
+statement over a month of the mart once per contributing row. A Product may
+therefore declare grain columns $G$. Let $\beta(r)$ be row $r$'s value on $G$,
+its \emph{block}. The publication pipeline derives a block publication with
+one row per block (key $G$, measures summed within the block, finer text
+dimensions replaced by a placeholder) in the same transaction as the frozen
+row copy, so block values are fixed for the epoch. For a declared-grain
+Product, a statement charges, for every block containing a participating
+row, the block's row fact and the block's cell fact for every field the
+statement filters, groups, or aggregates. With
+$h(\mathrm{row}(r))=\mathrm{row}(\beta(r))$ and
+$h(\mathrm{cell}(r,c))=\mathrm{cell}(\beta(r),c)$:
+
+\begin{lemma}[Grain homomorphism]
+\label{lem:grain}
+For every admitted single-Product grouped statement $q$ on a declared-grain
+Product, $\facts_D^G(q)=h(\facts_D^{row}(q))$.
+\end{lemma}
+\emph{Proof.} Both footprints are unions, over participating rows $r$, of
+$\{\mathrm{row}(r)\}\cup\{\mathrm{cell}(r,c)\mid c\in C(q)\}$, with $r$ replaced
+by $\beta(r)$ in the block case, and $h$ maps each term of the first union to
+the corresponding term of the second. $\square$
+
+Since $h(X\cup Y)=h(X)\cup h(Y)$, every conservation statement of
+Proposition~\ref{thm:base-conservation} that equates unions of row-grain
+footprints holds at block grain; joins are refused on such Products, so join
+multiplicity does not arise, and root-family safety
+(Property~\ref{thm:root-family-safety}) does not depend on how facts are
+formed. The lemma has two readings. \emph{Coverage is conservative}: a block
+is charged in full as soon as one of its rows participates. \emph{Row novelty
+is not}: $|h(X)|\le|X|$, and once a block is in the ledger, further rows of
+that block add nothing. The declaration is the owner's statement that rows
+within a block are not separately sensitive; detail Products keep row grain,
+which is the case where $G$ is the entity key and $h$ is the identity.
+
+In the example, declaring $G=\{dept\}$ maps $q_2$'s nine row-grain facts to
+six block facts (row, \code{amt}, \code{dept} of blocks $S$ and $T$). Result
+identity keeps its form but its witness ranges over blocks: two grouped
+outputs with the same group, expression, and value over the same blocks are
+one Result fact even when different rows produced them; the differing
+predicate is still charged as an Outcome atom and composite.
+
+Fail-closed rules, checked by tests rather than proved: statements that
+return detail rows, joins, and unions over a declared-grain Product are
+refused; such a Product is admitted only on the deployed V5 ordinal path, and
+Catalog validation refuses it on any other route; a participating row whose
+block key is NULL or not in the published snapshot is refused rather than
+dropped (an earlier port used an inner join there and under-counted); and
+publication refuses data in which the NULL placeholder occurs as a real key
+value or a non-text key column is NULL.
+
+%==================================================================== 4
+\section{Online Accounting}
+\label{sec:online}
+
+\subsection{Publication and Ordinals}
+
+The publication compiler turns each frozen snapshot into immutable segments:
+it sorts the full hashes of every row and cell FactID of a segment and
+assigns 32-bit ordinals, so each segment has a FactID--ordinal bijection. A
+PostgreSQL \emph{sidecar} maps attested entity keys to ordinal handles, and one
+manifest binds snapshot, schemas, sidecar, dictionaries, and digests.
+Release and Dependency sets are segmented Roaring bitmaps
+\cite{chambi2016roaring}; within one segment OR, ANDNOT, and popcount are
+union, difference, and cardinality, so novelty against the ledger is exact.
+Outcome hashes, which have no precompiled dictionary, live in a Merkle-radix
+set partitioned by 16-bit hash prefix; membership compares all 256 bits. The
+\emph{root head} is the Control row holding a family's three set digests and
+an epoch, advanced only by compare-and-swap (CAS).
+
+\subsection{The Companion Statement}
+\label{sec:companion}
+
+The visible statement alone does not say which base rows produced a grouped
+answer. The compiler therefore emits a second, \emph{companion} statement
+that the gateway runs in the same read-only \code{REPEATABLE READ} transaction,
+so both read one snapshot and the companion cannot describe rows the visible
+answer did not use. On immutable publications the shared transaction is a
+guard: it excludes a companion that reads another publication or a relation
+that is not frozen, which the epoch binding check also refuses. The construction is per plan shape. For an ungrouped
+single-Product plan, the visible statement itself is extended with the hidden
+evidence columns (entity key and every predicate field) and ordered by the
+stable entity key; it serves as its own companion, and only the requested
+fields are released. For a grouped plan, the companion selects the evidence
+columns (group keys, entity key, predicate fields, aggregate arguments) under
+the same predicate, ordered by group keys and then entity key, so it emits one
+row per positive member row, grouped as the visible answer groups them. Each
+companion row is bound through the sidecar to its ordinal handle; the
+gateway's program (a canonical, digest-bound description of field bindings
+and witness rules) turns the row into its row-fact and cell-fact ordinals,
+adds multiplicities within a group (same proof) or takes the maximum across
+union-distinct branches (alternatives), and a hash-ordered $k$-way merge
+reproduces the witness commitment $CW(W)$ of every derived Result cell. For
+joins the companion projects one handle per source along the deterministic
+fold. For a declared-grain Product, the companion groups by the group keys
+plus the block key and reads each remaining evidence column through
+\code{MIN}, because only which block and which field are needed, not the
+per-row value; the gateway then handles one row per (group, block), and a
+left join to the block publication turns a missing block into a refusal.
+
+\emph{Example (cont.).} For $q_2$ the visible statement is
+\code{SELECT dept, SUM(amt) FROM orders WHERE amt > 5 GROUP BY dept}; the
+companion is \code{SELECT dept, id, amt FROM orders WHERE amt > 5 ORDER BY
+dept, id} with the sidecar handle, returning $(S,2,7),(S,3,9),(T,4,8)$. The
+gateway maps them to nine ordinals; ANDNOT against the ledger bitmap leaves
+the three of $r_4$. Under block grain $G=\{dept\}$ the companion is
+\code{SELECT dept, MIN(amt) ... GROUP BY dept} and yields two blocks and six
+ordinals.
+
+\subsection{Settlement and Release}
+
+For one query (Fig.~\ref{fig:architecture-settlement}b) the gateway
+reauthorizes, reserves resources, and looks up semantic replay under the
+signed grant and publication binding. On a miss it runs the visible and
+companion statements, derives the three effects, and stages the encrypted
+result privately. One Control transaction then computes exact novelty against
+the root head, refuses if any $|K_X|+|\Delta_X|>B_X$, swaps all three heads
+together (a stale read rereads and recomputes every dimension), and commits
+the charge, the PENDING intent, the audit record, and an Ed25519 receipt. A
+second transaction marks the result AVAILABLE after verifying promotion to the
+canonical object. Before settlement, every failure rolls back; after it, a
+promotion failure neither refunds nor re-executes but resumes the charged
+PENDING result. A settlement that exceeds its deadline rolls back, is
+recorded as a failed query that charges one request and no fact, and returns
+a dedicated terminal code. Thus
+$\mathsf{Observed}\subseteq\mathsf{Available}\subseteq\mathsf{Accounted}$:
+download is not tracked, so accounting upper-bounds observation. A semantic
+replay skips business SQL, charges nothing, and is still reauthorized,
+metered, audited, and receipted; roots on $P_{e+1}$ cannot hit $P_e$ entries.
+
+\subsection{What Refusals and Responses Reveal}
+\label{sec:probing}
+
+A refused attempt returns only \code{EXPOSURE_BUDGET_EXHAUSTED}, charges no
+fact and no Outcome atom, and leaves the root ledger unchanged; it consumes
+one unit of the attempting task's $B_Q$ and counts its visible rows against
+the task's row budget. A settled response returns the per-dimension charge and the used and
+limit counters. An agent that reads them can first spend secret-independent
+queries to drain one dimension to zero remaining; after that, a probe whose
+answer would be non-empty is refused and only an empty one settles, so the
+refusal itself carries the data.
+
+\begin{proposition}[Probing bound]
+\label{prop:probing-bound}
+Let $Q=\sum_{i\le k}B_Q^{(i)}$ over a task tree of $k$ tasks, let $S\le B_O$
+bound the settled queries of the root family that are not replays
+($S\le\lfloor B_O/2\rfloor$ for single-atom threshold probes), let $M$ bound the
+distinct responses (rows and counters) of one settled query, and let
+$N(Q,S)=\sum_{j\le S}\binom{Q}{j}$. Any adaptive strategy reveals at most
+$\log_2 N(Q,S)+S\log_2 M$ bits, where $\log_2 N(Q,S)\le\min\{Q,\,S\log_2(eQ/S)\}$.
+A strategy that branches only on admit/refuse outcomes has at most $N(Q,S)$
+admit/refuse patterns.
+\end{proposition}
+\emph{Proof sketch.} A strategy is a decision tree over at most $Q$ attempts;
+a node branches into ``refused'' and, if settled, one branch per response. A
+replay (exact, or of an equal normal form) settles at zero charge whatever the
+data and returns its earlier answer, so it does not branch. Every other
+settled query adds a composite Outcome fact, so a path has at most $S$ such
+positions; a leaf is determined by those positions and their responses, which
+gives at most $\sum_{j\le S}\binom{Q}{j}M^j$ leaves, and $N(Q,S)$ when
+responses do not branch. $\square$
+
+The first term is the refusal channel; the second is the released data
+itself, whose cells $B_R$ counts and whose charges carry at most
+$\sum_X\log_2(B_X{+}1)$ bits per response. If refusals do not depend on the
+data, the first term carries nothing, and a strategy that reads each settled
+answer as one threshold bit learns at most $S$ bits. For calibration the
+request budget still caps $Q$: we recommend setting it to the expected number
+of settled queries plus a small margin, which makes $Q$ close to $S$ and the
+refusal term close to $S$. Section~\ref{sec:q5} tests the rule.
+
+%==================================================================== 5
+\section{Delegation and Budgets}
+\label{sec:delegation}
+
+A child authorization is signed by a person, names both the root and the
+parent, keeps the subject, Catalog, datasource, and profile, and may only
+narrow Products, fields, scopes, expiry, and budgets; every execution
+revalidates the ancestor chain. All descendants settle against the root's
+ledger, so a fact a parent and child both request is charged once, and adding
+workers creates no release capacity. A child's own ceiling is checked against
+the family total. Request budgets are per task, so a $k$-task tree adds
+refusal capacity (Proposition~\ref{prop:probing-bound}); approvals fix $k$. In the example, a delegated child that re-issues $q_1$
+replays at $0/0/0$ against the shared ledger, and a child whose own ceiling is
+below the family total can then settle only zero-novelty replays. Revoking the
+root blocks new descendant queries.
+
+\begin{property}[Atomic root-family budget safety]
+\label{thm:root-family-safety}
+Every committed head equals the componentwise union of the effects of exactly
+the queries whose swap succeeded, and $|K_X|\le B_X$ for all $X$.
+\end{property}
+\emph{Argument.} Induct on successful swaps in linearization order
+\cite{herlihy1990linearizability}: the initial head is empty, each successful
+swap extends the head by the effect computed against the head it read, and the
+bound check precedes the swap; bitmap and Outcome-set operations are exact
+set operations, so the representation does not change the argument.
+
+Conservation stops at the root and the epoch. A second root for the same
+principal, or a root approved on $P_{e+1}$, has an independent ledger, so two
+roots on one Product double its capacity and unchanged content is charged
+again after rollover. Removing the snapshot from FactIDs would deduplicate
+across epochs, but a per-principal ledger that outlives approvals is outside
+the task-scoped contract and is not implemented. Budget units are distinct
+accounted identities with unit weight; they are not harm, knowledge, bits, or
+$\epsilon$, and a budget must be acceptable when fully used. $B_O$ bounds
+distinct successful queries (each page settles a composite) plus distinct
+atoms; $B_R$ and $B_D$ bound release size. With declared grain, $B_D$ reads as
+blocks times fields (Section~\ref{sec:casestudy}).
+
+%==================================================================== 6
+\section{Case Study: A Reporting Mart}
+\label{sec:casestudy}
+
+\textbf{The mart.} The marketing department of a large service operator serves a
+pre-aggregated reporting mart to an internal chat assistant. Its fact table
+has \PRealRows{} rows in \PMartMonths{} monthly partitions; each row is
+already an aggregate over a month, region, channel, account type, and finer
+segment dimensions, with several additive measures. Under the block grain
+month $\times$ region $\times$ channel $\times$ account type it has
+\PRealBlocks{} blocks. The assistant renders every SQL statement from a
+deterministic template: one Product, grouped projections, \code{SUM} and
+\code{COUNT}, literal \code{=} and \code{IN} filters, optional \code{ORDER BY} and
+\code{LIMIT}; category folding, zero filling, and shares are computed in the
+client. All measurements below use a deterministic synthetic mart of the same
+shape (\PMartRows{} rows, \PMartBlocks{} blocks, \PMartRowsPerBlock{} rows per
+block) and generic names; no real column, value, or business figure enters
+the paper.
+
+\textbf{Why row grain is wrong here.} Row grain charges a one-month grouped
+statement once per contributing aggregate row: a monthly breakdown by region
+charges $\PMartMonthRows\times5$ Dependency facts at row grain against
+$\PMartMonthBlocks\times5$ at block grain, a ratio of exactly the rows per block.
+The aggregate rows are not separately sensitive detail, so the larger number
+measures the mart's physical layout, and the row-grain dictionaries do not fit
+our host beyond four months (Table~\ref{tab:grain}).
+
+\textbf{What the budget means.} At block grain, sweeping one measure of the
+whole mart costs \PMartSweepFactsPerBlock{} Dependency facts per block (the
+block, its four key cells, the scope cell, the measure), and every legitimate
+statement costs blocks read times fields read. $B_D$ therefore reads as how
+much of the mart a task may draw on, and a refused sweep has obtained at most
+$\lfloor B_D/\PMartSweepFactsPerBlock\rfloor$ blocks.
+
+\textbf{Admission.} The assistant's tools reduce to \PMartShapes{} statement
+shapes; written over the synthetic mart they are \PMartCalls{} tool calls and
+\PMartStatements{} statements. All \PMartAdmitted{} were admitted at block grain
+(1 and \PMartMonths{} months) and at row grain (1 month), their answers equal the
+same SQL run directly row for row, and every Dependency charge equals an
+independent SQL count. Of \PMartNegatives{} deliberate negatives, an
+unapproved column, a disallowed aggregate, and a non-Product relation were
+refused under both grains and a detail-row statement under block grain only; a
+comparison filter on a measure was admitted, because the Catalog allows it
+(the application refuses it in its own tool layer).
+
+\textbf{Budget curve.} We approved \PMartTasks{} legitimate tasks (status
+checks, monthly breakdowns, a quarter's trend, year-over-year, a full-year
+overview, and ``which months are loaded'') and four sweep variants (one
+statement, per month, per region, per month and region) as separate tasks at
+\PMartBudgetPoints{} budget points (\PMartBudgetStatements{} statements, every
+charge equal to the independent count, every one of \PMartRefusals{} refusals
+leaving the ledger unchanged). Figure~\ref{fig:budgetcurve} shows the
+Dependency regime. A budget of 5\% of the mart's facts completes the
+\PMartFivePctDone{} narrow tasks (each needs at most \PMartNarrowMaxPct\%) and
+holds every sweep to at most \PMartFivePctSweepPct\% of the blocks; no sweep
+was admitted anything after its first refusal. The negative finding is that
+the full-year overview (\PMartOverviewPct\%) and the months listing, a
+one-statement monthly aggregate over the whole mart (\PMartAllDoneMinPct\%),
+read as many blocks as a sweep. At the smallest budget that completes all
+\PMartTasks{} tasks (\PMartAllDoneMinPct\% of the facts; executed as its own
+point in a pilot only) the finest-step sweep obtained \PMartAllDoneSweepPct\%
+of the blocks before its first refusal.
+\emph{No single Dependency budget both admits the broad legitimate tasks and
+holds a sweep to a small share}; separating them needs a separate approval
+for broad tasks. The Outcome budget does not help against a one-statement
+sweep: it costs \PMartSweepOutcome{} Outcome facts while the cheapest
+legitimate task costs \PMartCheapestTaskOutcome{}, so every Outcome budget
+that admits legitimate work admits it. A Release budget does separate summaries
+from per-block detail. In the executed Release sweep (\PMartReleasePoints{}
+points, Dependency and Outcome ample) a budget of \PMartReleaseAllDone{} Release
+facts completes all \PMartTasks{} tasks, refuses the one-statement sweep outright
+(it needs \PMartReleaseSweepOneNeeds), and holds the multi-statement sweeps to
+at most \PMartReleaseSweepMax\% of the blocks at their first refusal (per month
+\PMartReleaseSweepMonth\%, per region \PMartReleaseSweepRegion\%); no sweep
+obtained anything after it. The threshold is not a constant of the method: it
+is the Release need of the largest legitimate task, dominated by its value list
+of a fine dimension (\PMartReleaseValueList{} result cells), and below it
+\PMartReleaseBelowDone{} of the \PMartTasks{} tasks complete.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.98\columnwidth, height=0.52\columnwidth, font=\scriptsize,
+  xmode=log, xlabel={Dependency budget, \% of the mart's facts (log scale)},
+  ylabel={\%}, xmin=0.8, xmax=120, ymin=0, ymax=140, ytick={0,25,50,75,100},
+  xtick={1,2,5,10,20,40,70,100}, xticklabels={1,2,5,10,20,40,70,100},
+  legend pos=north west, legend style={font=\scriptsize, draw=none, fill=none},
+  grid=major, grid style={gray!25}]
+\addplot[blue, thick, mark=o, mark size=1.3pt] coordinates {\PCurveTasks};
+\addplot[red, thick, mark=square*, mark size=1.1pt] coordinates {\PCurveSweep};
+\addplot[red, dashed, mark=triangle*, mark size=1.2pt] coordinates {\PCurveSweepOne};
+\legend{legitimate tasks completed, blocks: finest-step sweep, blocks: one-statement sweep}
+\end{axis}
+\end{tikzpicture}
+\caption{Case study, Dependency regime (sealed, synthetic mart, one run per
+point): share of the \PMartTasks{} legitimate tasks completed and share of the
+mart's blocks a sweep holds at its first refusal.}
+\label{fig:budgetcurve}
+\end{figure}
+
+\textbf{Rollover.} Each monthly load is a new epoch. Tasks approved on the old
+epoch continue against it or fail closed, and new approvals start a fresh
+budget, so the quota is per task per load. In a recorded run before the
+sealed campaign the rollover checks pass \RQFiveChecksPassed/\RQFiveChecksTotal{} across
+\RQFiveTransitions{} transitions. \emph{Deployment observations}
+(pre-production deployment of a forked build, outside the sealed protocol;
+counts only): a rollover took \PDeployRolloverS{}~s with a
+\PDeployOutageS{}~s gateway interruption; one assistant question of
+\PDeployQuestionStatements{} statements charged \PDeployQuestionCharge{}
+Result/Dependency/Outcome facts; and \PDeployToolCalls{} tool calls returned
+the same \PDeployToolRows{} rows as the application's own SQL.
+
+%==================================================================== 7
+\section{System and Assurance}
+\label{sec:system}
+
+The Go prototype uses separate Control and Business PostgreSQL~16 databases.
+The Catalog declares Products, Views, scopes, entity keys and grain,
+publications, approval routes, and profiles; startup and every query verify
+the bindings. MCP tools cover discovery, approval, execution, delegation,
+budgets, results, and receipts; agent SQL is lowered to the canonical plan or
+refused, so no path executes agent-authored text. \system fronts the serving
+tier and replaces none of the lake, Catalog, IAM, workflow, RLS/DFC, or audit
+systems. It is a research prototype.
+
+Assurance has three layers, none of which proves the implementation. Paper
+proofs cover fact identity, the rules, conservation, and the grain lemma.
+Four bounded TLC models \cite{lamport2002specifying} check abstract root
+settlement, bitmap correspondence, Outcome-set settlement, and
+PENDING/AVAILABLE recovery at two facts per dimension
+(\ExposureFormalStates{}, \BitmapFormalStates{}, \OutcomeFormalStates{}, and
+\ArtifactFormalStates{} states); they are sanity checks. Receipts, the audit hash chain, and the Outcome-set
+digests let an auditor re-verify stored ledger state after the fact; inside
+the trust model they add audit evidence and no enforcement. Executable tests
+check the implementation: differential, concurrency, tamper, and
+fault-injection tests against PostgreSQL. A randomized root-family test drives
+the deployed settlement entry point over
+\PMutVSettleSeeds{} random delegation trees, sequentially and in concurrent
+bursts, against a plain-set model, and checks after every step that the head
+equals the model's union, every ceiling holds, a replay charges nothing, and a
+refusal changes only the request budget (Section~\ref{sec:q1}).
+
+%==================================================================== 8
+\section{Evaluation}
+\label{sec:evaluation}
+
+Five questions, each answered by one table or figure: (Q1) are the charges
+correct, and how strong is the checking (Table~\ref{tab:mutation}); (Q2) what
+does set accounting buy over counters and cost over a naive exact ledger
+(Table~\ref{tab:arms}); (Q3) what are the overhead and the scale limits
+(Tables~\ref{tab:baseline-main}, \ref{tab:throughput}, and~\ref{tab:grain}); (Q4) which workloads
+does the fragment admit (Section~\ref{sec:casestudy}); (Q5) how much do
+refusals reveal (Table~\ref{tab:adversary}).
+
+\textbf{Evidence classes.} The rules, proofs, and per-cell tables not shown
+here are in a companion technical report distributed with the artifact; this
+paper does not depend on it. \emph{Sealed} numbers come from one sealed
+campaign: one submission commit (\FinalVFivePublicationCommit{}),
+\FinalVFivePublicationDeployments{} fresh deployments on one WSL2 host
+(\PHostThreads{} threads, \PHostMemGiB{}~GiB, Ubuntu~22.04) with
+PostgreSQL~16.14, three executions per profile whose novel medians differ by at
+most \FinalVFivePublicationNovelSpreadMaxPct\% of the pooled median, and
+\FinalVFivePublicationTotalCells{} frozen cells of deterministic replays. The
+samples are repetitions of deterministic workloads, not independent tests.
+Durations are read from \code{CLOCK_MONOTONIC}; before and during the campaign
+its rate against the raw hardware clock is checked to stay within
+$1\pm0.0005$, and every deployment's environment record keeps the readings. A
+failed warmup is recorded and named but does not fail its cell; a failed
+measured sample fails its cell; the deployment-free half may be re-run once, as
+a whole, and is then reported (this campaign: \PSealedWarmupsFailed{} failed
+warmups, \PSealedDeploymentFreeReruns{} re-runs). Numbers marked $^\dagger$
+are not sealed: \emph{pilot} numbers are single executions on the same host
+outside the sealed protocol, \emph{simulated} numbers run on the ledger model,
+not the gateway, and the rest are read from code or are deployment
+observations. Unmarked counts that are not campaign measurements (test cases,
+generated plans, model states, benchmark templates, rollover checks, and
+artifact bytes per fact) come from test and model-checking records committed
+with the artifact before the campaign (July--September 2026); they are
+deterministic counts and sizes. Raw evidence
+and the artifact are public (\url{https://github.com/minmin-lab/factgate};
+\PRawEvidenceFiles{} files, DOI \PRawEvidenceDOI; TODO: archive of this campaign).
+
+\subsection{Q1: Correctness and Strength of the Checks}
+\label{sec:q1}
+
+Our correctness evidence compares the implementation with oracles we wrote
+from the same specification: \RQOneCases{} hand cases over \RQOneRows{} rows
+(all pass), \RQTwoExposureCases{} rewrite cases with
+\RQTwoExposureMismatches{} mismatches, \RQThreeCases{} conservation cases
+including PostgreSQL races, and \GeneratedPlans{} generated plans over
+\GeneratedFixtures{} fixtures (\GeneratedReleaseFacts{} Result and
+\GeneratedDependencyFacts{} Dependency facts; \PGenJoinPlans{} with joins,
+\PGenHavingPlans{} with \code{HAVING}, \PGenPagePlans{} with pages,
+\PGenDerivedPlans{} with derived cells, none with unions), with
+\GeneratedMismatches{} mismatches apart from the declared \code{COUNT(*)}
+witness difference of Section~\ref{sec:rules} and all
+\GeneratedSplitChecks{} split and page unions equal to the complete query. In
+the sealed campaign the oracle fixes the expected cardinalities of
+\FinalVFivePublicationIndependentOracleSamples{} samples and links
+\FinalVFivePublicationScaleDependencyLinksVerified{} committed Dependency sets
+member by member. One check is independent of our specification: a pilot on
+this host expands ProvSQL's provenance circuit \cite{senellart2018provsql} to
+base tuples in \PProvsqlLeafCells{} cells of up to \PProvsqlLeafGatesMax{}
+input gates; \PProvsqlLeafUnmapped{} gates are unmapped, and in every cell the
+row facts equal the oracle's.
+
+Agreement with our own oracles says nothing unless the oracles can fail. We
+seeded \PMutants{} accounting faults into production code (omitted or extra
+dependencies, Result identity, Outcome atoms, normal form, ledger and set
+operations, representation, NULL grouping, pagination) and ran every suite
+against each (Table~\ref{tab:mutation}). Initially the paper's oracles
+detected \PMutBefore{}, including every Dependency and
+Result-identity fault seeded in the retired V2 algebra, and \PMutVFiveBefore{} of the \PMutVFiveTotal{} in the
+deployed V5 derivation and ledger, which no oracle reached; \PMutSurvivorsBefore{}
+escaped every test. We added three oracle suites without changing production
+code: a V5 settlement property test against a plain-set model
+(Section~\ref{sec:system}; \PMutVSettleRefusals{} refusals and
+\PMutVSettleConcurrent{} concurrent steps), a V5 derivation differential over
+\PMutVDerivePlans{} generated single-Product plans against the reference
+evaluator, and a normal-form identity test that requires every identity
+component (\code{LIMIT}, \code{OFFSET}, operators, literals, \code{IN} sets) to
+change the digest and every listed rewrite not to. Detection rose to
+\PMutAfter{} of \PMutants{} and to \PMutVFiveAfter{} of \PMutVFiveTotal{} on the
+V5 path, and every mutant is now caught by some test. One survivor mattered:
+the V5 replay key holds no SQL text, so a normal form without \code{OFFSET}
+would serve page~1 for page~2; a test now pins it. Mutants in the companion
+SQL generator, the sidecar binding, and the replay lookup need a deployment to
+be detected and were not run.
+
+\begin{table}[t]
+\centering
+\caption{Mutation study (sealed, one execution): seeded faults detected by
+any paper oracle before and after the three added suites.}
+\label{tab:mutation}
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Fault class & $n$ & Before & After \\
+\midrule
+Dependency omitted & \PMutDepOmit \\
+Dependency extra & \PMutDepOver \\
+Result identity & \PMutResultId \\
+Outcome atoms/composite & \PMutOutcome \\
+Normal form & \PMutNormalForm \\
+Ledger and set operations & \PMutLedger \\
+Representation (bitmap, hash) & \PMutRepr \\
+NULL grouping, pagination & \PMutOther \\
+\midrule
+Total & \PMutants{} & \PMutBefore{} & \PMutAfter{} \\
+\quad of which V5 derivation and ledger & \PMutVFiveTotal{} & \PMutVFiveBefore{} & \PMutVFiveAfter{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q2: What Set Accounting Buys and Costs}
+\label{sec:q2}
+
+\textbf{Over counters.} The counter arms replay one frozen
+\FinalVFivePublicationRLSQueries{}-query adaptive trace over a ten-row Product
+(distinct-fact universe \FinalVFivePublicationRLSUnionDependency{}
+Dependency facts) under budgets fixed a priori by one recipe (70\% of each
+control's own unit) in three statement orders: a released-row counter, a
+query counter, and \system's set budgets (Table~\ref{tab:arms}). Both
+counters end every order having released
+\SealedCounterRowDependencyMax{} distinct Dependency facts, the whole
+universe; the set budgets stop at \SealedCounterSetDependencyMax{}, their
+limit, in every order. Row-level security answers every query, as it must
+without a cumulative budget. The trace is small and adversarial by
+construction. On \PLegitStatements{} single-purpose audit statements over the
+same Product the counters admit all \SealedCounterRowLegitAccepted{} and the
+set budgets \PLegitExactAdmitted{}, as their a-priori table predicts: these
+budgets were sized to the trace, not to a task. Whether legitimate work
+completes under a set budget is the case study's question
+(Section~\ref{sec:casestudy}), on a mart of realistic shape with task-sized
+budgets.
+
+\textbf{Over a naive exact ledger.} A naive ledger stores one PostgreSQL row
+per fact and inserts on conflict. The pairing settles the same history and
+candidate through both ledgers at $10^4$ to $10^6$ facts, at zero and full
+overlap (Table~\ref{tab:arms}). On the Release and Dependency bitmaps the
+set ledger settles \SealedNaiveTenKZeroRatio$\times$ faster at $10^4$ and
+\SealedNaiveMillionZeroRatio$\times$ at $10^6$ (zero overlap). On the Outcome
+set the naive ledger is the faster one at $10^4$
+(\SealedNaiveTenKOutcomeNaiveMS{} against \SealedNaiveTenKOutcomeSetMS~ms)
+and \SealedNaiveMillionOutcomeRatio$\times$ slower at $10^6$. The pairing is
+at the ledger level and does not include execution.
+
+\textbf{Cost of accounting at all.} A pilot on this host runs the gateway on
+an accounting-free twin of the Catalog: the common path (authorization,
+execution, artifact publication, receipt) takes \PAblationCommonPct{} of the
+governed server time, so fact accounting is only part of the overhead. These
+two cells are all this ablation can measure: the gateway admits a
+multi-Product plan only under a fact-accounting profile, so the
+accounting-free twin refuses the S2 join before execution and S2 has no
+accounting-free counterpart. It stays a pilot: the sealed protocol has no
+deployment kind without fact accounting.
+
+\begin{table}[t]
+\centering
+\caption{Q2 arms (sealed, except the last row). Counters: distinct
+Dependency facts released at the end of the adaptive trace, and statements
+admitted of \SealedCounterTraceStatements{} in the three orders. Naive ledger:
+settlement p50 of one candidate against a same-size history, set ledger vs.\
+naive, on the bitmaps at zero overlap and on the Outcome set. Last row:
+governed-time share of the common path without fact accounting (pilot).}
+\label{tab:arms}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ll}
+\toprule
+Arm & Result \\
+\midrule
+Released-row counter & \SealedCounterRowDependencyMax{} facts; admits \SealedCounterRowAccepted \\
+Query counter & \SealedCounterQueryDependencyMax{} facts; admits \SealedCounterQueryAccepted \\
+\system set budgets & \SealedCounterSetDependencyMax{} facts; admits \SealedCounterSetAccepted \\
+\midrule
+Naive ledger, $10^4$ history & \SealedNaiveTenKZeroSetMS{} vs.\ \SealedNaiveTenKZeroNaiveMS~ms; Outcome \SealedNaiveTenKOutcomeSetMS{} vs.\ \SealedNaiveTenKOutcomeNaiveMS~ms \\
+Naive ledger, $10^6$ history & \SealedNaiveMillionZeroSetMS{} vs.\ \SealedNaiveMillionZeroNaiveMS~ms; Outcome \SealedNaiveMillionOutcomeSetMS{} vs.\ \SealedNaiveMillionOutcomeNaiveMS~ms \\
+\midrule
+Accounting off & common path \PAblationCommonPct \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q3: Overhead and Scale}
+\label{sec:q3}
+
+Table~\ref{tab:baseline-main} gives the sealed per-cell medians of the core
+workloads: S1, a two-column projection over 5,000 or 50,000 orders (SF1/SF10
+name the two sizes of this corpus; they are not TPC-H scale factors); S2, an
+orders--lineitem equijoin grouped to three rows; S3, a one-column projection;
+S4, the depth-4 semantic-View form of S2; S5, a two-branch union of S1's
+shape; S6, result-heavy releases. Ratios to direct PostgreSQL range
+\FinalVFivePublicationOverheadMin--\FinalVFivePublicationOverheadMax$\times$
+and mostly reflect how fast the direct query is. A fixed floor plus a per-fact
+cost describes the governed path better: over the eleven projection cells (S1,
+S3, S6), novel latency fits \PFitFloorMS{}~ms plus \PFitMicrosPerFact{}~$\mu$s
+per Dependency fact ($R^2=\PFitRSquared$), the smallest cell takes \PSmallestNovelMS~ms, and
+the join and union cells lie above the line, so operator shape is a separate
+factor. Settlement is a small part: against a same-size history of
+\FinalVFivePublicationScaleMillionHistory{} facts it takes
+\FinalVFivePublicationScaleSettleMillionMS{}~ms at zero overlap within a
+\FinalVFivePublicationScaleMillionDrainMS{}~ms response. Semantic replay issues no business SQL and charges nothing (all
+\FinalVFivePublicationReplayZeroSQLSamples{} samples) but is slower than
+direct execution; relative to a novel execution it saves up to \PReplaySavingPct\% (S2/SF10).
+
+\begin{table}[t]
+\centering
+\caption{Core workloads (sealed, medians in ms over
+\FinalVFivePublicationBaselinePerCell{} samples): rows, Result and Dependency
+facts, direct, novel, semantic and idempotent replay, novel/direct.}
+\label{tab:baseline-main}
+\scriptsize
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Cell & Rows & Rel. & Dep. & Direct & Novel & Sem. & Idem. & Over. \\
+\midrule
+\FinalVFivePublicationBaselineTableBody
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Throughput and contention.} All descendants settle on one root head,
+so a task tree's settlement throughput is bounded by it. With an ample budget,
+$K$ roots and $N$ contenders per root submit together one statement shape, a
+read of one amount by row number (Table~\ref{tab:throughput}); this measures
+settlement throughput and contention, not a mix of tasks; a request whose settlement loses the root-head
+compare-and-swap sixteen times returns \code{CONFLICT}, uncharged (each failure
+rolls back the settlement and retries it).
+
+\begin{table}[t]
+\centering
+\caption{Settlement throughput under an ample budget, one statement shape
+(a one-row read by row number), disjoint rows (sealed, 30 rounds per row):
+median novel queries per second, request p95 over all requests, and requests
+refused \code{CONFLICT}.}
+\label{tab:throughput}
+\scriptsize
+\begin{tabular}{rrrrr}
+\toprule
+Roots & Contenders & Novel/s & p95 (ms) & CONFLICT \\
+\midrule
+1 & 10 & \SealedThroughputOneTenRate & \SealedThroughputOneTenPNinetyFive & \SealedThroughputOneTenConflicts{} of \SealedThroughputOneTenRequests \\
+1 & 50 & \SealedThroughputOneFiftyRate & \SealedThroughputOneFiftyPNinetyFive & \SealedThroughputOneFiftyConflicts{} of \SealedThroughputOneFiftyRequests \\
+4 & 50 & \SealedThroughputFourFiftyRate & \SealedThroughputFourFiftyPNinetyFive & \SealedThroughputFourFiftyConflicts{} of \SealedThroughputFourFiftyRequests \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Row versus block grain.} Table~\ref{tab:grain} runs the case study's
+synthetic mart through both grains (sealed; the 12- and 23-month row arms
+are a pilot). Block grain stays small at every
+size: \PMartMonths{} months build in \PGrainBlockBuildS{}~s into a
+\PGrainBlockBundleMiB{}~MiB bundle with a \PGrainBlockHotMiB{}~MiB resident
+dictionary, and a 12-month trend first answers in \PGrainBlockTrendS{}~s. Row
+grain builds one month under the default caps (\PCapDictGiB{}~GiB per
+dictionary, \PCapBundleGiB{}~GiB per bundle, \PCapGatewayGiB{}~GiB resident
+per gateway). Four months exceed the dictionary cap and build only with the
+caps lifted (an experiment-only switch), with a \PGrainRowFourCompileGiB{}~GiB
+compiler peak; 12 and 23 months are killed at the \PGrainRowOOMGiB{}~GiB memory
+limit during compilation, because the compiler holds the whole relation in
+memory (about \PGrainRowCompileKBPerRow{}~KB per row). Result and Outcome
+charges are identical under both grains and Dependency differs by exactly the
+\PMartRowsPerBlock{} rows per block; replays take \PGrainReplayMS{}~ms under
+both.
+
+\begin{table}[t]
+\centering
+\caption{Row vs.\ block grain on the synthetic mart (sealed, median of three
+runs; last row from a pilot): build time, bundle, resident dictionary, gateway
+RSS, first answer.}
+\label{tab:grain}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Build & Bundle & Dict. & RSS & First \\
+\midrule
+Block, 23 mo. & \PGrainBlockBuildS~s & \PGrainBlockBundleMiB~MiB & \PGrainBlockHotMiB~MiB & \PGrainBlockRSSMiB~MiB & \PGrainBlockFirstMS~ms \\
+Row, 1 mo. & \PGrainRowOneBuildS~s & \PGrainRowOneBundleGiB~GiB & \PGrainRowOneHotMiB~MiB & \PGrainRowOneRSSGiB~GiB & \PGrainRowOneFirstS~s \\
+Row, 4 mo.\ (lifted) & \PGrainRowFourBuildS~s & \PGrainRowFourBundleGiB~GiB & \PGrainRowFourHotGiB~GiB & \PGrainRowFourRSSGiB~GiB & \PGrainRowFourTrendS~s \\
+Row, 12/23 mo. & \multicolumn{5}{l}{killed at \PGrainRowOOMGiB~GiB during compilation} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Q4: Fragment Coverage}
+
+The fragment is a reporting-Product fragment. The mart assistant's
+\PMartStatements{} statements are admitted in full (Section~\ref{sec:casestudy}),
+but the production lowerer admits \TPCHLowerableExplicitJoin{} of the
+\TPCHQueries{} TPC-H templates (first refusals: subqueries in
+\TPCHSubqueryQueries{}, arithmetic in \TPCHArithmeticQueries{}) and
+\SSBLowerableExplicitJoin{} of the \SSBQueries{} Star Schema Benchmark queries
+after explicit-join normalization (first refusals: arithmetic inside an
+aggregate over a join, \code{OR}, \code{ORDER BY} on an aggregate alias, and
+\code{BETWEEN}). Of
+\HeldoutQueries{} held-out statements an LLM wrote from the Product sheet,
+\HeldoutLowerable{} (\HeldoutLowerablePct\%) were admitted unedited (answers not
+graded); the rest stop at typed date literals, scalar functions (in the
+projection, an aggregate, or a filter), arithmetic, division, or \code{CASE}
+in the projection, a comparison with an expression, \code{OR}, a subquery, an
+\code{ORDER BY} expression, a \code{HAVING} aggregate that is not selected, and
+one statement that does not parse. The
+fragment fits an application whose SQL is rendered from templates over
+pre-aggregated Products; it does not fit ad-hoc analytics.
+
+\subsection{Q5: What Refusals Reveal}
+\label{sec:q5}
+
+\textbf{Data-independent case (executed).} The sealed campaign ran threshold
+bisection without reading the counters on a ten-row fixture: it recovered
+\PAdvPlainOwnerBits{} and \PAdvPlainTightenedBits{} bits,
+$\lfloor B_O/2\rfloor$ under two owner-derived tiers, as
+Proposition~\ref{prop:probing-bound} predicts when refusals do not depend on
+the data and each settled probe is read as one threshold bit. In the scripted sequences of the sealed campaign
+(\FinalVFivePublicationAttackSequences{} sequences: pages around a complete
+query in both orders, four spellings of one predicate, a range split and its
+union, replays, and a count-probe ladder with delegation), every
+decomposition was charged its complete query's facts once (the six-step
+pagination charged
+\FinalVFivePublicationAttackPaginationReleaseFacts/\FinalVFivePublicationAttackPaginationDependencyFacts{}
+Result/Dependency facts in either order), replays and rewrites charged
+nothing, and a count-probe ladder with a delegated child learned
+\FinalVFivePublicationAttackThresholdAnswered{} of
+\FinalVFivePublicationAttackThresholdProbes{} thresholds plus one refusal bit.
+
+\textbf{Informed adversary (simulated and live).} The draining
+adversary reads the counters and chooses between plain bisection and draining
+$B_D$ or $B_R$. We simulated it on a model of the gateway's ledger semantics
+and then ran the same decision code against the sealed deployments
+(\SealedAdvSamplesPerCell{} samples per cell, $k{=}1$ and $2$ tasks;
+Table~\ref{tab:adversary}). In every cell and every sample the live run matched
+the simulation attempt by attempt, charges included: \PAdvTightInformedBits{} of \PAdvSecretBits{} bits
+under the tightened tier with one task and all \PAdvTightKTwoBits{} with two,
+and the whole value under the drain tier. Under the owner tier the grant, not only the budgets, decides what the
+refusal channel yields: without the department column (the frozen owner grant)
+the informed adversary gains nothing over plain bisection
+(\PAdvOwnerFrozenInformed{} bits, simulated and live), and with it
+(owner-wide) it drains $B_R$ and recovers all \PAdvOwnerInformedBits{}. A
+pilot before the campaign had exposed one error of ours in the model: the
+department page has to select its ordering column to be admitted, and it
+charges the department cells to Dependency; the sealed runs use the corrected
+page and model. Under
+the default route ($B_O{=}B_Q{=}128$) and a scope with enough
+secret-independent rows to drain $B_D$, the simulated adversary recovers a
+\PAdvDefaultBits{}-bit value in \PAdvDefaultSettled{} settled probes, against a
+refusal-channel term $\log_2N(Q,S)$ of about \PAdvDefaultCapacity{} bits per
+task (simulated only).
+
+\textbf{Calibration.} The tight-$B_Q$ tier sets $B_Q$ to the expected settled
+queries plus two ($B_Q=\PAdvTightQBQ$): the adversary then recovers
+\PAdvTightQKOne{} bits with one task and \PAdvTightQKTwo{} with two, simulated
+and live alike, against \PAdvSecretBits{} under the drain tier. The rule narrows the channel to about
+the data-independent case per task; delegation still multiplies it.
+
+\begin{table}[t]
+\centering
+\caption{Q5, bits recovered of an \PAdvSecretBits{}-bit secret on the ten-row
+fixture with $k$ tasks: informed adversary simulated (sim., ledger model) and
+live (sealed, \SealedAdvSamplesPerCell{} samples per cell, all equal). Plain: bisection without counters (live for owner and
+tightened, simulated otherwise). $^{a}$The task also approves the department
+column; ``frozen'' is the owner grant without it.}
+\label{tab:adversary}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& & & & & \multicolumn{2}{c}{$k{=}1$} & \multicolumn{2}{c}{$k{=}2$} \\
+Tier & $B_D$ & $B_O$ & $B_Q$ & Plain & sim. & live & sim. & live \\
+\midrule
+\PAdvTierRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+%==================================================================== 9
+\section{Limitations and Threats to Validity}
+\label{sec:limits}
+
+\textbf{What the guarantee does not cover.} Facts are governance units and do not measure
+information. The ledger omits rejected rows, non-output groups and pages,
+rank-only inputs, correlations, background knowledge, and physical reads, and
+provides neither minimal causality nor differential privacy. A budget bounds the
+quantity released; the agent chooses which facts in scope to spend it on,
+including the most sensitive ones. Empty answers charge no Dependency fact although they reveal that no
+row qualified. The guarantee resets per epoch and per approved root; under a
+monthly or daily load, a principal re-approved each epoch obtains the budget
+again over largely unchanged content, and splitting one objective across
+independently approved roots is fresh capacity that only approval can
+refuse. Approval is human and manual; nothing in \system calibrates it, and a
+Catalog option, enabled in no evaluation, lets a requester confirm their own
+in-scope request. Profile correctness is trusted: \system validates bindings, semantics,
+and settlement, not whether a policy is appropriate, and the single database
+path and demonstration approval adapter are not a production integration study.
+
+\textbf{Channels.} Refusals and settled responses reveal data
+(Proposition~\ref{prop:probing-bound}); with draining, refusal capacity grows
+with $\sum B_Q$ over the task tree, and delegation multiplies it. The bound
+covers the admit/refuse pattern of threshold searches; the informed
+adversary runs on a ten-row fixture with a deterministic strategy, and an
+adversary that reuses charged atoms across conjunctive probes (so a settled
+probe costs one Outcome fact) was not simulated. Execution precedes
+settlement, so a refused query's latency may depend on its footprint; this
+timing channel is not quantified.
+
+\textbf{Declared grain.} Block grain is conservative in coverage and
+non-conservative in row novelty (Lemma~\ref{lem:grain}): once a block is
+charged, further rows of it are free, and a Result fact over a block can merge
+outputs that different rows produced. Its soundness depends on the owner's
+declaration that rows within a block are not separately sensitive, which
+\system does not check. The fail-closed rules for declared-grain Products are
+tested, not proved. Top-$N$ pages charge only the output groups, so a
+Dependency charge undercounts what a ranking read.
+
+\textbf{Budget calibration.} In the case study no single Dependency budget
+both completes the broad legitimate tasks and holds a sweep to a small share,
+the Outcome budget does not stop a one-statement sweep, and the Release budget
+that does separate them has a threshold set by the finest value list a
+legitimate task reads, which a deployment has to learn from its own tasks.
+The counter comparison's twelve audit statements complete only in part under
+budgets sized to its adversarial trace. The tasks and sweeps are ours, on
+synthetic data of the mart's shape, in one execution.
+
+\textbf{Fragment.} The fragment admits no \code{OR}, \code{BETWEEN}, scalar
+functions, division, subqueries, outer joins, or \code{LIMIT} over joins;
+TPC-H and SSB are largely outside it, and held-out admission was measured
+without grading answers. Joins and unions are refused on declared-grain
+Products.
+
+\textbf{Scale and host.} Row grain does not build beyond four months of the
+mart on our host: the compiler holds the whole relation in memory, and 12 and
+23 months were killed at \PGrainRowOOMGiB{}~GiB; a streaming compiler or a
+machine with several hundred GiB would be needed. Publication artifacts cost
+\RQFiveBytesPerFact{}~B per fact at row
+grain, so row-grain Products stay in the $10^5$--$10^6$-row range. The settle
+path is single-threaded per query and one root head serializes a task tree.
+All measurements ran on one host, a WSL2 guest with warm caches; nothing is
+measured on other hardware, bare-metal Linux, cold caches, or multiple
+nodes.
+
+\textbf{Evidence.} Oracles are ours and share the specification, so they
+cannot detect a specification error; the mutation study shows they detect
+\PMutAfter{} of \PMutants{} seeded faults, and faults in the companion SQL,
+sidecar binding, and replay lookup need a deployment to detect. Every number
+marked $^\dagger$ is pilot-class, simulated, code-derived, or a deployment
+observation, not sealed; the accounting-off ablation is a pilot. The
+deployment observations come from a forked build outside the protocol.
+
+%==================================================================== 10
+\section{Conclusion}
+
+\system accounts what an approved task draws from pre-aggregated reporting
+products. Within one approved root family and one publication epoch, no
+governed result becomes available before atomic settlement, and at most the
+approved number of distinct declared facts of each kind is released, whatever
+the admitted sequence. A declared accounting grain makes this quota readable
+as a share of a mart and affordable at its size, and it leaves open the
+calibration question the case study exposes: a quantity bound alone does not
+separate broad legitimate work from a sweep of equal width.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{../tkde/references}
+
+\end{document}

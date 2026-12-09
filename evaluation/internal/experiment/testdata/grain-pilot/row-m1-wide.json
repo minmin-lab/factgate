@@ -1,0 +1,86 @@
+{
+  "schema": "taskgate-final-v5-grain-record-v1",
+  "experiment": "grain",
+  "experiment_class": "pilot",
+  "arm_id": "row-m1-wide",
+  "months": 1,
+  "grain": "row",
+  "width": "wide",
+  "columns": 36,
+  "git_commit": "c1ef6280d480403dbf3cda4a77ff2a812fe5bfa0",
+  "started_at": "2026-12-01T08:09:22.503649376Z",
+  "arm_timeout": "2h0m0s",
+  "size_caps_lifted": false,
+  "host": {
+    "cpus": "32",
+    "go": "go1.25.0",
+    "kernel": "6.18.58.1-microsoft-standard-WSL2",
+    "meminfo_total": "MemTotal:       98872440 kB"
+  },
+  "dataset": {
+    "blocks": "300",
+    "columns": "36",
+    "fingerprint": "9a11601a02ed02363485a8125eb27599",
+    "generator": "evaluation/final-v5-wsl2/sql/datasets/mart-v1-generate.sql",
+    "generator_sha256": "781b1dc83629e9f3cdac4cce64f16f5a8f78a10a8514fdca1935d94218300a0c",
+    "months": "1",
+    "probe_sha256": "f6fe1dbc3a87082fdfc3d09b6c1b203e0ac4d96bcce006d9214a00afc996ea8e",
+    "row_checksum": "-6179124261080109469133",
+    "rows": "522000",
+    "schema_digest": "868f701a53a08542a31e7e3763110c637e436c6ae00cc44beb2baadebbcd5095",
+    "status_row_sum": "522000",
+    "status_rows": "1",
+    "sum_measure_1": "156525800"
+  },
+  "source_rows": 522000,
+  "source_blocks": 300,
+  "published_rows": 522000,
+  "phases": {
+    "compile": {
+      "seconds": 513.931624975,
+      "peak_rss_bytes": 58094202880,
+      "cgroup_memory_peak_bytes": 58208432128,
+      "cgroup_memory_max_bytes": 85899345920,
+      "exit_error": "exit status 1"
+    },
+    "dataset": {
+      "seconds": 6.6387004
+    },
+    "infrastructure": {
+      "seconds": 5.546847819
+    },
+    "publish": {
+      "seconds": 4.235872801
+    }
+  },
+  "bundle": {
+    "bytes": 0,
+    "files": {},
+    "hot_bytes": 0
+  },
+  "gateway": {
+    "startup_seconds": 0,
+    "rss_after_load_bytes": 0,
+    "peak_rss_after_load_bytes": 0,
+    "cgroup_memory_peak_after_load_bytes": 0,
+    "dictionary_hot_bytes": 0,
+    "configured_hot_limit_bytes": 0,
+    "rss_after_workload_bytes": 0,
+    "peak_rss_after_workload_bytes": 0,
+    "cgroup_memory_peak_after_workload_bytes": 0
+  },
+  "queries": null,
+  "charged_totals": {
+    "release": 0,
+    "dependency": 0,
+    "outcome": 0
+  },
+  "pending_artifact_retries": 0,
+  "outcome": {
+    "status": "fail",
+    "phase": "compile",
+    "error": "snapshot-index: exit status 1: snapshot-index: compile and publish snapshot index: /home/wmm/wpmart-runs/pilot/work-row-m1-wide/input.json: write HOT artifact: snapshot publication size limit exceeded: 0 bytes written, 1413603489 requested, limit 1073741824",
+    "elapsed_seconds": 530.3549509,
+    "peak_memory_bytes_at_failure": 58094202880
+  }
+}

@@ -1,0 +1,15 @@
+diff --git a/internal/queryplan/normalform.go b/internal/queryplan/normalform.go
+--- a/internal/queryplan/normalform.go
++++ b/internal/queryplan/normalform.go
+@@ -199,7 +199,10 @@
+ 		}
+ 		return result.Aggregates[i].SQLType < result.Aggregates[j].SQLType
+ 	})
+-	for _, filter := range plan.Filters {
++	for index, filter := range plan.Filters {
++		if index > 0 {
++			break
++		}
+ 		value, err := canonicalJSON(filter.Value)
+ 		if err != nil {
+ 			return NormalForm{}, fmt.Errorf("normalize filter %s: %w", filter.Column, err)

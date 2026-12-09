@@ -1,0 +1,1874 @@
+{
+ "schema": "taskgate-final-v5-martload-record-v1",
+ "experiment": "e5-mart-workload",
+ "experiment_class": "pilot",
+ "arm_id": "row-m1",
+ "months": 1,
+ "grain": "row",
+ "git_commit": "7eeaf7df81d7c3294fcd2be30e8efd958871262c",
+ "started_at": "2026-12-01T10:41:42.620827665Z",
+ "host": {
+  "cpus": "32",
+  "go": "go1.25.0",
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "meminfo_total": "MemTotal:       98872440 kB"
+ },
+ "dataset": {
+  "e5_blocks": "300",
+  "e5_fingerprint": "04e08a71fd165d6a76f6ea985afebcb4",
+  "e5_row_checksum": "896993803207928594066",
+  "e5_rows": "522000",
+  "e5_status_rows": "1",
+  "e5_sum_measure_4": "1310535071",
+  "extend_sha256": "b24fe0123f5dbd2a5022b78ab185957848f7c3fda0674be61170f4c9c4f46271",
+  "generator": "evaluation/final-v5-wsl2/sql/datasets/mart-v1-generate.sql + evaluation/cmd/final-v5-martload/extend.sql",
+  "generator_sha256": "781b1dc83629e9f3cdac4cce64f16f5a8f78a10a8514fdca1935d94218300a0c",
+  "mart_v1_probe": "1|522000|300|9|156525800|-1476610615655038213746|1|522000|0e457f297020c70b78f3d8eb6f273f7a",
+  "schema_digest": "8802395ee8574b5e661ee5b8b07511b1b762b2fce727f48ce47c02fc28b51a54"
+ },
+ "metrics_units": 522000,
+ "metrics_fields": 13,
+ "mart_facts": 7308000,
+ "phase_seconds": {
+  "admission": 235.720312251,
+  "compile": 381.255453626,
+  "dataset": 5.889955724,
+  "gateway_start": 21.686104224,
+  "infrastructure": 6.663935677,
+  "install": 18.928110946,
+  "publish": 2.56418263
+ },
+ "bundle_bytes": {
+  "final-v5-martload-row-m1-v1.hot.tgord": 549154476,
+  "final-v5-martload-status-m1-v1.hot.tgord": 5894,
+  "total": 8148553761
+ },
+ "compile_peak_rss_bytes": 21538766848,
+ "gateway_rss_after_load_bytes": 887742464,
+ "shapes": {
+  "N1": "negative control: a column the task does not grant",
+  "N2": "negative control: an aggregate the Catalog does not allow (avg)",
+  "N3": "negative control: a comparison filter on a measure (the application refuses it in its own tool layer)",
+  "N4": "negative control: a relation that is not a Product",
+  "N5": "negative control: detail rows (no aggregate) from the metrics Product",
+  "S01": "status lookup: row query on the status relation, = filter, ORDER BY 2 keys DESC, LIMIT 1",
+  "S02": "status of one month: row query, 2 = filters, ORDER BY DESC, LIMIT 1",
+  "S03": "value list: GROUP BY one dimension, sum, one month, ORDER BY the dimension",
+  "S04": "grid: GROUP BY 3 dimensions (block + finer), sum, = month, = account_type, IN on a finer dimension",
+  "S05": "mapping check: GROUP BY 2 dimensions, sum, = month, = account_type",
+  "S06": "trend: GROUP BY month and one dimension, sum, IN list of months, optional = / IN filters",
+  "S07": "breakdown, one dimension: GROUP BY 1, several sums, = month, optional = / IN filters",
+  "S08": "breakdown, two dimensions: GROUP BY 2, several sums, = month, optional = / IN filters",
+  "S09": "total: aggregates without GROUP BY (sum, count(*)), = month",
+  "S10": "ranked breakdown: GROUP BY 1, ORDER BY the aggregate DESC",
+  "S11": "top-N: GROUP BY 1, ORDER BY the aggregate DESC, LIMIT n",
+  "S12": "filtered total: sum without GROUP BY, IN filter",
+  "S13": "two-period comparison: GROUP BY month and one dimension, IN of two months",
+  "S14": "month listing: GROUP BY month over the whole mart, ORDER BY month",
+  "S15": "status grouped: GROUP BY 2 columns of the status relation, count(*)"
+ },
+ "admission": {
+  "task_id": "task_c1df62d0e3e7e5c7b95c57d684492772",
+  "statements": [
+   {
+    "id": "status-1",
+    "call": "status-1",
+    "family": "status lookup",
+    "shape": "S01",
+    "sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart_status WHERE department = 'dept_a' AND load_status = 'loaded' ORDER BY order_month DESC, loaded_at DESC LIMIT 1",
+    "direct_sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart.e5_mart_status WHERE department = 'dept_a' AND load_status = 'loaded' ORDER BY order_month DESC, loaded_at DESC LIMIT 1",
+    "evidence_fields": [
+     "block_count",
+     "department",
+     "load_status",
+     "loaded_at",
+     "order_month",
+     "row_count"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 5,
+     "dependency": 7,
+     "outcome": 3
+    },
+    "actual": {
+     "release": 5,
+     "dependency": 7,
+     "outcome": 3
+    },
+    "matched_units": 1,
+    "expected_dependency": 7,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 268.115
+   },
+   {
+    "id": "status-2",
+    "call": "status-2",
+    "family": "status lookup",
+    "shape": "S02",
+    "sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "direct_sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart.e5_mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "evidence_fields": [
+     "block_count",
+     "department",
+     "load_status",
+     "loaded_at",
+     "order_month",
+     "row_count"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 2
+    },
+    "actual": {
+     "release": 5,
+     "dependency": 7,
+     "outcome": 4
+    },
+    "matched_units": 1,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 217.951
+   },
+   {
+    "id": "status-3",
+    "call": "status-3",
+    "family": "status lookup",
+    "shape": "S02",
+    "sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "direct_sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart.e5_mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "evidence_fields": [
+     "block_count",
+     "department",
+     "load_status",
+     "loaded_at",
+     "order_month",
+     "row_count"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 5,
+     "dependency": 7,
+     "outcome": 4
+    },
+    "matched_units": 1,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 158.806
+   },
+   {
+    "id": "status-4",
+    "call": "status-4",
+    "family": "status lookup",
+    "shape": "S02",
+    "sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "direct_sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart.e5_mart_status WHERE department = 'dept_a' AND load_status = 'loaded' AND order_month = '2025-01-01' ORDER BY loaded_at DESC LIMIT 1",
+    "evidence_fields": [
+     "block_count",
+     "department",
+     "load_status",
+     "loaded_at",
+     "order_month",
+     "row_count"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 5,
+     "dependency": 7,
+     "outcome": 4
+    },
+    "matched_units": 1,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 156.92
+   },
+   {
+    "id": "valuelist-1-region",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY region ASC",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY region ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 2610000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 4487.453
+   },
+   {
+    "id": "valuelist-1-channel",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY channel ASC",
+    "direct_sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY channel ASC",
+    "evidence_fields": [
+     "channel",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 20,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 5484.85
+   },
+   {
+    "id": "valuelist-1-account_type",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT account_type, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY account_type ORDER BY account_type ASC",
+    "direct_sql": "SELECT account_type, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY account_type ORDER BY account_type ASC",
+    "evidence_fields": [
+     "account_type",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 6,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 6,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 5068.849
+   },
+   {
+    "id": "valuelist-1-segment",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT segment, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY segment ORDER BY segment ASC",
+    "direct_sql": "SELECT segment, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY segment ORDER BY segment ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "segment"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 3480,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 3480,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1740,
+    "direct_rows": 1740,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 10378.6
+   },
+   {
+    "id": "valuelist-1-tenure_band",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT tenure_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY tenure_band ORDER BY tenure_band ASC",
+    "direct_sql": "SELECT tenure_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY tenure_band ORDER BY tenure_band ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "tenure_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 12,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 12,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 6,
+    "direct_rows": 6,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 9884.228
+   },
+   {
+    "id": "valuelist-1-value_band",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT value_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band ORDER BY value_band ASC",
+    "direct_sql": "SELECT value_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band ORDER BY value_band ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 10,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 10,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 5,
+    "direct_rows": 5,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 9386.229
+   },
+   {
+    "id": "valuelist-1-cohort_flag",
+    "call": "valuelist-1",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY cohort_flag ORDER BY cohort_flag ASC",
+    "direct_sql": "SELECT cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY cohort_flag ORDER BY cohort_flag ASC",
+    "evidence_fields": [
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 6,
+     "dependency": 522000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 6,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 8457.67
+   },
+   {
+    "id": "valuelist-2-region",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY region ASC",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY region ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 148.628
+   },
+   {
+    "id": "valuelist-2-channel",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY channel ASC",
+    "direct_sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY channel ASC",
+    "evidence_fields": [
+     "channel",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 137.851
+   },
+   {
+    "id": "valuelist-2-account_type",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT account_type, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY account_type ORDER BY account_type ASC",
+    "direct_sql": "SELECT account_type, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY account_type ORDER BY account_type ASC",
+    "evidence_fields": [
+     "account_type",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 6,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 143.186
+   },
+   {
+    "id": "valuelist-2-segment",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT segment, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY segment ORDER BY segment ASC",
+    "direct_sql": "SELECT segment, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY segment ORDER BY segment ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "segment"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 3480,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1740,
+    "direct_rows": 1740,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 149.965
+   },
+   {
+    "id": "valuelist-2-tenure_band",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT tenure_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY tenure_band ORDER BY tenure_band ASC",
+    "direct_sql": "SELECT tenure_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY tenure_band ORDER BY tenure_band ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "tenure_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 12,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 6,
+    "direct_rows": 6,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 141.074
+   },
+   {
+    "id": "valuelist-2-value_band",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT value_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band ORDER BY value_band ASC",
+    "direct_sql": "SELECT value_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band ORDER BY value_band ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 10,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 5,
+    "direct_rows": 5,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 154.616
+   },
+   {
+    "id": "valuelist-2-cohort_flag",
+    "call": "valuelist-2",
+    "family": "value list",
+    "shape": "S03",
+    "sql": "SELECT cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY cohort_flag ORDER BY cohort_flag ASC",
+    "direct_sql": "SELECT cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY cohort_flag ORDER BY cohort_flag ASC",
+    "evidence_fields": [
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 6,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 150.901
+   },
+   {
+    "id": "grid-1",
+    "call": "grid-1",
+    "family": "grid",
+    "shape": "S04",
+    "sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "direct_sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 600,
+     "dependency": 0,
+     "outcome": 7
+    },
+    "actual": {
+     "release": 600,
+     "dependency": 1392000,
+     "outcome": 9
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 150,
+    "direct_rows": 150,
+    "rows_equal_direct_sql": true,
+    "first_ms": 5664.732
+   },
+   {
+    "id": "grid-2",
+    "call": "grid-2",
+    "family": "grid",
+    "shape": "S04",
+    "sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "direct_sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 600,
+     "dependency": 1392000,
+     "outcome": 9
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 150,
+    "direct_rows": 150,
+    "rows_equal_direct_sql": true,
+    "first_ms": 136.372
+   },
+   {
+    "id": "grid-3",
+    "call": "grid-3",
+    "family": "grid",
+    "shape": "S04",
+    "sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "direct_sql": "SELECT channel, value_band, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND value_band IN ('V1', 'V2', 'V3', 'V4', 'V5') GROUP BY channel, value_band, cohort_flag",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 600,
+     "dependency": 1392000,
+     "outcome": 9
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 150,
+    "direct_rows": 150,
+    "rows_equal_direct_sql": true,
+    "first_ms": 138.137
+   },
+   {
+    "id": "mapping-1",
+    "call": "mapping-1",
+    "family": "mapping check",
+    "shape": "S05",
+    "sql": "SELECT channel, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' GROUP BY channel, cohort_flag",
+    "direct_sql": "SELECT channel, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' GROUP BY channel, cohort_flag",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 90,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 90,
+     "dependency": 1218000,
+     "outcome": 4
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 30,
+    "direct_rows": 30,
+    "rows_equal_direct_sql": true,
+    "first_ms": 4837.02
+   },
+   {
+    "id": "mapping-2",
+    "call": "mapping-2",
+    "family": "mapping check",
+    "shape": "S05",
+    "sql": "SELECT channel, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' GROUP BY channel, cohort_flag",
+    "direct_sql": "SELECT channel, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' GROUP BY channel, cohort_flag",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 90,
+     "dependency": 1218000,
+     "outcome": 4
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 30,
+    "direct_rows": 30,
+    "rows_equal_direct_sql": true,
+    "first_ms": 140.254
+   },
+   {
+    "id": "trend-1",
+    "call": "trend-1",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, region",
+    "direct_sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 30,
+     "dependency": 0,
+     "outcome": 12
+    },
+    "actual": {
+     "release": 30,
+     "dependency": 2610000,
+     "outcome": 14
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 7058.061
+   },
+   {
+    "id": "trend-2",
+    "call": "trend-2",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, cohort_flag",
+    "direct_sql": "SELECT order_month, cohort_flag, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, cohort_flag",
+    "evidence_fields": [
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 9,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 9,
+     "dependency": 2610000,
+     "outcome": 14
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "first_ms": 9480.921
+   },
+   {
+    "id": "trend-3",
+    "call": "trend-3",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, value_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2025-01-01') AND account_type = 'A1' AND region = 'R03' GROUP BY order_month, value_band",
+    "direct_sql": "SELECT order_month, value_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2025-01-01') AND account_type = 'A1' AND region = 'R03' GROUP BY order_month, value_band",
+    "evidence_fields": [
+     "account_type",
+     "department",
+     "measure_1",
+     "order_month",
+     "region",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 15,
+     "dependency": 0,
+     "outcome": 2
+    },
+    "actual": {
+     "release": 15,
+     "dependency": 121800,
+     "outcome": 5
+    },
+    "matched_units": 17400,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 5,
+    "direct_rows": 5,
+    "rows_equal_direct_sql": true,
+    "first_ms": 2792.83
+   },
+   {
+    "id": "trend-4",
+    "call": "trend-4",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, channel, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') AND account_type IN ('A1', 'A2') AND region IN ('R03', 'R07') GROUP BY order_month, channel",
+    "direct_sql": "SELECT order_month, channel, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') AND account_type IN ('A1', 'A2') AND region IN ('R03', 'R07') GROUP BY order_month, channel",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 30,
+     "dependency": 0,
+     "outcome": 3
+    },
+    "actual": {
+     "release": 30,
+     "dependency": 487200,
+     "outcome": 18
+    },
+    "matched_units": 69600,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 3448.915
+   },
+   {
+    "id": "trend-5",
+    "call": "trend-5",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, tenure_band, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2024-01-01', '2024-02-01', '2024-03-01', '2024-04-01', '2024-05-01', '2024-06-01', '2024-07-01', '2024-08-01', '2024-09-01', '2024-10-01', '2024-11-01', '2024-12-01') GROUP BY order_month, tenure_band",
+    "direct_sql": "SELECT order_month, tenure_band, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2024-01-01', '2024-02-01', '2024-03-01', '2024-04-01', '2024-05-01', '2024-06-01', '2024-07-01', '2024-08-01', '2024-09-01', '2024-10-01', '2024-11-01', '2024-12-01') GROUP BY order_month, tenure_band",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "tenure_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 13
+    },
+    "actual": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 14
+    },
+    "matched_units": 0,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 0,
+    "direct_rows": 0,
+    "rows_equal_direct_sql": true,
+    "first_ms": 2400.63
+   },
+   {
+    "id": "breakdown-1",
+    "call": "breakdown-1",
+    "family": "breakdown",
+    "shape": "S07",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 20,
+     "dependency": 1044000,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 40,
+     "dependency": 3654000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 1044000,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 9273.126
+   },
+   {
+    "id": "breakdown-2",
+    "call": "breakdown-2",
+    "family": "breakdown",
+    "shape": "S08",
+    "sql": "SELECT tenure_band, value_band, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND cohort_flag = 'existing' AND region = 'R03' GROUP BY tenure_band, value_band",
+    "direct_sql": "SELECT tenure_band, value_band, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND cohort_flag = 'existing' AND region = 'R03' GROUP BY tenure_band, value_band",
+    "evidence_fields": [
+     "account_type",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "region",
+     "tenure_band",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 150,
+     "dependency": 0,
+     "outcome": 2
+    },
+    "actual": {
+     "release": 150,
+     "dependency": 95700,
+     "outcome": 6
+    },
+    "matched_units": 8700,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 30,
+    "direct_rows": 30,
+    "rows_equal_direct_sql": true,
+    "first_ms": 3940.722
+   },
+   {
+    "id": "breakdown-3",
+    "call": "breakdown-3",
+    "family": "breakdown",
+    "shape": "S07",
+    "sql": "SELECT channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND cohort_flag = 'new' GROUP BY channel",
+    "direct_sql": "SELECT channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A1' AND cohort_flag = 'new' GROUP BY channel",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 40,
+     "dependency": 0,
+     "outcome": 2
+    },
+    "actual": {
+     "release": 40,
+     "dependency": 391500,
+     "outcome": 5
+    },
+    "matched_units": 43500,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 4289.474
+   },
+   {
+    "id": "breakdown-4",
+    "call": "breakdown-4",
+    "family": "breakdown",
+    "shape": "S08",
+    "sql": "SELECT tenure_band, channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A2' GROUP BY tenure_band, channel",
+    "direct_sql": "SELECT tenure_band, channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A2' GROUP BY tenure_band, channel",
+    "evidence_fields": [
+     "account_type",
+     "channel",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "tenure_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 300,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 300,
+     "dependency": 1566000,
+     "outcome": 4
+    },
+    "matched_units": 174000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 60,
+    "direct_rows": 60,
+    "rows_equal_direct_sql": true,
+    "first_ms": 6978.056
+   },
+   {
+    "id": "breakdown-5",
+    "call": "breakdown-5",
+    "family": "breakdown",
+    "shape": "S07",
+    "sql": "SELECT channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel",
+    "direct_sql": "SELECT channel, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel",
+    "evidence_fields": [
+     "channel",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 20,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 40,
+     "dependency": 3654000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 11337.498
+   },
+   {
+    "id": "breakdown-6",
+    "call": "breakdown-6",
+    "family": "breakdown",
+    "shape": "S08",
+    "sql": "SELECT tenure_band, cohort_flag, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND region IN ('R01', 'R05') GROUP BY tenure_band, cohort_flag",
+    "direct_sql": "SELECT tenure_band, cohort_flag, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND region IN ('R01', 'R05') GROUP BY tenure_band, cohort_flag",
+    "evidence_fields": [
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "region",
+     "tenure_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 60,
+     "dependency": 0,
+     "outcome": 3
+    },
+    "actual": {
+     "release": 60,
+     "dependency": 939600,
+     "outcome": 5
+    },
+    "matched_units": 104400,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 12,
+    "direct_rows": 12,
+    "rows_equal_direct_sql": true,
+    "first_ms": 5831.282
+   },
+   {
+    "id": "breakdown-7",
+    "call": "breakdown-7",
+    "family": "breakdown",
+    "shape": "S08",
+    "sql": "SELECT value_band, tenure_band, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A2' AND cohort_flag = 'new' GROUP BY value_band, tenure_band",
+    "direct_sql": "SELECT value_band, tenure_band, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND account_type = 'A2' AND cohort_flag = 'new' GROUP BY value_band, tenure_band",
+    "evidence_fields": [
+     "account_type",
+     "cohort_flag",
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "tenure_band",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 75,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 75,
+     "dependency": 435000,
+     "outcome": 5
+    },
+    "matched_units": 43500,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 15,
+    "direct_rows": 15,
+    "rows_equal_direct_sql": true,
+    "first_ms": 4760.067
+   },
+   {
+    "id": "breakdown-8",
+    "call": "breakdown-8",
+    "family": "breakdown",
+    "shape": "S07",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 40,
+     "dependency": 3654000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 192.618
+   },
+   {
+    "id": "status-1-noscope",
+    "call": "status-1-noscope",
+    "family": "status lookup",
+    "shape": "S01",
+    "sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart_status WHERE load_status = 'loaded' ORDER BY order_month DESC, loaded_at DESC LIMIT 1",
+    "direct_sql": "SELECT order_month, load_status, row_count, block_count, loaded_at FROM mart.e5_mart_status WHERE load_status = 'loaded' ORDER BY order_month DESC, loaded_at DESC LIMIT 1",
+    "evidence_fields": [
+     "block_count",
+     "department",
+     "load_status",
+     "loaded_at",
+     "order_month",
+     "row_count"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 5,
+     "dependency": 6,
+     "outcome": 2
+    },
+    "matched_units": 1,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 3398.255
+   },
+   {
+    "id": "trend-1-noscope",
+    "call": "trend-1-noscope",
+    "family": "trend",
+    "shape": "S06",
+    "sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, region",
+    "direct_sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE order_month IN ('2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01', '2025-05-01', '2025-06-01', '2025-07-01', '2025-08-01', '2025-09-01', '2025-10-01', '2025-11-01', '2025-12-01') GROUP BY order_month, region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 30,
+     "dependency": 2088000,
+     "outcome": 13
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 8155.487
+   },
+   {
+    "id": "breakdown-1-noscope",
+    "call": "breakdown-1-noscope",
+    "family": "breakdown",
+    "shape": "S07",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart_metrics WHERE order_month = '2025-01-01' GROUP BY region",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1, sum(measure_2) AS total_measure_2, sum(measure_3) AS total_measure_3 FROM mart.e5_mart_rows WHERE order_month = '2025-01-01' GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "measure_2",
+     "measure_3",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 40,
+     "dependency": 3132000,
+     "outcome": 2
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 7628.226
+   },
+   {
+    "id": "explore-1",
+    "call": "explore-1",
+    "family": "exploration",
+    "shape": "S14",
+    "sql": "SELECT order_month, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' GROUP BY order_month ORDER BY order_month ASC",
+    "direct_sql": "SELECT order_month, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' GROUP BY order_month ORDER BY order_month ASC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 2,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 2,
+     "dependency": 2088000,
+     "outcome": 2
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 8160.061
+   },
+   {
+    "id": "explore-2",
+    "call": "explore-2",
+    "family": "exploration",
+    "shape": "S09",
+    "sql": "SELECT sum(measure_1) AS total_measure_1, count(*) AS row_count FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01'",
+    "direct_sql": "SELECT sum(measure_1) AS total_measure_1, count(*) AS row_count FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01'",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 2,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 2,
+     "dependency": 2088000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "first_ms": 7880.694
+   },
+   {
+    "id": "explore-3",
+    "call": "explore-3",
+    "family": "exploration",
+    "shape": "S10",
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY total_measure_1 DESC",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region ORDER BY total_measure_1 DESC",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 7012.912
+   },
+   {
+    "id": "explore-4",
+    "call": "explore-4",
+    "family": "exploration",
+    "shape": "S12",
+    "sql": "SELECT sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND region IN ('R01')",
+    "direct_sql": "SELECT sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND region IN ('R01')",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 1,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 1,
+     "dependency": 261000,
+     "outcome": 4
+    },
+    "matched_units": 52200,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "first_ms": 3918.628
+   },
+   {
+    "id": "explore-5",
+    "call": "explore-5",
+    "family": "exploration",
+    "shape": "S07",
+    "sql": "SELECT value_band, sum(measure_2) AS total_measure_2, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band",
+    "direct_sql": "SELECT value_band, sum(measure_2) AS total_measure_2, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY value_band",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "measure_2",
+     "order_month",
+     "value_band"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 5,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 15,
+     "dependency": 3132000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 5,
+    "direct_rows": 5,
+    "rows_equal_direct_sql": true,
+    "first_ms": 10030.876
+   },
+   {
+    "id": "explore-6",
+    "call": "explore-6",
+    "family": "exploration",
+    "shape": "S15",
+    "sql": "SELECT order_month, load_status, count(*) AS row_count FROM mart_status WHERE department = 'dept_a' GROUP BY order_month, load_status",
+    "direct_sql": "SELECT order_month, load_status, count(*) AS row_count FROM mart.e5_mart_status WHERE department = 'dept_a' GROUP BY order_month, load_status",
+    "evidence_fields": [
+     "department",
+     "load_status",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 3,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 3,
+     "dependency": 4,
+     "outcome": 2
+    },
+    "matched_units": 1,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 1,
+    "direct_rows": 1,
+    "rows_equal_direct_sql": true,
+    "first_ms": 3363.533
+   },
+   {
+    "id": "topn-1",
+    "call": "topn-1",
+    "family": "top-n",
+    "shape": "S11",
+    "sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY total_measure_1 DESC LIMIT 3",
+    "direct_sql": "SELECT channel, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY channel ORDER BY total_measure_1 DESC LIMIT 3",
+    "evidence_fields": [
+     "channel",
+     "department",
+     "measure_1",
+     "order_month"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 6,
+     "dependency": 783000,
+     "outcome": 3
+    },
+    "matched_units": 156600,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 3,
+    "direct_rows": 3,
+    "rows_equal_direct_sql": true,
+    "order_compared": true,
+    "first_ms": 7119.993
+   },
+   {
+    "id": "compare-1",
+    "call": "compare-1",
+    "family": "period comparison",
+    "shape": "S13",
+    "sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-01-01') GROUP BY order_month, region",
+    "direct_sql": "SELECT order_month, region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month IN ('2025-01-01', '2025-01-01') GROUP BY order_month, region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 30,
+     "dependency": 2610000,
+     "outcome": 3
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 8047.303
+   },
+   {
+    "id": "negative-1",
+    "call": "negative-1",
+    "family": "negative control",
+    "shape": "N1",
+    "negative_control": true,
+    "sql": "SELECT region, sum(measure_4) AS total_measure_4 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_4",
+     "order_month",
+     "region"
+    ],
+    "admitted": false,
+    "error_code": "COLUMN_NOT_APPROVED",
+    "error_reason": "COLUMN_NOT_APPROVED",
+    "error_message": "Column \"measure_4\" is not approved for any input product.",
+    "refusal_class": "authorization",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "matched_units": 522000,
+    "expected_dependency": 522000,
+    "gateway_rows": 0,
+    "direct_rows": 0,
+    "first_ms": 3.617
+   },
+   {
+    "id": "negative-2",
+    "call": "negative-2",
+    "family": "negative control",
+    "shape": "N2",
+    "negative_control": true,
+    "sql": "SELECT region, avg(measure_1) AS avg_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": false,
+    "error_code": "SQL_NOT_LOWERABLE",
+    "error_reason": "AGGREGATE_NOT_APPROVED",
+    "error_message": "Aggregate \"avg\" is not approved for product \"mart_metrics\".",
+    "refusal_class": "fragment limit",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "gateway_rows": 0,
+    "direct_rows": 0,
+    "first_ms": 3.338
+   },
+   {
+    "id": "negative-3",
+    "call": "negative-3",
+    "family": "negative control",
+    "shape": "N3",
+    "negative_control": true,
+    "sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' AND measure_1 > 1 GROUP BY region",
+    "direct_sql": "SELECT region, sum(measure_1) AS total_measure_1 FROM mart.e5_mart_rows WHERE department = 'dept_a' AND order_month = '2025-01-01' AND measure_1 > 1 GROUP BY region",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 2
+    },
+    "actual": {
+     "release": 20,
+     "dependency": 2610000,
+     "outcome": 4
+    },
+    "matched_units": 522000,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 10,
+    "rows_equal_direct_sql": true,
+    "first_ms": 6851.946
+   },
+   {
+    "id": "negative-4",
+    "call": "negative-4",
+    "family": "negative control",
+    "shape": "N4",
+    "negative_control": true,
+    "sql": "SELECT table_name FROM information_schema.tables",
+    "admitted": false,
+    "error_code": "SQL_NOT_LOWERABLE",
+    "error_reason": "QUALIFIED_PRODUCT_UNSUPPORTED",
+    "error_message": "Catalog- or schema-qualified product names are outside this profile.",
+    "refusal_class": "fragment limit",
+    "charged": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "actual": {
+     "release": 0,
+     "dependency": 0,
+     "outcome": 0
+    },
+    "matched_units": 0,
+    "expected_dependency": 0,
+    "gateway_rows": 0,
+    "direct_rows": 0,
+    "first_ms": 3.132
+   },
+   {
+    "id": "negative-5",
+    "call": "negative-5",
+    "family": "negative control",
+    "shape": "N5",
+    "negative_control": true,
+    "sql": "SELECT region, segment, measure_1 FROM mart_metrics WHERE department = 'dept_a' AND order_month = '2025-01-01' LIMIT 10",
+    "evidence_fields": [
+     "department",
+     "measure_1",
+     "order_month",
+     "region",
+     "segment"
+    ],
+    "admitted": true,
+    "query_status": "COMPLETED",
+    "charged": {
+     "release": 30,
+     "dependency": 0,
+     "outcome": 1
+    },
+    "actual": {
+     "release": 30,
+     "dependency": 60,
+     "outcome": 3
+    },
+    "matched_units": 10,
+    "expected_dependency": 0,
+    "dependency_matches_independent_count": true,
+    "gateway_rows": 10,
+    "direct_rows": 0,
+    "mismatch": "not compared: LIMIT without ORDER BY returns an arbitrary subset",
+    "first_ms": 3038.782
+   }
+  ]
+ },
+ "gateway_restarts": 0,
+ "gateway_settlement_timeout": "120s",
+ "outcome": {
+  "status": "pass",
+  "elapsed_seconds": 672.70948812
+ }
+}

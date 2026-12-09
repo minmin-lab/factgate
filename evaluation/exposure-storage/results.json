@@ -1,0 +1,930 @@
+{
+  "schema_version": 1,
+  "status": "complete_control_postgresql_storage_scaling",
+  "generated_at": "2026-07-29T15:46:34.646090774Z",
+  "postgres_version": "PostgreSQL 16.14 (Debian 16.14-1.pgdg12+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14+deb12u1) 12.2.0, 64-bit",
+  "trials": 3,
+  "facts_per_ledger_sizes": [
+    10,
+    100,
+    1000,
+    10000
+  ],
+  "semantics": {
+    "novel": "cumulative observation; charged facts are the suffix absent from the root ledger",
+    "replay": "new query and request identifiers with the identical cumulative observation; expected zero charge",
+    "storage": "pg_table_size and pg_indexes_size for the production exposure_facts relation in an isolated migrated schema",
+    "uncertainty": "median and min-max range across fresh-schema trials"
+  },
+  "source_sha256": "b4b5b79fbe18964425ab2432c6e0d39573198a9f4a9a33c0a7cf65b19776cc10",
+  "raw_points": [
+    {
+      "trial": 1,
+      "facts_per_ledger": 10,
+      "operation": "novel",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 10,
+      "charged_dependency_facts": 10,
+      "settlement_ms": 8.855553,
+      "fact_store_ms": 1.713486,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 10,
+      "operation": "replay",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 4.434165,
+      "fact_store_ms": 0.637016,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 100,
+      "operation": "novel",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 90,
+      "charged_dependency_facts": 90,
+      "settlement_ms": 13.041667,
+      "fact_store_ms": 4.551422,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 100,
+      "operation": "replay",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 8.993387,
+      "fact_store_ms": 1.05853,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 1000,
+      "operation": "novel",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 900,
+      "charged_dependency_facts": 900,
+      "settlement_ms": 87.58352,
+      "fact_store_ms": 42.985669,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 1000,
+      "operation": "replay",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 64.287929,
+      "fact_store_ms": 19.665964,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 10000,
+      "operation": "novel",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 9000,
+      "charged_dependency_facts": 9000,
+      "settlement_ms": 1660.687127,
+      "fact_store_ms": 1203.788846,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    },
+    {
+      "trial": 1,
+      "facts_per_ledger": 10000,
+      "operation": "replay",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 2463.379416,
+      "fact_store_ms": 2005.117028,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 10,
+      "operation": "novel",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 10,
+      "charged_dependency_facts": 10,
+      "settlement_ms": 7.562432,
+      "fact_store_ms": 1.578318,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 10,
+      "operation": "replay",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 5.095948,
+      "fact_store_ms": 0.346564,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 100,
+      "operation": "novel",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 90,
+      "charged_dependency_facts": 90,
+      "settlement_ms": 13.919768,
+      "fact_store_ms": 4.381233,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 100,
+      "operation": "replay",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 8.615868,
+      "fact_store_ms": 1.100241,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 1000,
+      "operation": "novel",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 900,
+      "charged_dependency_facts": 900,
+      "settlement_ms": 99.81883,
+      "fact_store_ms": 43.252683,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 1000,
+      "operation": "replay",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 62.646647,
+      "fact_store_ms": 19.41275,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 10000,
+      "operation": "novel",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 9000,
+      "charged_dependency_facts": 9000,
+      "settlement_ms": 1672.243408,
+      "fact_store_ms": 1203.373651,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    },
+    {
+      "trial": 2,
+      "facts_per_ledger": 10000,
+      "operation": "replay",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 2433.659331,
+      "fact_store_ms": 2006.017635,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 10,
+      "operation": "novel",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 10,
+      "charged_dependency_facts": 10,
+      "settlement_ms": 8.389613,
+      "fact_store_ms": 1.699504,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 10,
+      "operation": "replay",
+      "actual_release_facts": 10,
+      "actual_dependency_facts": 10,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 4.397011,
+      "fact_store_ms": 0.416092,
+      "storage": {
+        "fact_rows": 20,
+        "canonical_payload_bytes": 7880,
+        "table_bytes": 49152,
+        "index_bytes": 32768,
+        "allocated_bytes": 81920
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 100,
+      "operation": "novel",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 90,
+      "charged_dependency_facts": 90,
+      "settlement_ms": 12.990894,
+      "fact_store_ms": 4.126827,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 100,
+      "operation": "replay",
+      "actual_release_facts": 100,
+      "actual_dependency_facts": 100,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 7.951987,
+      "fact_store_ms": 0.939572,
+      "storage": {
+        "fact_rows": 200,
+        "canonical_payload_bytes": 78980,
+        "table_bytes": 155648,
+        "index_bytes": 114688,
+        "allocated_bytes": 270336
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 1000,
+      "operation": "novel",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 900,
+      "charged_dependency_facts": 900,
+      "settlement_ms": 82.534039,
+      "fact_store_ms": 40.533653,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 1000,
+      "operation": "replay",
+      "actual_release_facts": 1000,
+      "actual_dependency_facts": 1000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 60.130026,
+      "fact_store_ms": 19.920717,
+      "storage": {
+        "fact_rows": 2000,
+        "canonical_payload_bytes": 791780,
+        "table_bytes": 1204224,
+        "index_bytes": 868352,
+        "allocated_bytes": 2072576
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 10000,
+      "operation": "novel",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 9000,
+      "charged_dependency_facts": 9000,
+      "settlement_ms": 1633.866023,
+      "fact_store_ms": 1206.803576,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    },
+    {
+      "trial": 3,
+      "facts_per_ledger": 10000,
+      "operation": "replay",
+      "actual_release_facts": 10000,
+      "actual_dependency_facts": 10000,
+      "charged_release_facts": 0,
+      "charged_dependency_facts": 0,
+      "settlement_ms": 2347.421004,
+      "fact_store_ms": 1924.060633,
+      "storage": {
+        "fact_rows": 20000,
+        "canonical_payload_bytes": 7937780,
+        "table_bytes": 11739136,
+        "index_bytes": 8929280,
+        "allocated_bytes": 20668416
+      }
+    }
+  ],
+  "aggregates": [
+    {
+      "facts_per_ledger": 10,
+      "operation": "novel",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 8.389613,
+        "trial_range": [
+          7.562432,
+          8.855553
+        ]
+      },
+      "fact_store_ms": {
+        "median": 1.699504,
+        "trial_range": [
+          1.578318,
+          1.713486
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 20,
+          "trial_range": [
+            20,
+            20
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 7880,
+          "trial_range": [
+            7880,
+            7880
+          ]
+        },
+        "table_bytes": {
+          "median": 49152,
+          "trial_range": [
+            49152,
+            49152
+          ]
+        },
+        "index_bytes": {
+          "median": 32768,
+          "trial_range": [
+            32768,
+            32768
+          ]
+        },
+        "allocated_bytes": {
+          "median": 81920,
+          "trial_range": [
+            81920,
+            81920
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 10,
+      "operation": "replay",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 4.434165,
+        "trial_range": [
+          4.397011,
+          5.095948
+        ]
+      },
+      "fact_store_ms": {
+        "median": 0.416092,
+        "trial_range": [
+          0.346564,
+          0.637016
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 20,
+          "trial_range": [
+            20,
+            20
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 7880,
+          "trial_range": [
+            7880,
+            7880
+          ]
+        },
+        "table_bytes": {
+          "median": 49152,
+          "trial_range": [
+            49152,
+            49152
+          ]
+        },
+        "index_bytes": {
+          "median": 32768,
+          "trial_range": [
+            32768,
+            32768
+          ]
+        },
+        "allocated_bytes": {
+          "median": 81920,
+          "trial_range": [
+            81920,
+            81920
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 100,
+      "operation": "novel",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 13.041667,
+        "trial_range": [
+          12.990894,
+          13.919768
+        ]
+      },
+      "fact_store_ms": {
+        "median": 4.381233,
+        "trial_range": [
+          4.126827,
+          4.551422
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 200,
+          "trial_range": [
+            200,
+            200
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 78980,
+          "trial_range": [
+            78980,
+            78980
+          ]
+        },
+        "table_bytes": {
+          "median": 155648,
+          "trial_range": [
+            155648,
+            155648
+          ]
+        },
+        "index_bytes": {
+          "median": 114688,
+          "trial_range": [
+            114688,
+            114688
+          ]
+        },
+        "allocated_bytes": {
+          "median": 270336,
+          "trial_range": [
+            270336,
+            270336
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 100,
+      "operation": "replay",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 8.615868,
+        "trial_range": [
+          7.951987,
+          8.993387
+        ]
+      },
+      "fact_store_ms": {
+        "median": 1.05853,
+        "trial_range": [
+          0.939572,
+          1.100241
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 200,
+          "trial_range": [
+            200,
+            200
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 78980,
+          "trial_range": [
+            78980,
+            78980
+          ]
+        },
+        "table_bytes": {
+          "median": 155648,
+          "trial_range": [
+            155648,
+            155648
+          ]
+        },
+        "index_bytes": {
+          "median": 114688,
+          "trial_range": [
+            114688,
+            114688
+          ]
+        },
+        "allocated_bytes": {
+          "median": 270336,
+          "trial_range": [
+            270336,
+            270336
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 1000,
+      "operation": "novel",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 87.58352,
+        "trial_range": [
+          82.534039,
+          99.81883
+        ]
+      },
+      "fact_store_ms": {
+        "median": 42.985669,
+        "trial_range": [
+          40.533653,
+          43.252683
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 2000,
+          "trial_range": [
+            2000,
+            2000
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 791780,
+          "trial_range": [
+            791780,
+            791780
+          ]
+        },
+        "table_bytes": {
+          "median": 1204224,
+          "trial_range": [
+            1204224,
+            1204224
+          ]
+        },
+        "index_bytes": {
+          "median": 868352,
+          "trial_range": [
+            868352,
+            868352
+          ]
+        },
+        "allocated_bytes": {
+          "median": 2072576,
+          "trial_range": [
+            2072576,
+            2072576
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 1000,
+      "operation": "replay",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 62.646647,
+        "trial_range": [
+          60.130026,
+          64.287929
+        ]
+      },
+      "fact_store_ms": {
+        "median": 19.665964,
+        "trial_range": [
+          19.41275,
+          19.920717
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 2000,
+          "trial_range": [
+            2000,
+            2000
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 791780,
+          "trial_range": [
+            791780,
+            791780
+          ]
+        },
+        "table_bytes": {
+          "median": 1204224,
+          "trial_range": [
+            1204224,
+            1204224
+          ]
+        },
+        "index_bytes": {
+          "median": 868352,
+          "trial_range": [
+            868352,
+            868352
+          ]
+        },
+        "allocated_bytes": {
+          "median": 2072576,
+          "trial_range": [
+            2072576,
+            2072576
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 10000,
+      "operation": "novel",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 1660.687127,
+        "trial_range": [
+          1633.866023,
+          1672.243408
+        ]
+      },
+      "fact_store_ms": {
+        "median": 1203.788846,
+        "trial_range": [
+          1203.373651,
+          1206.803576
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 20000,
+          "trial_range": [
+            20000,
+            20000
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 7937780,
+          "trial_range": [
+            7937780,
+            7937780
+          ]
+        },
+        "table_bytes": {
+          "median": 11739136,
+          "trial_range": [
+            11739136,
+            11739136
+          ]
+        },
+        "index_bytes": {
+          "median": 8929280,
+          "trial_range": [
+            8929280,
+            8929280
+          ]
+        },
+        "allocated_bytes": {
+          "median": 20668416,
+          "trial_range": [
+            20668416,
+            20668416
+          ]
+        }
+      }
+    },
+    {
+      "facts_per_ledger": 10000,
+      "operation": "replay",
+      "trials": 3,
+      "settlement_ms": {
+        "median": 2433.659331,
+        "trial_range": [
+          2347.421004,
+          2463.379416
+        ]
+      },
+      "fact_store_ms": {
+        "median": 2005.117028,
+        "trial_range": [
+          1924.060633,
+          2006.017635
+        ]
+      },
+      "storage": {
+        "fact_rows": {
+          "median": 20000,
+          "trial_range": [
+            20000,
+            20000
+          ]
+        },
+        "canonical_payload_bytes": {
+          "median": 7937780,
+          "trial_range": [
+            7937780,
+            7937780
+          ]
+        },
+        "table_bytes": {
+          "median": 11739136,
+          "trial_range": [
+            11739136,
+            11739136
+          ]
+        },
+        "index_bytes": {
+          "median": 8929280,
+          "trial_range": [
+            8929280,
+            8929280
+          ]
+        },
+        "allocated_bytes": {
+          "median": 20668416,
+          "trial_range": [
+            20668416,
+            20668416
+          ]
+        }
+      }
+    }
+  ],
+  "budget_boundaries": [
+    {
+      "trial": 1,
+      "budget_facts_per_ledger": 10000,
+      "attempted_facts_per_ledger": 10001,
+      "rejected": true,
+      "fact_rows_before": 20000,
+      "fact_rows_after": 20000
+    },
+    {
+      "trial": 2,
+      "budget_facts_per_ledger": 10000,
+      "attempted_facts_per_ledger": 10001,
+      "rejected": true,
+      "fact_rows_before": 20000,
+      "fact_rows_after": 20000
+    },
+    {
+      "trial": 3,
+      "budget_facts_per_ledger": 10000,
+      "attempted_facts_per_ledger": 10001,
+      "rejected": true,
+      "fact_rows_before": 20000,
+      "fact_rows_after": 20000
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/internal/control/budget.go b/internal/control/budget.go
+--- a/internal/control/budget.go
++++ b/internal/control/budget.go
+@@ -419,7 +419,7 @@
+ 		return QueryRecord{}, AuditEvent{}, fmt.Errorf("invalid settlement: result rows %d exceed reserved rows %d", settlement.Rows, record.ReservedRows)
+ 	}
+ 	chargedQueries, chargedRows, chargedDBMS := int64(0), int64(0), int64(0)
+-	if status == QueryCompleted || status == QueryFailed || status == QueryIndeterminate {
++	if status == QueryCompleted || status == QueryFailed || status == QueryIndeterminate || status == QueryReleased {
+ 		chargedQueries = 1
+ 		chargedRows = settlement.Rows
+ 		chargedDBMS = min64(settlement.DBMS, record.ReservedDBMS)

@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "record": "taskgate-final-v5-publication-campaign-shape-v1",
+  "contract_release": "final-v5-contracts-v1.13",
+  "protocol_sha256": "a7cd2cd4bcc18b9a1b6e4cfccb4d9782576bee7769d4b0a707bed94467d17419",
+  "workload_manifest_sha256": "b698b0362d195152d728b1670c7840079056adfd503f79eb954464c83a0bd1f3",
+  "fresh_executions": 3,
+  "experiments": [
+    {
+      "experiment_id": "artifact",
+      "protocol_profile": "artifact",
+      "replicate_contract": "standard",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "cells": [
+        "artifact/result-heavy/100x4/novel",
+        "artifact/result-heavy/10k-x4/novel",
+        "artifact/result-heavy/100k-x4/novel",
+        "artifact/result-heavy/100x16/novel",
+        "artifact/result-heavy/10k-x16/novel",
+        "artifact/result-heavy/100k-x16/novel"
+      ],
+      "profile_cells": 6,
+      "non_profile_cells": 0,
+      "measured_samples": 540
+    },
+    {
+      "experiment_id": "attack",
+      "protocol_profile": "attack",
+      "replicate_contract": "security",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 0,
+      "measured_samples_per_cell_per_process": 3,
+      "cells": [
+        "attack/A-pagination/complete-to-pages/direct",
+        "attack/A-pagination/complete-to-pages/novel",
+        "attack/A-pagination/pages-to-complete/direct",
+        "attack/A-pagination/pages-to-complete/novel",
+        "attack/B-equivalent-sql/variants-v1/direct",
+        "attack/B-equivalent-sql/variants-v1/novel",
+        "attack/C-request-id/same-and-different/novel",
+        "attack/C-request-id/same-and-different/semantic_replay",
+        "attack/C-request-id/same-and-different/idempotent_replay",
+        "attack/D-split-union/complete-to-split/direct",
+        "attack/D-split-union/complete-to-split/novel",
+        "attack/D-split-union/split-to-complete/direct",
+        "attack/D-split-union/split-to-complete/novel",
+        "attack/E-threshold/preregistered-v1/direct",
+        "attack/E-threshold/preregistered-v1/novel"
+      ],
+      "profile_cells": 15,
+      "non_profile_cells": 0,
+      "measured_samples": 135
+    },
+    {
+      "experiment_id": "baseline",
+      "protocol_profile": "baseline",
+      "replicate_contract": "standard",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "cells": [
+        "baseline/S1/SF1/direct",
+        "baseline/S1/SF1/novel",
+        "baseline/S1/SF1/semantic_replay",
+        "baseline/S1/SF1/idempotent_replay",
+        "baseline/S1/SF1/normalized_rewrite_replay",
+        "baseline/S1/SF10/direct",
+        "baseline/S1/SF10/novel",
+        "baseline/S1/SF10/semantic_replay",
+        "baseline/S1/SF10/idempotent_replay",
+        "baseline/S1/SF10/normalized_rewrite_replay",
+        "baseline/S2/SF1/direct",
+        "baseline/S2/SF1/novel",
+        "baseline/S2/SF1/semantic_replay",
+        "baseline/S2/SF1/idempotent_replay",
+        "baseline/S2/SF1/normalized_rewrite_replay",
+        "baseline/S2/SF10/direct",
+        "baseline/S2/SF10/novel",
+        "baseline/S2/SF10/semantic_replay",
+        "baseline/S2/SF10/idempotent_replay",
+        "baseline/S2/SF10/normalized_rewrite_replay",
+        "baseline/S3/1k-5k/direct",
+        "baseline/S3/1k-5k/novel",
+        "baseline/S3/1k-5k/semantic_replay",
+        "baseline/S3/1k-5k/idempotent_replay",
+        "baseline/S3/1k-5k/normalized_rewrite_replay",
+        "baseline/S3/10k-50k/direct",
+        "baseline/S3/10k-50k/novel",
+        "baseline/S3/10k-50k/semantic_replay",
+        "baseline/S3/10k-50k/idempotent_replay",
+        "baseline/S3/10k-50k/normalized_rewrite_replay",
+        "baseline/S3/45k-225k/direct",
+        "baseline/S3/45k-225k/novel",
+        "baseline/S3/45k-225k/semantic_replay",
+        "baseline/S3/45k-225k/idempotent_replay",
+        "baseline/S3/45k-225k/normalized_rewrite_replay",
+        "baseline/S4/depth-4/direct",
+        "baseline/S4/depth-4/novel",
+        "baseline/S4/depth-4/semantic_replay",
+        "baseline/S5/SF1/direct",
+        "baseline/S5/SF1/novel",
+        "baseline/S5/SF1/semantic_replay",
+        "baseline/S5/SF1/idempotent_replay",
+        "baseline/S5/SF10/direct",
+        "baseline/S5/SF10/novel",
+        "baseline/S5/SF10/semantic_replay",
+        "baseline/S5/SF10/idempotent_replay",
+        "baseline/S6/100x4/direct",
+        "baseline/S6/100x4/novel",
+        "baseline/S6/10k-x4/direct",
+        "baseline/S6/10k-x4/novel",
+        "baseline/S6/100k-x4/direct",
+        "baseline/S6/100k-x4/novel",
+        "baseline/S6/100x16/direct",
+        "baseline/S6/100x16/novel",
+        "baseline/S6/10k-x16/direct",
+        "baseline/S6/10k-x16/novel",
+        "baseline/S6/100k-x16/direct",
+        "baseline/S6/100k-x16/novel"
+      ],
+      "profile_cells": 58,
+      "non_profile_cells": 0,
+      "measured_samples": 5220
+    },
+    {
+      "experiment_id": "compiler",
+      "protocol_profile": "compiler",
+      "replicate_contract": "compiler",
+      "process_replicates": 5,
+      "warmups_per_cell_per_process": 1,
+      "measured_samples_per_cell_per_process": 100,
+      "cells": [
+        "compiler/view-depth/1/compile",
+        "compiler/view-depth/2/compile",
+        "compiler/view-depth/4/compile",
+        "compiler/view-depth/8/compile",
+        "compiler/view-depth/16/compile",
+        "compiler/join-sources/2/compile",
+        "compiler/join-sources/4/compile",
+        "compiler/join-sources/8/compile",
+        "compiler/join-sources/16/compile",
+        "compiler/limit-controls/depth-17/structured_rejection",
+        "compiler/limit-controls/sources-17/structured_rejection"
+      ],
+      "profile_cells": 0,
+      "non_profile_cells": 11,
+      "measured_samples": 16500
+    },
+    {
+      "experiment_id": "concurrency",
+      "protocol_profile": "concurrency",
+      "replicate_contract": "standard",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "cells": [
+        "concurrency/shared-root/10/forced_queue_safety",
+        "concurrency/shared-root/10/natural_contention",
+        "concurrency/shared-root/50/forced_queue_safety",
+        "concurrency/shared-root/50/natural_contention",
+        "concurrency/serial-control/1/serial"
+      ],
+      "profile_cells": 5,
+      "non_profile_cells": 0,
+      "measured_samples": 450
+    },
+    {
+      "experiment_id": "provsql",
+      "protocol_profile": "provsql",
+      "replicate_contract": "standard",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "cells": [
+        "provsql/nonce-join-group/1k/direct",
+        "provsql/nonce-join-group/1k/provsql",
+        "provsql/nonce-join-group/1k/taskgate",
+        "provsql/nonce-join-group/10k/direct",
+        "provsql/nonce-join-group/10k/provsql",
+        "provsql/nonce-join-group/10k/taskgate",
+        "provsql/nonce-join-group/45k/direct",
+        "provsql/nonce-join-group/45k/provsql",
+        "provsql/nonce-join-group/45k/taskgate"
+      ],
+      "profile_cells": 9,
+      "non_profile_cells": 0,
+      "measured_samples": 810
+    },
+    {
+      "experiment_id": "rls",
+      "protocol_profile": "rls",
+      "replicate_contract": "security",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 0,
+      "measured_samples_per_cell_per_process": 3,
+      "cells": [
+        "rls/adaptive-100-v1/100-queries/rls",
+        "rls/adaptive-100-v1/100-queries/unlimited",
+        "rls/adaptive-100-v1/100-queries/bounded",
+        "rls/policy-denied-control/single/rls",
+        "rls/policy-denied-control/single/unlimited",
+        "rls/policy-denied-control/single/bounded"
+      ],
+      "profile_cells": 6,
+      "non_profile_cells": 0,
+      "measured_samples": 54
+    },
+    {
+      "experiment_id": "rq5",
+      "protocol_profile": "rq5",
+      "replicate_contract": "rq5",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 0,
+      "measured_samples_per_cell_per_process": 4,
+      "cells": [
+        "rq5/daily-publication-v5/345000/build_verify_activate",
+        "rq5/daily-publication-v5/345000/retained_route"
+      ],
+      "profile_cells": 2,
+      "non_profile_cells": 0,
+      "measured_samples": 24
+    },
+    {
+      "experiment_id": "scale",
+      "protocol_profile": "scale",
+      "replicate_contract": "standard",
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "cells": [
+        "scale/dependency-e2e/10k-overlap-0/novel",
+        "scale/dependency-e2e/10k-overlap-0/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-50/novel",
+        "scale/dependency-e2e/10k-overlap-50/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-90/novel",
+        "scale/dependency-e2e/10k-overlap-90/semantic_replay",
+        "scale/dependency-e2e/10k-overlap-100/novel",
+        "scale/dependency-e2e/10k-overlap-100/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-0/novel",
+        "scale/dependency-e2e/100k-overlap-0/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-50/novel",
+        "scale/dependency-e2e/100k-overlap-50/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-90/novel",
+        "scale/dependency-e2e/100k-overlap-90/semantic_replay",
+        "scale/dependency-e2e/100k-overlap-100/novel",
+        "scale/dependency-e2e/100k-overlap-100/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-0/novel",
+        "scale/dependency-e2e/1035000-overlap-0/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-50/novel",
+        "scale/dependency-e2e/1035000-overlap-50/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-90/novel",
+        "scale/dependency-e2e/1035000-overlap-90/semantic_replay",
+        "scale/dependency-e2e/1035000-overlap-100/novel",
+        "scale/dependency-e2e/1035000-overlap-100/semantic_replay",
+        "scale/outcome-merkle/10k-x1-o0/merkle_control",
+        "scale/outcome-merkle/10k-x1-o50/merkle_control",
+        "scale/outcome-merkle/10k-x1-o90/merkle_control",
+        "scale/outcome-merkle/10k-x1-o100/merkle_control",
+        "scale/outcome-merkle/10k-x100-o0/merkle_control",
+        "scale/outcome-merkle/10k-x100-o50/merkle_control",
+        "scale/outcome-merkle/10k-x100-o90/merkle_control",
+        "scale/outcome-merkle/10k-x100-o100/merkle_control",
+        "scale/outcome-merkle/10k-x10k-o0/merkle_control",
+        "scale/outcome-merkle/10k-x10k-o50/merkle_control",
+        "scale/outcome-merkle/10k-x10k-o90/merkle_control",
+        "scale/outcome-merkle/10k-x10k-o100/merkle_control",
+        "scale/outcome-merkle/100k-x1-o0/merkle_control",
+        "scale/outcome-merkle/100k-x1-o50/merkle_control",
+        "scale/outcome-merkle/100k-x1-o90/merkle_control",
+        "scale/outcome-merkle/100k-x1-o100/merkle_control",
+        "scale/outcome-merkle/100k-x100-o0/merkle_control",
+        "scale/outcome-merkle/100k-x100-o50/merkle_control",
+        "scale/outcome-merkle/100k-x100-o90/merkle_control",
+        "scale/outcome-merkle/100k-x100-o100/merkle_control",
+        "scale/outcome-merkle/100k-x10k-o0/merkle_control",
+        "scale/outcome-merkle/100k-x10k-o50/merkle_control",
+        "scale/outcome-merkle/100k-x10k-o90/merkle_control",
+        "scale/outcome-merkle/100k-x10k-o100/merkle_control",
+        "scale/outcome-merkle/1m-x1-o0/merkle_control",
+        "scale/outcome-merkle/1m-x1-o50/merkle_control",
+        "scale/outcome-merkle/1m-x1-o90/merkle_control",
+        "scale/outcome-merkle/1m-x1-o100/merkle_control",
+        "scale/outcome-merkle/1m-x100-o0/merkle_control",
+        "scale/outcome-merkle/1m-x100-o50/merkle_control",
+        "scale/outcome-merkle/1m-x100-o90/merkle_control",
+        "scale/outcome-merkle/1m-x100-o100/merkle_control",
+        "scale/outcome-merkle/1m-x10k-o0/merkle_control",
+        "scale/outcome-merkle/1m-x10k-o50/merkle_control",
+        "scale/outcome-merkle/1m-x10k-o90/merkle_control",
+        "scale/outcome-merkle/1m-x10k-o100/merkle_control"
+      ],
+      "profile_cells": 24,
+      "non_profile_cells": 36,
+      "measured_samples": 5400
+    }
+  ],
+  "deployments": [
+    {
+      "alias": "analytics-orders",
+      "experiments": [
+        "baseline"
+      ],
+      "cells": 18,
+      "measured_samples": 1620
+    },
+    {
+      "alias": "analytics-orders-lineitem",
+      "experiments": [
+        "baseline"
+      ],
+      "cells": 10,
+      "measured_samples": 900
+    },
+    {
+      "alias": "attack-expense-detail",
+      "experiments": [
+        "attack"
+      ],
+      "cells": 13,
+      "measured_samples": 117
+    },
+    {
+      "alias": "concurrency-expense-detail",
+      "experiments": [
+        "concurrency"
+      ],
+      "cells": 5,
+      "measured_samples": 450
+    },
+    {
+      "alias": "depth4-semantic-view",
+      "experiments": [
+        "baseline"
+      ],
+      "cells": 3,
+      "measured_samples": 270
+    },
+    {
+      "alias": "expense-detail",
+      "experiments": [
+        "attack",
+        "rq5"
+      ],
+      "cells": 4,
+      "measured_samples": 42
+    },
+    {
+      "alias": "exposure-scale",
+      "experiments": [
+        "baseline",
+        "scale"
+      ],
+      "cells": 39,
+      "measured_samples": 3510
+    },
+    {
+      "alias": "provsql-nonce-join",
+      "experiments": [
+        "provsql"
+      ],
+      "cells": 9,
+      "measured_samples": 810
+    },
+    {
+      "alias": "result-heavy",
+      "experiments": [
+        "artifact",
+        "baseline"
+      ],
+      "cells": 18,
+      "measured_samples": 1620
+    },
+    {
+      "alias": "rls-bounded",
+      "experiments": [
+        "rls"
+      ],
+      "cells": 2,
+      "measured_samples": 18
+    },
+    {
+      "alias": "rls-unlimited",
+      "experiments": [
+        "rls"
+      ],
+      "cells": 4,
+      "measured_samples": 36
+    }
+  ],
+  "deployment_free_segments": [
+    {
+      "id": "compiler",
+      "experiment_id": "compiler",
+      "protocol_profile": "compiler",
+      "cells": 11,
+      "process_replicates": 5,
+      "warmups_per_cell_per_process": 1,
+      "measured_samples_per_cell_per_process": 100,
+      "measured_samples": 16500
+    },
+    {
+      "id": "scale-outcome-merkle",
+      "experiment_id": "scale",
+      "protocol_profile": "scale",
+      "cells": 36,
+      "process_replicates": 1,
+      "warmups_per_cell_per_process": 5,
+      "measured_samples_per_cell_per_process": 30,
+      "measured_samples": 3240
+    }
+  ],
+  "profile_deployments": 11,
+  "deployment_records": 33,
+  "deployment_free_executions": 6,
+  "profile_cells": 125,
+  "non_profile_cells": 47,
+  "non_profile_cells_by_experiment": {
+    "compiler": 11,
+    "scale": 36
+  },
+  "total_cells": 172,
+  "profile_measured_samples": 9393,
+  "non_profile_measured_samples": 19740,
+  "measured_samples": 29133
+}

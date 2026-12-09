@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at": "2026-08-09T12:44:35Z",
+  "tool": "TLC",
+  "tool_version": "1.7.1",
+  "model": "formal/SQLAuthorization.tla",
+  "config": "formal/SQLAuthorization.cfg",
+  "model_sha256": "2ecc2f8b11f4db5ec10314a0c188b04f8b324893c3e3c222943791986232fa16",
+  "config_sha256": "0249f031dca7aa70fd3a5201160d1a7b0c09d67c3e2e62292e9fdcd1468b97a2",
+  "raw_log": "formal/results/sql_authorization.log",
+  "log_sha256": "e53bc75eb238e4d16dd607681612dccfbffdccb92b47e00c57656580242f4baf",
+  "states_generated": 3073,
+  "distinct_states": 2561,
+  "search_depth": 2,
+  "exit_code": 0
+}

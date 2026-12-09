@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at": "2026-08-09T12:44:47Z",
+  "tool": "TLC",
+  "tool_version": "1.7.1",
+  "model": "formal/OutcomeSetAbstractRefinement.tla",
+  "config": "formal/OutcomeSetAbstractRefinement.cfg",
+  "model_sha256": "9e7307111fde745171e2928fc51dd25dbfa7122b10de307071a981b3c0a8bb63",
+  "config_sha256": "7134617fb339a9076965451f6caef70603ed1a5e0b9ebd8e6c9092ba6b6aba3c",
+  "raw_log": "formal/results/outcome_set_abstract_refinement.log",
+  "log_sha256": "05e0a91e674dd9aabaefd154ec7e793e14bf3de8f8710d6b7a5703ce6ed045bc",
+  "states_generated": 20,
+  "distinct_states": 10,
+  "search_depth": 4,
+  "exit_code": 0
+}

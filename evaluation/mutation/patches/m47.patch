@@ -1,0 +1,11 @@
+diff --git a/internal/exposure/fact.go b/internal/exposure/fact.go
+--- a/internal/exposure/fact.go
++++ b/internal/exposure/fact.go
+@@ -376,7 +376,6 @@
+ 		writeCanonicalString(&payload, f.EntityKey)
+ 	case FactBaseCell:
+ 		writeCanonicalString(&payload, f.SourceNamespace)
+-		writeCanonicalString(&payload, f.Snapshot)
+ 		writeCanonicalString(&payload, f.EntityKey)
+ 		writeCanonicalString(&payload, f.Field)
+ 		writeCanonicalString(&payload, f.SQLType)

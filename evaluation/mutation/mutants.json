@@ -1,0 +1,455 @@
+{
+  "schema": "factgate-mutation-catalogue-v1",
+  "mutants": [
+    {
+      "id": "m01",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "SelectV2",
+      "description": "selection no longer charges the predicate cells of accepted rows",
+      "patch": "patches/m01.patch",
+      "patch_sha256": "23ff8e8c74b25fc7ae73291991d0d9ee62b435be50c7fda2ece5205461c46fce"
+    },
+    {
+      "id": "m02",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "JoinOnV2",
+      "description": "join no longer charges the join-key cells of matched pairs",
+      "patch": "patches/m02.patch",
+      "patch_sha256": "9ddd9ecf6ff83447ef2d1cc7b589fc5d8e09f613ae95867d8f2e20c8bb340c72"
+    },
+    {
+      "id": "m03",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "group row support omits the group-key cells (hidden group key not charged)",
+      "patch": "patches/m03.patch",
+      "patch_sha256": "f9ce5f6fbd15bfa544d67f8cf6a21e00a12d9e9639f3a94b2a87bb8c64e0cff8"
+    },
+    {
+      "id": "m04",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "aggregate output omits its argument cells (SUM/MIN/COUNT(col) argument not charged)",
+      "patch": "patches/m04.patch",
+      "patch_sha256": "0d093b19e723f2f1b0707e340e5025ea47e9e59459fedf6914d192be62c040fb"
+    },
+    {
+      "id": "m05",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ObserveV2",
+      "description": "observation charges only visible cells, not the row support (row fact, predicate and key cells)",
+      "patch": "patches/m05.patch",
+      "patch_sha256": "bf5cb91f3a1c4c1c3eb53cb580341c307fd05e3f074693801fa3c1fa8e6abeb2"
+    },
+    {
+      "id": "m06",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ScanV2",
+      "description": "scan forgets the base row fact in row support and witness",
+      "patch": "patches/m06.patch",
+      "patch_sha256": "cc902631454a74badf9a06fe0534e9dfe770516fd18d308bd1005dbf9f106ac9"
+    },
+    {
+      "id": "m07",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "unionDistinctRowDependencyV2",
+      "description": "UNION DISTINCT no longer charges the equivalence (all-field) cells of each input row",
+      "patch": "patches/m07.patch",
+      "patch_sha256": "0bd376a5d6ef1b5fe16835479dec048ee549a3b11e62af31da1faa4811545a2c"
+    },
+    {
+      "id": "m08",
+      "category": "dep-omit",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "COUNT(*) output omits the member row support",
+      "patch": "patches/m08.patch",
+      "patch_sha256": "2a9653cd156839e303d563ee91ee0c1f4a37acacd3e58229d283bb5e16c711e4"
+    },
+    {
+      "id": "m09",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path charges a group-key cell only when the key is visible",
+      "patch": "patches/m09.patch",
+      "patch_sha256": "137126bff7aeff4273823d1191ea0c787ba4dbee77c66e0c3a22f3f3312f2ed4"
+    },
+    {
+      "id": "m10",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path forgets the member row witness (row fact and leaf predicate cells) for grouped rows",
+      "patch": "patches/m10.patch",
+      "patch_sha256": "ed6d95bdd83b02b84f52da19f5ef9a6ee0c0923aa6dce9db0832882145223ff8"
+    },
+    {
+      "id": "m11",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.acceptGrouped",
+      "description": "V5 ordinal path does not charge the aggregate argument cells",
+      "patch": "patches/m11.patch",
+      "patch_sha256": "366b40de02641780ff8d4e8926608aad7712db9e9dd8b42ec4d5aa0649c17e41"
+    },
+    {
+      "id": "m12",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "newOrdinalDeriver",
+      "description": "V5 ordinal path drops leaf predicate fields from the row dependency",
+      "patch": "patches/m12.patch",
+      "patch_sha256": "006af73aecfd248ce041bbb2b7d3505009cb857e3df350545abf7aabee177f4c"
+    },
+    {
+      "id": "m13",
+      "category": "dep-omit",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.commitUngrouped",
+      "description": "V5 ordinal path forgets the row witness of ungrouped output rows",
+      "patch": "patches/m13.patch",
+      "patch_sha256": "121431f60db9c71d37fd0c4ec449a86f98c03ec0792ccb52a30df7632fc84026"
+    },
+    {
+      "id": "m14",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "ObserveV2",
+      "description": "observation charges the support of every cell of an output row, not only visible columns",
+      "patch": "patches/m14.patch",
+      "patch_sha256": "412e514388466ede521c44734f470180ed4f2d2cb853c866fdb5be114542d76f"
+    },
+    {
+      "id": "m15",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "PageV2",
+      "description": "page also returns and charges every row before the offset (non-output prefix)",
+      "patch": "patches/m15.patch",
+      "patch_sha256": "26f5f1e3282033a27037af6bf74ed773ee218375f554d4bc8b98fd52d836b430"
+    },
+    {
+      "id": "m16",
+      "category": "dep-over",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "SelectV2",
+      "description": "selection keeps rows whose predicate is UNKNOWN (NULL treated as TRUE)",
+      "patch": "patches/m16.patch",
+      "patch_sha256": "2f0af0bd755f704b4a84a622dca976d492fe4b0d0781be01309d7cfd89ddb69c"
+    },
+    {
+      "id": "m17",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the value",
+      "patch": "patches/m17.patch",
+      "patch_sha256": "bf5a5bdd7e157a1d2c58eb0591e33fa39d0c579d0c3573f6907152cd5f51d008"
+    },
+    {
+      "id": "m18",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the output row key",
+      "patch": "patches/m18.patch",
+      "patch_sha256": "d6cf8b3a66fb8d1ffede1ff33b374d02174b14ad686787e15ae434f76bcd8287"
+    },
+    {
+      "id": "m19",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "derived fact identity omits the witness commitment",
+      "patch": "patches/m19.patch",
+      "patch_sha256": "fa94362c05b1e1c50b1399d6997541384c166e2eaf9f9bc68f0e2b934a23de20"
+    },
+    {
+      "id": "m20",
+      "category": "result-id",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "base cell identity omits the value (a changed value reuses the old fact)",
+      "patch": "patches/m20.patch",
+      "patch_sha256": "ac7c2c89ebbd525e25f84fa9001cc3bc94c4bc7785ed99ac9b3362954ac0c987"
+    },
+    {
+      "id": "m21",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "UnionDistinctV2",
+      "description": "UNION DISTINCT keeps the first branch's base release fact even when the merged branches carry different facts",
+      "patch": "patches/m21.patch",
+      "patch_sha256": "bcaa4271ea09697dbb6b1a62b6db3bf4f2e37895bbc4cf6d22fda7961a11a50d"
+    },
+    {
+      "id": "m22",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "AggregateFromResultsV2",
+      "description": "a visible group key reuses the first member's base cell fact instead of a derived group fact",
+      "patch": "patches/m22.patch",
+      "patch_sha256": "c81f516f00e20ea36bcd72291eb6996eb2958ce9c49948ebae233aa6266f4de9"
+    },
+    {
+      "id": "m23",
+      "category": "result-id",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "WitnessMultiset.Merge",
+      "description": "witness merge takes the maximum multiplicity instead of adding (join/group fan-out lost in witness)",
+      "patch": "patches/m23.patch",
+      "patch_sha256": "cf1501377c60d6758ec4739b2efebc98caa9c6a768e01bf453a7977768dd88ff"
+    },
+    {
+      "id": "m24",
+      "category": "outcome",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.Finish",
+      "description": "V5 outcome omits the query/result composite when the result is empty",
+      "patch": "patches/m24.patch",
+      "patch_sha256": "4cd82970d0d33c6ac96686bbd7714802f276998602dbbfba1c38a9efbf9cca29"
+    },
+    {
+      "id": "m25",
+      "category": "outcome",
+      "file": "internal/gateway/ordinal_derivation.go",
+      "function": "ordinalDeriver.Finish",
+      "description": "V5 outcome drops the predicate atoms and keeps only the composite",
+      "patch": "patches/m25.patch",
+      "patch_sha256": "5d6b127331e40563947dfe60339197b494af27df37a73c2fe03ae870ee270ac3"
+    },
+    {
+      "id": "m26",
+      "category": "outcome",
+      "file": "internal/queryplan/predicate_footprint.go",
+      "function": "atomOperatorAndValues",
+      "description": "NOT IN atoms are emitted with operator EQ (collapses IN and NOT IN atoms)",
+      "patch": "patches/m26.patch",
+      "patch_sha256": "66df019232c1aef4b550a5c33557279080a74e6dc3acd9584992ce26879094dd"
+    },
+    {
+      "id": "m27",
+      "category": "outcome",
+      "file": "internal/queryplan/predicate_footprint.go",
+      "function": "atomOperatorAndValues",
+      "description": "IN emits an atom only for its first literal",
+      "patch": "patches/m27.patch",
+      "patch_sha256": "864e50fc96e160e1b66030a4ca9275c118fa0600235c8d91fb59d5fcc8166389"
+    },
+    {
+      "id": "m29",
+      "category": "outcome",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "Outcome charge counts every candidate (a replayed composite/atom is charged again)",
+      "patch": "patches/m29.patch",
+      "patch_sha256": "be5018ef4b18939b8fc38d3fa105f83fd88f3abe184ddc0ec47b6fde30b37e54"
+    },
+    {
+      "id": "m30",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter operator dropped from the normal form for comparison operators",
+      "patch": "patches/m30.patch",
+      "patch_sha256": "073bc3e982d876593774d7b4283ae85873da782758e9a2c00f4f6bafe5be5795"
+    },
+    {
+      "id": "m31",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter literal encoded only by its length (distinct literals collapse)",
+      "patch": "patches/m31.patch",
+      "patch_sha256": "98f909009008912281f01f350c1f106be636935b48824a893dbc2de97bebc072"
+    },
+    {
+      "id": "m32",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filter literal type dropped from the normal form",
+      "patch": "patches/m32.patch",
+      "patch_sha256": "27f9f3ddd2dedb79eb4e03e71943c72c217bcca1fff87a5f37d37673096bcdec"
+    },
+    {
+      "id": "m33",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "only the first conjunct of the WHERE clause enters the normal form",
+      "patch": "patches/m33.patch",
+      "patch_sha256": "09e2dc3cf5b55a60ad448c4cc60e2bf9356707ff53f08285a7a3927e35fd74ff"
+    },
+    {
+      "id": "m34",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "filters are not sorted (conjunct order splits equivalent queries)",
+      "patch": "patches/m34.patch",
+      "patch_sha256": "1dcf635b08032eac3da65094ff2f0aa1c32ad2871ff1e13b1306c9021666f85b"
+    },
+    {
+      "id": "m35",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "aggregate function name is not case-normalized (COUNT vs count split)",
+      "patch": "patches/m35.patch",
+      "patch_sha256": "acab21325a5ba27d273c783476e8d68eb14ea99cc880af911d302cf79547a934"
+    },
+    {
+      "id": "m36",
+      "category": "normal-form",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "OFFSET is not part of the normal form (different pages share one identity)",
+      "patch": "patches/m36.patch",
+      "patch_sha256": "c240f4a21980e18e840e9b893e877d3465ee77c06629973cf5181c7056c50ff8"
+    },
+    {
+      "id": "m37",
+      "category": "ledger",
+      "file": "internal/exposure/fact.go",
+      "function": "MergeObservations",
+      "description": "observation merge replaces the Release set instead of unioning it",
+      "patch": "patches/m37.patch",
+      "patch_sha256": "5005bb50c740abcca8a2448d1c137d7888efe5db246948d0842b589c2e0c3e3a"
+    },
+    {
+      "id": "m38",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Release limit check is off by one (>= instead of >)",
+      "patch": "patches/m38.patch",
+      "patch_sha256": "9ebc705cf8c8d6523a320bfd4bef0d0b035b2f87131a59bf5ddda7898eee435c"
+    },
+    {
+      "id": "m39",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Outcome dimension is never checked",
+      "patch": "patches/m39.patch",
+      "patch_sha256": "4a3451fb4b520441c0d406bab77468b2c6bddb80a77f6f08dbe63b6de1fdc126"
+    },
+    {
+      "id": "m40",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure.go",
+      "function": "exceedsOrdinalLimit",
+      "description": "Dependency limit uses the larger of task and root grant (a tighter task grant is ignored)",
+      "patch": "patches/m40.patch",
+      "patch_sha256": "82a4dc88ba9f1f6ad11838cfe24f22db1e94fcf38906e8ff82ad7064e5ab59d4"
+    },
+    {
+      "id": "m41",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "Dependency novelty computed against the Release root set (wrong root)",
+      "patch": "patches/m41.patch",
+      "patch_sha256": "a926e1d60501f07700aa7659b877a0e85762fc7baa57c08037108c70d4946463"
+    },
+    {
+      "id": "m42",
+      "category": "ledger",
+      "file": "internal/control/ordinal_exposure_v5.go",
+      "function": "settleV5ExposureMeasuredTx",
+      "description": "merged Release root set replaces the old root instead of unioning",
+      "patch": "patches/m42.patch",
+      "patch_sha256": "83179cabbc8de41d664af9238a8904fc45ab659d36ac9fc2b55882b0a5df18ba"
+    },
+    {
+      "id": "m43",
+      "category": "ledger",
+      "file": "internal/control/budget.go",
+      "function": "settleBudgetTx",
+      "description": "a released (refused, never executed) reservation is charged one query",
+      "patch": "patches/m43.patch",
+      "patch_sha256": "5a89ce037c235507113161ad32aeaff40abe56ba471448bc8458b6e4ed6808c5"
+    },
+    {
+      "id": "m44",
+      "category": "representation",
+      "file": "internal/ordinal/bitmap.go",
+      "function": "BitmapSet.Difference",
+      "description": "ordinal set difference uses AND instead of ANDNOT",
+      "patch": "patches/m44.patch",
+      "patch_sha256": "23a0411df99b4ab8ee0d2df8770d3ddecfd399d11434ec8aae517478fa6bab20"
+    },
+    {
+      "id": "m45",
+      "category": "representation",
+      "file": "internal/ordinal/bitmap.go",
+      "function": "BitmapSet.Union",
+      "description": "ordinal set union replaces a shared segment instead of OR-ing it",
+      "patch": "patches/m45.patch",
+      "patch_sha256": "feade1bff551cdf04676b568894d8bc782b0e5b3fd94b762f158c7472937f06c"
+    },
+    {
+      "id": "m46",
+      "category": "representation",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayloadHash",
+      "description": "fact hash truncated to 64 bits (remaining bytes zeroed)",
+      "patch": "patches/m46.patch",
+      "patch_sha256": "a9523cab100639eb177da495c75eb48324e2937355303fb148fe715d8f401a26"
+    },
+    {
+      "id": "m47",
+      "category": "representation",
+      "file": "internal/exposure/fact.go",
+      "function": "FactID.CanonicalPayload",
+      "description": "base cell identity omits the snapshot",
+      "patch": "patches/m47.patch",
+      "patch_sha256": "1ea81de5796baa134fd4b980da36145ae4df61ffc438c0b810cecfbfa0aa70c0"
+    },
+    {
+      "id": "m49",
+      "category": "grouping-null",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "matchingGroupRowsV2",
+      "description": "group membership uses SQL = (NULL never matches) instead of IS NOT DISTINCT FROM",
+      "patch": "patches/m49.patch",
+      "patch_sha256": "61e939119fd1499e0fd5cfe6b34f5faaee18c630086cb7b3f5adb3adea22a4b3"
+    },
+    {
+      "id": "m50",
+      "category": "grouping-null",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "joinEqualityKeyV2",
+      "description": "join treats NULL = NULL as a match",
+      "patch": "patches/m50.patch",
+      "patch_sha256": "6406864e5aac8fb3d2f136681c12e66dcf24ff2a9cc3606dc552a3609e056b6b"
+    },
+    {
+      "id": "m51",
+      "category": "pagination",
+      "file": "internal/exposure/algebra_v2.go",
+      "function": "PageV2",
+      "description": "LIMIT off by one (returns and charges limit+1 rows)",
+      "patch": "patches/m51.patch",
+      "patch_sha256": "e794a8620a73718b4777f08e14487c8f05130d0e2666928be69a7976915307dd"
+    },
+    {
+      "id": "m52",
+      "category": "pagination",
+      "file": "internal/queryplan/normalform.go",
+      "function": "NormalizeV2",
+      "description": "pagination omits the stable tie-break key from ORDER BY",
+      "patch": "patches/m52.patch",
+      "patch_sha256": "f356d343e98a92225b8421316193152938270514bad77ff11812d0379d4215a3"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/normalform.go b/internal/queryplan/normalform.go
+--- a/internal/queryplan/normalform.go
++++ b/internal/queryplan/normalform.go
+@@ -100,7 +100,7 @@
+ 		SourceNamespace: product.SourceNamespace, Snapshot: product.Snapshot, LineageDigest: product.LineageDigest,
+ 		BagSemantics: "postgresql-bag", NullLogic: "postgresql-three-valued",
+ 		Collation: attestedCollation, Timezone: "UTC", NumericMode: "postgresql-exact",
+-		Limit: plan.Limit, Offset: plan.Offset,
++		Limit: plan.Limit,
+ 	}
+ 	for column, sqlType := range product.ColumnTypes {
+ 		typeName, _ := exposure.CanonicalSQLTypeV2(sqlType)

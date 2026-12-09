@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "campaign_class": "pilot",
+  "pilot_kind": "real_system",
+  "campaign_id": "pilot-local-only",
+  "experiment_id": "adversary",
+  "submission_commit": "",
+  "deployments": 1,
+  "warmups": 0,
+  "samples": 1,
+  "random_seed": 20260902,
+  "fresh_root_per_sample": true,
+  "workloads": [
+    {
+      "id": "adversary-extraction-v1",
+      "scales": ["bisection", "greedy"],
+      "modes": ["owner", "tightened", "loosened"]
+    },
+    {
+      "id": "adversary-informed-v1",
+      "scales": ["k1", "k2"],
+      "modes": ["owner-wide", "owner", "tightened", "drain", "tightq"]
+    }
+  ]
+}

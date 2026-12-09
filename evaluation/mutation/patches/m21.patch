@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -561,7 +561,7 @@
+ 				if err != nil {
+ 					return RelationV2{}, err
+ 				}
+-				if cell.ReleaseFact == nil || !sameFactV2(*cell.ReleaseFact, sourceFact) {
++				if cell.ReleaseFact == nil || sourceFact.Kind == "" {
+ 					cell.ReleaseFact = nil
+ 					cell.Expression = field.Expression
+ 				}

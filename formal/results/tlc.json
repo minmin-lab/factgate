@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "checked_at": "2026-08-09T12:44:25Z",
+  "tool": "TLC",
+  "tool_version": "1.7.1",
+  "model": "formal/TaskGate.tla",
+  "config": "formal/TaskGate.cfg",
+  "model_sha256": "bb9f4b3698d55646bcb4e1fa37d194a4947f82a7fc7e1704fc96fc663decf2ea",
+  "config_sha256": "40e9058a0e786fb462b42daace65de014e605b5c6688d943e1703992eb1b4491",
+  "raw_log": "formal/results/tlc.log",
+  "log_sha256": "0435ae71a96f24e37b0b2fed1008dd991b93317581f9b8f5ca5aa778aeb248db",
+  "states_generated": 14824257,
+  "distinct_states": 3255552,
+  "search_depth": 18,
+  "exit_code": 0
+}

@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/normalform.go b/internal/queryplan/normalform.go
+--- a/internal/queryplan/normalform.go
++++ b/internal/queryplan/normalform.go
+@@ -139,7 +139,7 @@
+ 		if aggregate.ResultEncoding != "" {
+ 			return NormalForm{}, errors.New("aggregate result casts are outside the single-product normal form")
+ 		}
+-		function := strings.ToLower(strings.TrimSpace(aggregate.Function))
++		function := strings.TrimSpace(aggregate.Function)
+ 		var expression string
+ 		var outputType string
+ 		var err error

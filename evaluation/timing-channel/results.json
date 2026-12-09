@@ -1,0 +1,467 @@
+{
+ "version": 2,
+ "sources": {
+  "counter_corpus_sha256": "c9b2300307337b2de0bffdcdb6e2c1ebeb9fdeddac10b0ab8c2a67a878f4f22b",
+  "rls_corpus_sha256": "39e86d75f10be47847e7db155f28c564c43f4d50d765a99605028b3fc6535b3b",
+  "adversary_corpus_sha256": "d59b8bb42b028b0c24b161b6964fc4c10d8a74fc0baf0fee8fd3cd3753f94aca",
+  "oracle_trace_sample": "evaluation/final-v5-wsl2/raw/formal-v113-publication-05/deployments/rls-unlimited/001/raw/rls.jsonl",
+  "oracle_trace_sample_sha256": "66686d97e6c79facf22549fde672c712991ebadcb242e8b14fa46f127f10699e",
+  "campaigns": [
+   "pilot-counter-rigor-03",
+   "pilot-adversary-05",
+   "pilot-footprint-08"
+  ]
+ },
+ "site_attribution": {
+  "basis": "code reading, not observation: both sites return one error code; the pre-execution guard refuses on an exhausted row budget or a limit below one, and a refused attempt is charged the rows its statement returned",
+  "row_budget": 500,
+  "counter_trace_total_result_rows": 250,
+  "adversary_trace_max_total_result_rows": 27,
+  "min_exposure_limit": 7
+ },
+ "reconstruction": {
+  "counter_accepted_steps_reproduced": 348,
+  "adversary_steps_reproduced": 32,
+  "note": "oracle Dependency sets reproduce every accepted step's novelty and row count in the exact and release counter arms, and every step's novelty in the adversary corpus"
+ },
+ "post_execution": {
+  "site": "internal/gateway/query.go finalize -> control.ErrExposureBudgetExhausted (ordinal_exposure_v5.go novelty check)",
+  "refusals": 762,
+  "excluded_position_one": true,
+  "distinct_statements": 80,
+  "statement_points": 170,
+  "arms": [
+   [
+    "pilot-adversary-05",
+    "adversary-owner"
+   ],
+   [
+    "pilot-adversary-05",
+    "adversary-tightened"
+   ],
+   [
+    "pilot-counter-rigor-03",
+    "counter-exact"
+   ],
+   [
+    "pilot-counter-rigor-03",
+    "counter-release"
+   ]
+  ],
+  "median_ms": 29.6,
+  "p10_ms": 27.6,
+  "p90_ms": 32.6,
+  "min_ms": 25.4,
+  "max_ms": 45.9,
+  "pooled_sd_ms": 2.49,
+  "within_step_sd_median_ms": 1.62,
+  "within_step_sd_p90_ms": 3.81,
+  "within_step_groups": 88,
+  "one_result_row": {
+   "refusals": 492,
+   "full_dependency_min": 2,
+   "full_dependency_max": 12
+  },
+  "by_result_rows": [
+   {
+    "value": 1,
+    "n": 492,
+    "median_ms": 29.5,
+    "p10_ms": 27.4,
+    "p90_ms": 32.2
+   },
+   {
+    "value": 2,
+    "n": 30,
+    "median_ms": 30.1,
+    "p10_ms": 29.1,
+    "p90_ms": 33.6
+   },
+   {
+    "value": 4,
+    "n": 60,
+    "median_ms": 29.7,
+    "p10_ms": 28.3,
+    "p90_ms": 33.7
+   },
+   {
+    "value": 5,
+    "n": 90,
+    "median_ms": 29.5,
+    "p10_ms": 27.8,
+    "p90_ms": 33.2
+   },
+   {
+    "value": 6,
+    "n": 90,
+    "median_ms": 30.2,
+    "p10_ms": 28.1,
+    "p90_ms": 34.5
+   }
+  ],
+  "by_full_dependency": [
+   {
+    "value": 2,
+    "n": 12,
+    "median_ms": 30.4,
+    "p10_ms": 28.2,
+    "p90_ms": 32.6
+   },
+   {
+    "value": 4,
+    "n": 30,
+    "median_ms": 30.1,
+    "p10_ms": 29.1,
+    "p90_ms": 33.6
+   },
+   {
+    "value": 6,
+    "n": 150,
+    "median_ms": 29.1,
+    "p10_ms": 26.8,
+    "p90_ms": 31.5
+   },
+   {
+    "value": 8,
+    "n": 30,
+    "median_ms": 29.8,
+    "p10_ms": 28.0,
+    "p90_ms": 32.0
+   },
+   {
+    "value": 10,
+    "n": 180,
+    "median_ms": 29.6,
+    "p10_ms": 27.7,
+    "p90_ms": 32.5
+   },
+   {
+    "value": 12,
+    "n": 180,
+    "median_ms": 29.7,
+    "p10_ms": 28.1,
+    "p90_ms": 32.7
+   },
+   {
+    "value": 15,
+    "n": 90,
+    "median_ms": 29.5,
+    "p10_ms": 27.8,
+    "p90_ms": 33.2
+   },
+   {
+    "value": 18,
+    "n": 90,
+    "median_ms": 30.2,
+    "p10_ms": 28.1,
+    "p90_ms": 34.5
+   }
+  ],
+  "by_novel_dependency": [
+   {
+    "value": 0,
+    "n": 213,
+    "median_ms": 28.7,
+    "p10_ms": 26.9,
+    "p90_ms": 30.9
+   },
+   {
+    "value": 1,
+    "n": 3,
+    "median_ms": 29.1,
+    "p10_ms": 27.5,
+    "p90_ms": 32.5
+   },
+   {
+    "value": 2,
+    "n": 42,
+    "median_ms": 30.0,
+    "p10_ms": 28.1,
+    "p90_ms": 32.5
+   },
+   {
+    "value": 3,
+    "n": 63,
+    "median_ms": 30.1,
+    "p10_ms": 28.6,
+    "p90_ms": 32.1
+   },
+   {
+    "value": 4,
+    "n": 120,
+    "median_ms": 30.1,
+    "p10_ms": 28.6,
+    "p90_ms": 33.4
+   },
+   {
+    "value": 5,
+    "n": 123,
+    "median_ms": 30.5,
+    "p10_ms": 28.3,
+    "p90_ms": 33.2
+   },
+   {
+    "value": 6,
+    "n": 96,
+    "median_ms": 30.9,
+    "p10_ms": 28.5,
+    "p90_ms": 34.6
+   },
+   {
+    "value": 7,
+    "n": 9,
+    "median_ms": 30.0,
+    "p10_ms": 28.6,
+    "p90_ms": 33.8
+   },
+   {
+    "value": 8,
+    "n": 30,
+    "median_ms": 29.4,
+    "p10_ms": 28.1,
+    "p90_ms": 31.6
+   },
+   {
+    "value": 10,
+    "n": 6,
+    "median_ms": 29.9,
+    "p10_ms": 28.3,
+    "p90_ms": 31.1
+   },
+   {
+    "value": 15,
+    "n": 30,
+    "median_ms": 28.7,
+    "p10_ms": 27.2,
+    "p90_ms": 32.1
+   },
+   {
+    "value": 18,
+    "n": 27,
+    "median_ms": 28.6,
+    "p10_ms": 27.3,
+    "p90_ms": 30.9
+   }
+  ],
+  "fits": {
+   "result_rows": {
+    "min": 1,
+    "max": 6,
+    "distinct_values": 5,
+    "group_median_spread_ms": 0.7,
+    "pooled_ms_per_unit": 0.1493,
+    "pooled_se": 0.046,
+    "pooled_slope_over_se": 3.2,
+    "per_statement_ms_per_unit": 0.0201,
+    "per_statement_se": 0.0501,
+    "per_statement_slope_over_se": 0.4,
+    "span_ms_over_observed_range": 0.75
+   },
+   "full_dependency": {
+    "min": 2,
+    "max": 18,
+    "distinct_values": 8,
+    "group_median_spread_ms": 1.3,
+    "pooled_ms_per_unit": 0.072,
+    "pooled_se": 0.022,
+    "pooled_slope_over_se": 3.3,
+    "per_statement_ms_per_unit": 0.0096,
+    "per_statement_se": 0.0242,
+    "per_statement_slope_over_se": 0.4,
+    "span_ms_over_observed_range": 1.15
+   },
+   "novel_dependency": {
+    "min": 0,
+    "max": 18,
+    "distinct_values": 12,
+    "group_median_spread_ms": 2.3,
+    "pooled_ms_per_unit": 0.028,
+    "pooled_se": 0.0212,
+    "pooled_slope_over_se": 1.3,
+    "per_statement_ms_per_unit": -0.0227,
+    "per_statement_se": 0.0209,
+    "per_statement_slope_over_se": -1.1,
+    "span_ms_over_observed_range": 0.5
+   }
+  },
+  "accepted_position_one_median_ms": 114.5,
+  "accepted_later_median_ms": 43.5
+ },
+ "pre_execution": {
+  "site": "internal/gateway/physical_derivation.go DeriveLimits / reservation guards; nothing executed",
+  "refusals": [
+   {
+    "rung": "rung-02-100x2",
+    "rows": 100,
+    "columns": 2,
+    "expected_dependency": 500,
+    "code": "EXPOSURE_BUDGET_EXHAUSTED",
+    "ms": 60.1
+   },
+   {
+    "rung": "rung-03-100x4",
+    "rows": 100,
+    "columns": 4,
+    "expected_dependency": 700,
+    "code": "EXPOSURE_BUDGET_EXHAUSTED",
+    "ms": 52.6
+   },
+   {
+    "rung": "rung-04-1000x1",
+    "rows": 1000,
+    "columns": 1,
+    "expected_dependency": 4000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 35.7
+   },
+   {
+    "rung": "rung-05-1000x2",
+    "rows": 1000,
+    "columns": 2,
+    "expected_dependency": 5000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 27.6
+   },
+   {
+    "rung": "rung-06-1000x4",
+    "rows": 1000,
+    "columns": 4,
+    "expected_dependency": 7000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 29.0
+   },
+   {
+    "rung": "rung-07-10000x1",
+    "rows": 10000,
+    "columns": 1,
+    "expected_dependency": 40000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 38.7
+   },
+   {
+    "rung": "rung-08-10000x2",
+    "rows": 10000,
+    "columns": 2,
+    "expected_dependency": 50000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 43.4
+   },
+   {
+    "rung": "rung-09-10000x4",
+    "rows": 10000,
+    "columns": 4,
+    "expected_dependency": 70000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 32.5
+   },
+   {
+    "rung": "rung-10-100000x1",
+    "rows": 100000,
+    "columns": 1,
+    "expected_dependency": 400000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 77.9
+   },
+   {
+    "rung": "rung-11-100000x2",
+    "rows": 100000,
+    "columns": 2,
+    "expected_dependency": 500000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 78.1
+   },
+   {
+    "rung": "rung-12-100000x4",
+    "rows": 100000,
+    "columns": 4,
+    "expected_dependency": 700000,
+    "code": "EXPOSURE_EVIDENCE_REQUIRED",
+    "ms": 81.2
+   }
+  ],
+  "by_row_span": {
+   "100": {
+    "n": 2,
+    "min_ms": 52.6,
+    "max_ms": 60.1
+   },
+   "1000": {
+    "n": 3,
+    "min_ms": 27.6,
+    "max_ms": 35.7
+   },
+   "10000": {
+    "n": 3,
+    "min_ms": 32.5,
+    "max_ms": 43.4
+   },
+   "100000": {
+    "n": 3,
+    "min_ms": 77.9,
+    "max_ms": 81.2
+   }
+  }
+ },
+ "accepted_scan_rate": {
+  "source": "pilot-footprint-08 unlimited arm, OLS of client_ms on the full Dependency footprint of the 12 accepted rungs (fresh root per rung, so charge equals footprint)",
+  "micros_per_fact": 0.595,
+  "se_micros_per_fact": 0.047,
+  "facts_min": 400,
+  "facts_max": 700000,
+  "facts_per_noise_sd": 4183,
+  "points": [
+   {
+    "facts": 400,
+    "ms": 208.9
+   },
+   {
+    "facts": 500,
+    "ms": 91.4
+   },
+   {
+    "facts": 700,
+    "ms": 77.7
+   },
+   {
+    "facts": 4000,
+    "ms": 107.6
+   },
+   {
+    "facts": 5000,
+    "ms": 80.3
+   },
+   {
+    "facts": 7000,
+    "ms": 80.4
+   },
+   {
+    "facts": 40000,
+    "ms": 122.1
+   },
+   {
+    "facts": 50000,
+    "ms": 126.1
+   },
+   {
+    "facts": 70000,
+    "ms": 137.2
+   },
+   {
+    "facts": 400000,
+    "ms": 362.2
+   },
+   {
+    "facts": 500000,
+    "ms": 395.7
+   },
+   {
+    "facts": 700000,
+    "ms": 514.7
+   }
+  ]
+ },
+ "not_established": {
+  "largest_refused_footprint": "no bound on the Dependency footprint a refused query can reach is derived here; the row guard bounds result rows, not the footprint",
+  "bits_per_refusal": "not reported; schema 1's row-guard figures rested on a facts-per-row ratio that holds for one statement shape only and are withdrawn"
+ }
+}

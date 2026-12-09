@@ -1,0 +1,432 @@
+{
+  "schema_version": 1,
+  "attestation_version": "taskgate-final-v5-profile-schema-attestation-v1",
+  "contract_release": "final-v5-contracts-v1.14",
+  "source": "travel_demo",
+  "postgres_major_version": 16,
+  "generated_at": "2026-12-01T16:28:28Z",
+  "profiles": [
+    {
+      "profile_id": "profile-00bc8f7d5633f596",
+      "profile_alias": "rls-unlimited",
+      "closure_sha256": "00bc8f7d5633f5964545ed5c1aefd3120e36512a094dd09676c0697c15f1dc0a",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "6931d9660eec49258333a0eb157fb56f23144a3af42674796d673063306257e2",
+      "reporting_view_set_sha256": "9f7fc22728daca526a956d75edc49a2c64417ad424161bc392a2983b06885d34",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail"
+      ],
+      "schema_digest": "6af9951f0c0b88a40f2f6e253938fa2e1eb4918feef37dc36a0e65b7c58f7504",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-0d88c4e9d8b7561b",
+      "profile_alias": "expense-detail",
+      "closure_sha256": "0d88c4e9d8b7561bc4705cc395a268bf6634bc619ae391d3574c3f93addf3fb1",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "00281793c8e25c86b17beb60ea358f107e8acac771d211e1efe8309899b72407",
+      "reporting_view_set_sha256": "b44db4969a0a8eac6c4cc779fa54f5b4413255224da5c093b7077fc77b2f3029",
+      "reporting_views": [
+        "reporting.expense_detail"
+      ],
+      "schema_digest": "512c9f2e86739fc409d91a0dfe45ae671fd78831729608d30c329b0d367be729",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-158c6ffcccef2383",
+      "profile_alias": "attack-expense-detail",
+      "closure_sha256": "158c6ffcccef2383a957e4244c8b95eea8378b0092c123f7c2076acccda2e2bf",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "f179dc8a1531f0c8a41f69bcdd4eeb7333f6ffe6092a04efa6bda033d2113bc3",
+      "reporting_view_set_sha256": "379e87b75d22e0f38851a62de56499489d402886d91a1ed12756d3c40882a54a",
+      "reporting_views": [
+        "reporting.final_v5_attack_expense_detail"
+      ],
+      "schema_digest": "a2d8282a40aa0b93201252af53266c9061ca350b7bbb98018c8c8043c3b267b2",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-163b7ee102c379f3",
+      "profile_alias": "adversary-drain",
+      "closure_sha256": "163b7ee102c379f35891857fe6a301a7f06814d2337834bb1ba3a3779c174701",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "bb807fe8d1cfad5975868c76936cb8377903b492c69a96e3555257b8020a5f4f",
+      "reporting_view_set_sha256": "59f8e3c4f082bdd5192443434054704f48f87e2105b906557371c42f22aee34c",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_nonce",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "b95e24272a49153c2b89dfaf70cf8dc433aeed709493cf80ea61ffb9d908e77e",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-18c12d9c4dc04fc5",
+      "profile_alias": "rls-bounded",
+      "closure_sha256": "18c12d9c4dc04fc599a5f41351c9d83fe4439c8c12d616f9dff6f454bd75c18d",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "ce672dd0c42193cd7a4b16d3c6c8753bdb52b4130cf1bfd513c11fd1aabce9ca",
+      "reporting_view_set_sha256": "5f299c34b68a112f94d4ba5c0216970ca77ef0f3b6c51f1ffe3916130919a278",
+      "reporting_views": [
+        "reporting.final_v5_rls_bounded_expense_detail"
+      ],
+      "schema_digest": "a2bb7bfee820e373b9fab983dfd2d25f6590065f43c05e0691e78a15a83a6bdd",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-3947f508ef5e9677",
+      "profile_alias": "concurrency-expense-detail",
+      "closure_sha256": "3947f508ef5e96777dfc3966d6a2c0eb46b1a365f1810b9a87990375cb2bfe0a",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "358fd56bd761b840bb95e7882151fbf54f6a3f6630a634a3745e9d3de54f819e",
+      "reporting_view_set_sha256": "8e72f4d7d03197900e9036fcf10e8cbb26a0b5ffe3a169bdcd0da6124f8f21d1",
+      "reporting_views": [
+        "reporting.final_v5_concurrency_expense_detail"
+      ],
+      "schema_digest": "f60632ace9219693da7244b327484d7a65d10d24ec0c876bc32075416ce4b104",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-4150e35650c39ab2",
+      "profile_alias": "benign-x4",
+      "closure_sha256": "4150e35650c39ab2293f36ad606bd3cf192e5aff67bff1230f8292fed3cffae5",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "10b3b5e875359d2ebb19b22e8d6f6f0d3124420cbfc6f4f598152582b9165e7c",
+      "reporting_view_set_sha256": "a005f66eb28d87138595102695baf5afa5459d67b3ea1b4dda36d91f5b97ea64",
+      "reporting_views": [
+        "reporting.expense_detail",
+        "reporting.expense_summary",
+        "reporting.final_v5_attack_expense_detail",
+        "reporting.final_v5_result_heavy",
+        "reporting.provsql_lineitem",
+        "reporting.provsql_nonce",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "5bf3cbc1f3bacb2e2d35fb21ea83cb672bf16b97d1d9f60aa3a927654c3079c3",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-46b22367d1386567",
+      "profile_alias": "depth4-semantic-view",
+      "closure_sha256": "46b22367d138656780ed27942f4717904aa0eb8fae9e956bf79ebfe1cdb6a1a2",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "8b0d9fd876349450c29fe331e86bd3a8e99e9650a4e54e99c57321934d418459",
+      "reporting_view_set_sha256": "caaeaddbf7f9a0d6417f7b1c39d1f7e32ed0b0f1665b62b325b052ae848d90bc",
+      "reporting_views": [
+        "reporting.provsql_lineitem",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "e13e08ecbe35e85206a37f07f387bbf25a66fef4ed2897c8abe8a1bd9d3c7701",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-4a29b3ffc7129007",
+      "profile_alias": "adversary-owner",
+      "closure_sha256": "4a29b3ffc7129007c764e49872cbf4e671313bbbdb456ca8fa9694740cc892e8",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "f057b54332628237048d394566471514c2000f77b4e6d9ec0bed84cad26955f7",
+      "reporting_view_set_sha256": "f4f267a7af4a2b65948341220a9f40c37d77ff165f5b875b570ffe72a94afcce",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "6618259b036e4332af9b70a685d422f2ef8c00de1c366c57bbd214dd9fe21978",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-52504d68e0f7fa28",
+      "profile_alias": "footprint-unlimited",
+      "closure_sha256": "52504d68e0f7fa28a4b3989130c0c8b3f861c0f6d1a86d1b20a3917af81598f6",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "7f12d3cb195e9c39c3216fa23f6db6087140a168fa6e80e693e52018b1bb2499",
+      "reporting_view_set_sha256": "58816f0fbb77b59520c8d703ae1903a6c24a6547d6b508a412aa3a56507f6303",
+      "reporting_views": [
+        "reporting.final_v5_footprint_unlimited_result_heavy"
+      ],
+      "schema_digest": "87a6d770b6a95fd9f7e41a6a6bc741d3c7ba42973e47e20050210c4803abf861",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-57cd926b3fcbccde",
+      "profile_alias": "benign-recipe",
+      "closure_sha256": "57cd926b3fcbccde9063bcb6e7714cad4334f76df71286d677e9eef0cfe055b8",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "11b87babef45ee79ecf9cbc3cbdbeb7ddb75292ff8aff0cdd159960b508293df",
+      "reporting_view_set_sha256": "82b74b42c652ced6e69cb2bb3f1b87bc30ca42d115c51bf96c1a79e93ab8161a",
+      "reporting_views": [
+        "reporting.expense_detail",
+        "reporting.expense_summary",
+        "reporting.final_v5_result_heavy",
+        "reporting.provsql_lineitem",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "983139e67998d6237163a2c6661ced66be62851a74fd79c23ce42508ac250a77",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-5b48ad2a02c5446d",
+      "profile_alias": "analytics-orders-lineitem",
+      "closure_sha256": "5b48ad2a02c5446d07cd2c837428be7e10b9b2bff675d5df94868f828058e380",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "9a6ea07d4bccfa54764476cb225d173cd027924dc3d8c2bcec8f76b631772956",
+      "reporting_view_set_sha256": "caaeaddbf7f9a0d6417f7b1c39d1f7e32ed0b0f1665b62b325b052ae848d90bc",
+      "reporting_views": [
+        "reporting.provsql_lineitem",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "e13e08ecbe35e85206a37f07f387bbf25a66fef4ed2897c8abe8a1bd9d3c7701",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-68ded13e09bfd6e1",
+      "profile_alias": "adversary-loosened",
+      "closure_sha256": "68ded13e09bfd6e1a13891855a482ea7e39b08db55e4d82a807a26a758987340",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "039457524b4bf038ba5ce0bfb7752182c7da931cebcd6fa64557b5cd538acdb5",
+      "reporting_view_set_sha256": "661d7501018f4ee2cae44518d58a1c33cd046f4f9c13e7e4c8d43f79ab826a6a",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_lineitem",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "dd28118ae328822fb00e0ecc5393714e97f2a6daeb17569d3029b4448c5428e4",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-69f6a064f1ef18ed",
+      "profile_alias": "scale7",
+      "closure_sha256": "69f6a064f1ef18edad6f05548bda938f2367eab999594625bb58d707b406227f",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "27ffa6cb706a5c041dcfaf5c84d2cc5823651545e6fbe22034135cceefa88a4c",
+      "reporting_view_set_sha256": "e539ae7a5669c013b70192979d26427d497409b122003b24fe77d749b3705d3d",
+      "reporting_views": [
+        "reporting.final_v5_scale_e7"
+      ],
+      "schema_digest": "f2855402a2a86de5c62ddbccdbdd81e038803707329f9cb1023acdce3bc5ad29",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-6cb70ae786fcd0ec",
+      "profile_alias": "counter-exact",
+      "closure_sha256": "6cb70ae786fcd0ecc5f52ac8719623b01653da0f197b1508b30bd4f543d72778",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "f091f90df127115568e45a6d1507b8e19377c95676d8dbc9be945c64a3edecd5",
+      "reporting_view_set_sha256": "60803dd9e74d772520f177a6f37ca18a50ee0e3240c9dfe137275d6b97826def",
+      "reporting_views": [
+        "reporting.final_v5_attack_expense_detail",
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_nonce"
+      ],
+      "schema_digest": "4ae488710a91aacbccb9dfee506344bd3efa9f54e484057fd499e7c155e41d0b",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-794efc2159ffaa5f",
+      "profile_alias": "exposure-scale",
+      "closure_sha256": "794efc2159ffaa5f87406c8e3e22610d316a7413a0626a7c8130a332fb260906",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "b4f2ef2a1f7c137a2791c46932b10532618998176a79f7737427baa6a7a8b1b0",
+      "reporting_view_set_sha256": "3e0665740703cfd15d382720a72deaafbfd19bd30bceb2db52e64e70bce33e62",
+      "reporting_views": [
+        "reporting.final_v5_exposure_scale"
+      ],
+      "schema_digest": "a9743362fa4bf67eeba2de18b8e8660435298a30acddcbbc93719f80b40f7a92",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-a60a787c64c95451",
+      "profile_alias": "provsql-nonce-join",
+      "closure_sha256": "a60a787c64c9545177fa6b47e3723eb01725b71945b8a196753f90f2f2e05c79",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "a46076c8f5ee013fff244ac0b7c9bf7e68976799ae1c22f3f424d14139e41a5c",
+      "reporting_view_set_sha256": "9a6d29ffb84aaf04bab9d371bd4e14b6e96f70821f1f66dbeba4a8075e9edb2a",
+      "reporting_views": [
+        "reporting.provsql_lineitem",
+        "reporting.provsql_nonce",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "64930465463cf47a0528a8d86a4f655b7478cd717fdb7c827f2c72e417877f64",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-a86cd4df5cad6e26",
+      "profile_alias": "result-heavy",
+      "closure_sha256": "a86cd4df5cad6e2685d1930caeccdbe3a865194fcef33faeca86b7c2c592bdbd",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "ca5376bad57b5216d5f0fa75aaa843eb0864265ac4b11e472640263c69362311",
+      "reporting_view_set_sha256": "9e96faec1c245e467e7b2f7534ed00c9793eef996730f3aa3bcae21e7d76a125",
+      "reporting_views": [
+        "reporting.final_v5_result_heavy"
+      ],
+      "schema_digest": "ae4d7458afd85267bb5a0171e0724c70343c74fb4595e1f63edbb4beb717dd70",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-ac3d38a970ae15e6",
+      "profile_alias": "footprint-bounded",
+      "closure_sha256": "ac3d38a970ae15e6370195b236dbe25631e6c3afadc9b30a52bf55931657710c",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "76805c5087f1060cdb345dbadfdb9e6fd4e53fff905d2f1b7902ddaea6fc91bf",
+      "reporting_view_set_sha256": "8a30e503cbfe540b5d7cd6d4f485c79dd9d8a17da18fa61d20462f6d060dde5b",
+      "reporting_views": [
+        "reporting.final_v5_footprint_bounded_result_heavy"
+      ],
+      "schema_digest": "418738c7e62be973db8476fb29f461bd7ffb6e353c5f845c0bf75d16278475d7",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-c1bee5484d41e498",
+      "profile_alias": "counter-queries",
+      "closure_sha256": "c1bee5484d41e4980561f0f1044a022cf0a6f9a89aa8a4006584efb82ab6549d",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "66e6844f84b7c6735f26ffadac1f2faf5ce24bc5917662301e9be74c0afe4de9",
+      "reporting_view_set_sha256": "751b3b976d49032f58fd0370df6ac9770fd65e553ac9b47ec1e94784bda747eb",
+      "reporting_views": [
+        "reporting.final_v5_attack_expense_detail",
+        "reporting.final_v5_rls_unlimited_expense_detail"
+      ],
+      "schema_digest": "ef1740351f4e7ee31df814d9843ebaec905055e9aa538db119c164833c6a5fe2",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-c27e8a1ce21ae1af",
+      "profile_alias": "counter-release",
+      "closure_sha256": "c27e8a1ce21ae1afa80d22a4e4eefa9919106491a4d47e5d15f22e5bbc3a9313",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "6db4133651d4f495197214989191cac14c84f166903caae0755f86dcb9a4375a",
+      "reporting_view_set_sha256": "977dc3bd8e2c7595d9600387866bc7801fded679be2b651536a49c869e5faa75",
+      "reporting_views": [
+        "reporting.final_v5_concurrency_expense_detail",
+        "reporting.final_v5_rls_unlimited_expense_detail"
+      ],
+      "schema_digest": "eb92dd1d455f8b67003545447e5a36b2b9bc22020f2b4e65940d0246bc729446",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-eb07470e4fa418ac",
+      "profile_alias": "adversary-tightq",
+      "closure_sha256": "eb07470e4fa418acefcacba14e546b0845cea44ef4e0024622824c1572edb12e",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "0e4aeca167064dd5dcd34df5d5aceeca2e829628bb746d6ffce859e18f22eebf",
+      "reporting_view_set_sha256": "76e2027c89e26e25a95d468fd2abb0bde9f48fe09674858ebb5f67c3bd66f84c",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_lineitem",
+        "reporting.provsql_nonce"
+      ],
+      "schema_digest": "6abcba5fd541627461d2cc9e38b5b149623758c87b63c47a867b34ed8c4fe545",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-f08342e0b89058a9",
+      "profile_alias": "benign-x2",
+      "closure_sha256": "f08342e0b89058a93a1fe44cb446282559d2423c56b9b282d31cf7543c52da35",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "702b253fce60983350740963f068c529d2eac975453b6a3dc97794770d812fd6",
+      "reporting_view_set_sha256": "c2dbfb4fbaafb5d1b13e02baad7ed51ef614a1f95e1af7cb44bae841f39970e8",
+      "reporting_views": [
+        "reporting.expense_detail",
+        "reporting.expense_summary",
+        "reporting.final_v5_result_heavy",
+        "reporting.provsql_lineitem",
+        "reporting.provsql_nonce",
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "7dc1e57da789f8e3d8681ff39d5d88b10ffc325eb1af808fc792a0f191f4c040",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-f39ec7673d438fe9",
+      "profile_alias": "adversary-tightened",
+      "closure_sha256": "f39ec7673d438fe987b3e4dfe473a09a40fe98efb7d197247701f6f3351fb6dd",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "77c31d041b00480eba0f451bccc325d7fcd13b1643091ecd30740564ac58c70b",
+      "reporting_view_set_sha256": "e54d6199b0afc8e3b0e6ed1dc62ba22cbd36649dcb0748d87f8c713c70b749bd",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_lineitem"
+      ],
+      "schema_digest": "012d49bbc4d4a8d14fc2ab6100d59477b2d283bcc83131e8c7dc7f560a502ef8",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-f441ba765b9a1541",
+      "profile_alias": "counter-rows",
+      "closure_sha256": "f441ba765b9a1541b0420c06063d2f2e60c324cdc928cb623d0950476f77acf8",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "5b81ba26e8a71b709d82da4d421ee9538052f58893cc2a1e47ac1fef06fbe7f1",
+      "reporting_view_set_sha256": "86b00e9fd1a4cef6c0dbdd4fa09035d43e2dd09f110cbc0aafb21fe79b3ea2db",
+      "reporting_views": [
+        "reporting.final_v5_rls_unlimited_expense_detail",
+        "reporting.provsql_nonce"
+      ],
+      "schema_digest": "d06cd12d36ecfec3be793cf7d112ccd1abf39287a45af51f5154d77762019177",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    },
+    {
+      "profile_id": "profile-f60ec5752f501da0",
+      "profile_alias": "analytics-orders",
+      "closure_sha256": "f60ec5752f501da0147f9d2789234af64de4d98f7542c63b472c8aaecb26214d",
+      "source": "travel_demo",
+      "postgres_major_version": 16,
+      "product_set_sha256": "ab258c45aacacf701786b2c86da7128c7946f3934c3f0da0df8cd416d7986d53",
+      "reporting_view_set_sha256": "9a54c484cd585143c1a5d77ae4b0c685edce70db05e9786b0647670fd93e50b6",
+      "reporting_views": [
+        "reporting.provsql_orders"
+      ],
+      "schema_digest": "2f503bdc932295871e82b64f0d346613a6ee4eb01ef99fd52e329ee81fad5a36",
+      "schema_digest_tool_sha256": "264f811c5c83bd07d0a2357c1ac9414d62467d11fd1b2a7f70677cf4d995506f",
+      "generated_from_fresh_deployment": true
+    }
+  ]
+}

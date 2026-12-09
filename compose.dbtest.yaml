@@ -1,0 +1,95 @@
+# Overlay that turns the real deployment topology into an isolated PostgreSQL
+# test environment.
+#
+# # Why an overlay rather than a standalone file
+#
+# The database-backed tests in internal/control, internal/dataconnector,
+# internal/gateway and evaluation/security skip when no DSN is configured, and a
+# skipped test proves nothing. They need more than two empty servers: the
+# ordinal sidecars and snapshot-index artifacts that snapshot-sidecar-install
+# publishes into Business PostgreSQL, without which a gateway test fails on a
+# missing taskgate_ordinal relation rather than on anything it meant to check.
+#
+# A standalone file was tried first and was wrong for exactly that reason: it
+# reproduced the two servers and none of the artifacts, so it described a
+# different deployment that happened to answer the same version query. This
+# overlay instead composes on top of the real files --
+#
+#   compose.yaml
+#   evaluation/final-v5-wsl2/compose.real-pilot.yaml   (pg_stat_statements)
+#   evaluation/final-v5-wsl2/compose.observer-v3.yaml  (digest-pinned 16.14)
+#   compose.dbtest.yaml                                (this file)
+#
+# -- and changes only what isolation requires: the project name and the
+# published ports. Everything the tests actually exercise stays the deployment's
+# own definition, so it cannot drift away from it.
+#
+# The host installation alternative was rejected outright: the Attestation
+# footprint, the measurement environment and every internal statement key are
+# properties of one PostgreSQL build, so a host server would be a different
+# server, not a convenient equivalent.
+#
+# Driven by scripts/db-test-env.sh, which owns the credentials, the ports and
+# the DSNs.
+
+name: taskgate-dbtest
+
+services:
+  control-postgres:
+    ports: !override
+      - 127.0.0.1:${DBTEST_CONTROL_PORT:-25533}:5432
+
+  business-postgres:
+    # compose.yaml publishes no port for Business PostgreSQL -- the deployment
+    # reaches it over the business-data network. The tests run on the host, so
+    # it is published here and nowhere else.
+    #
+    # A plain list, not `!override`. control-postgres above needs !override
+    # because compose.yaml already publishes 25433 and the lists would otherwise
+    # merge, leaving both ports bound. Here there is no base list to replace,
+    # and !override silently produced no published port at all.
+    ports:
+      - 127.0.0.1:${DBTEST_BUSINESS_PORT:-25534}:5432
+    # Publishing alone is not enough: business-data is `internal: true`, so a
+    # container attached only to it gets PortBindings recorded and no actual
+    # host mapping -- the failure looks like "connection refused" on a port
+    # docker inspect claims is bound. A second, non-internal network is what
+    # makes the published port real. scripts/integration-test.sh does the same
+    # thing for the same reason.
+    #
+    # business-data stays attached and stays internal, so this adds a path from
+    # the host to the test server without giving the server a route out.
+    networks:
+      - business-data
+      - dbtest-host
+
+  # The 1,250,000-row scale-e7 compilation is a deployment concern the DB
+  # harness never reads (its OOM kill at the 16g ceiling took the whole
+  # harness down); the builder is stubbed out and the installer's input list
+  # drops the publication.
+  snapshot-index-scale-e7:
+    entrypoint: ["/bin/true"]
+    command: !override []
+
+  snapshot-sidecar-install:
+    command: !override
+      - -artifact-dir
+      - /data/snapshot-index
+      - -input
+      - /input/expense-detail-v1.json
+      - -input
+      - /input/expense-summary-v1.json
+      - -input
+      - /input/provsql-orders-v1.json
+      - -input
+      - /input/provsql-lineitem-v1.json
+      - -input
+      - /input/provsql-nonce-v1.json
+      - -input
+      - /input/final-v5-result-heavy-v1.json
+      - -input
+      - /input/final-v5-exposure-scale-v1.json
+
+networks:
+  # Non-internal, so the published Business PostgreSQL port actually maps.
+  dbtest-host:

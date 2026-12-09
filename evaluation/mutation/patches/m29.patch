@@ -1,0 +1,12 @@
+diff --git a/internal/control/ordinal_exposure_v5.go b/internal/control/ordinal_exposure_v5.go
+--- a/internal/control/ordinal_exposure_v5.go
++++ b/internal/control/ordinal_exposure_v5.go
+@@ -1160,7 +1160,7 @@
+ 		return nil, metrics, err
+ 	}
+ 	metrics.OutcomeRadix = radixMetrics
+-	newRelease, newInfluence, newOutcome := deltaRelease.cardinality(), deltaInfluence.cardinality(), int64(len(novelHashes))
++	newRelease, newInfluence, newOutcome := deltaRelease.cardinality(), deltaInfluence.cardinality(), int64(len(candidateHashes))
+ 	var chargedAtoms, chargedComposite int64
+ 	for _, hash := range novelHashes {
+ 		switch factKind[OutcomeHashTextV5(hash)] {

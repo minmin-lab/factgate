@@ -1,0 +1,46 @@
+# Result object store, built from source.
+#
+# MinIO withdrew its community container images: the Docker Hub repositories
+# minio/minio and minio/mc returned 404 on 2026-12-01, so the images this
+# repository used to pin by digest can no longer be pulled. The community
+# edition is distributed as source, and this file builds the same two releases
+# from that source. Each release is fixed three ways: the release tag, the
+# upstream commit the tag points to (recorded in the binary and checked by
+# scripts/build-object-store-images.sh), and the Go checksum database, which
+# verifies every module the build downloads.
+ARG BUILDER_BASE_IMAGE=golang:1.25-bookworm@sha256:ea341baa9bd5ba6784f6d7161ace70544349a6242d54d34a0fbfd2c4d51c9d58
+ARG RUNTIME_BASE_IMAGE=debian:bookworm-slim@sha256:7b140f374b289a7c2befc338f42ebe6441b7ea838a042bbd5acbfca6ec875818
+
+FROM ${BUILDER_BASE_IMAGE} AS build
+# GOPROXY is module transport only; GOSUMDB stays on so content is verified.
+ARG GOPROXY=https://proxy.golang.org,direct
+ARG MINIO_RELEASE=RELEASE.2025-04-22T22-12-26Z
+ARG MINIO_VERSION=2025-04-22T22:12:26Z
+ARG MINIO_COMMIT=0d7408fc9969caf07de6a8c3a84f9fbb10a6739e
+ARG MC_RELEASE=RELEASE.2025-04-16T18-13-26Z
+ARG MC_VERSION=2025-04-16T18:13:26Z
+ARG MC_COMMIT=b00526b153a31b36767991a4f5ce2cced435ee8e
+ENV GOPROXY=${GOPROXY} CGO_ENABLED=0 GOFLAGS=-trimpath GOBIN=/out
+RUN go install -ldflags "-s -w \
+      -X github.com/minio/minio/cmd.Version=${MINIO_VERSION} \
+      -X github.com/minio/minio/cmd.ReleaseTag=${MINIO_RELEASE} \
+      -X github.com/minio/minio/cmd.CommitID=${MINIO_COMMIT}" \
+      github.com/minio/minio@${MINIO_RELEASE}
+RUN go install -ldflags "-s -w \
+      -X github.com/minio/mc/cmd.Version=${MC_VERSION} \
+      -X github.com/minio/mc/cmd.ReleaseTag=${MC_RELEASE} \
+      -X github.com/minio/mc/cmd.CommitID=${MC_COMMIT}" \
+      github.com/minio/mc@${MC_RELEASE}
+
+# The client image: used by the result-object-store-init job.
+FROM ${RUNTIME_BASE_IMAGE} AS mc
+COPY --from=build /out/mc /usr/bin/mc
+ENTRYPOINT ["mc"]
+
+# The server image. It carries mc as well because the Compose health check
+# of the server is `mc ready local`, as it was with the upstream image.
+FROM ${RUNTIME_BASE_IMAGE} AS server
+COPY --from=build /out/minio /usr/bin/minio
+COPY --from=build /out/mc /usr/bin/mc
+EXPOSE 9000 9001
+ENTRYPOINT ["minio"]

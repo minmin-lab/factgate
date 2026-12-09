@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -739,7 +739,7 @@
+ 				}
+ 			}
+ 			row.Cells[field] = CellV2{Value: output[field], SQLType: types[field], Support: support, Witness: witness,
+-				Expression: fieldDefinitionV2(result, field).Expression}
++				Expression: fieldDefinitionV2(result, field).Expression, ReleaseFact: members[0].Cells[field].ReleaseFact}
+ 		}
+ 		for _, spec := range specs {
+ 			if _, present := output[spec.OutputID]; !present {

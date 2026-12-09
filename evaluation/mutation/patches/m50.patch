@@ -1,0 +1,13 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -459,9 +459,6 @@
+ 		canonical, err := CanonicalSQLValue(types[index], row.Cells[field].Value)
+ 		if err != nil {
+ 			return "", false, err
+-		}
+-		if canonical == "null" {
+-			return "", false, nil
+ 		}
+ 		writeCanonicalString(&encoded, types[index])
+ 		writeCanonicalString(&encoded, canonical)

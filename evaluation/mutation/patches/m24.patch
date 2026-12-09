@@ -1,0 +1,15 @@
+diff --git a/internal/gateway/ordinal_derivation.go b/internal/gateway/ordinal_derivation.go
+--- a/internal/gateway/ordinal_derivation.go
++++ b/internal/gateway/ordinal_derivation.go
+@@ -1441,7 +1441,10 @@
+ 		if outcomeErr != nil {
+ 			return ordinalEffect{}, outcomeErr
+ 		}
+-		candidate := append(append([]exposure.FactID(nil), d.predicateFootprint.Atoms...), composite)
++		candidate := append([]exposure.FactID(nil), d.predicateFootprint.Atoms...)
++		if d.visible.RowCount > 0 {
++			candidate = append(candidate, composite)
++		}
+ 		set, setErr := exposure.NewFactSet(candidate...)
+ 		if setErr != nil {
+ 			return ordinalEffect{}, setErr

@@ -1,0 +1,12 @@
+diff --git a/internal/exposure/algebra_v2.go b/internal/exposure/algebra_v2.go
+--- a/internal/exposure/algebra_v2.go
++++ b/internal/exposure/algebra_v2.go
+@@ -718,7 +718,7 @@
+ 			// caller does not include that key in the final visible field set.
+ 			// Key cells are same-proof inputs for this member, then members compose
+ 			// with ordinary multiplicity-preserving addition.
+-			for _, field := range groupFields {
++			for _, field := range groupFields[:0] {
+ 				if err := row.RowSupport.MergeChecked(member.Cells[field].Support); err != nil {
+ 					return RelationV2{}, err
+ 				}

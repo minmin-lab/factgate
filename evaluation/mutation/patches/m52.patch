@@ -1,0 +1,12 @@
+diff --git a/internal/queryplan/normalform.go b/internal/queryplan/normalform.go
+--- a/internal/queryplan/normalform.go
++++ b/internal/queryplan/normalform.go
+@@ -244,7 +244,7 @@
+ 		for _, order := range result.OrderBy {
+ 			ordered[order.Expression] = struct{}{}
+ 		}
+-		for _, field := range stable {
++		for _, field := range stable[:0] {
+ 			expression := canonicalField(product.SourceNamespace, field)
+ 			if _, present := ordered[expression]; present {
+ 				continue
