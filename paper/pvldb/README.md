@@ -284,5 +284,8 @@ built PDF before every submission.
   - Author decisions of 2026-12-09: the five names, affiliations and e-mail addresses
     are confirmed; the paper does not mention the discarded first launch
     `formal-v114-publication-01`; the Knowledge Product stays out of this paper.
-  - Still open: the archive of this campaign (file count and DOI in Section 8), which
-    waits for the patent filing, and the final-mode evidence gate.
+  - 2026-12-09, later: the final-mode evidence gate passed (V5 tests, DSN suite and
+    Compose gate at 38a2e5d3; evidence committed in d97b8862). The public repository
+    receives a cleaned snapshot branch `pvldb` without history (first commit 78764f585d36), not the
+    private history; Section 8 names that commit.
+  - Still open: the archive of this campaign (file count and DOI in Section 8).
