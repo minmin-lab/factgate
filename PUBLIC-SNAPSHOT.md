@@ -23,7 +23,7 @@ commits of the private history and do not exist in this repository.
 
 1. Extract the raw-evidence archive of this campaign at the repository root
    (it unpacks under `evaluation/final-v5-wsl2/raw/`); check it with
-   `sha256sum -c raw-evidence-manifest-v114.sha256`.
+   `sha256sum -c V114-RAW-EVIDENCE-MANIFEST.sha256`.
 2. `python3 paper/pvldb/generate_sealed_evidence.py` reproduces
    `paper/pvldb/generated/sealed.tex` byte for byte.
 3. `cd paper/pvldb && latexmk -pdf main.tex` builds the paper (11 pages).

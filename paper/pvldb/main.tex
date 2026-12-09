@@ -64,6 +64,8 @@
 
 \input{provisional.tex}
 \input{generated/sealed.tex}
+% Knowledge-product macros (two earlier approved rounds; future-work paragraph).
+\input{../tkde/generated/kb.tex}
 % Lets TeX stretch interword space a little more before overfilling a line.
 \setlength{\emergencystretch}{1.5em}
 
@@ -974,7 +976,9 @@ deterministic counts and sizes. Raw evidence
 and the artifact are public (\url{https://github.com/minmin-lab/factgate},
 branch \code{pvldb}: its commit \code{78764f585d36} carries the gateway, experiment
 drivers, configurations, and contracts byte-identical to the submission commit;
-\PRawEvidenceFiles{} files, DOI \PRawEvidenceDOI; TODO: archive of this campaign).
+\PRawEvidenceFiles{} files, DOI \PRawEvidenceDOI; TODO: archive of this campaign). The
+document-retrieval runs mentioned in the Conclusion are archived separately
+(DOIs \KbRawEvidenceDOI{} and \KbKeywordRawEvidenceDOI).
 
 \subsection{Q1: Correctness and Strength of the Checks}
 \label{sec:q1}
@@ -1395,6 +1399,25 @@ the admitted sequence. A declared accounting grain makes this quota readable
 as a share of a mart and affordable at its size, and it leaves open the
 calibration question the case study exposes: a quantity bound alone does not
 separate broad legitimate work from a sweep of equal width.
+
+\textbf{Future work: enterprise documents.} Much enterprise knowledge sits
+in documents, and agents reach it through retrieval, where per-query access
+control again says nothing about how much of a collection one task
+accumulates. Because the contract is stated over fact sets, not over SQL, the
+same ledgers can charge retrieved passages: a chunk plays a row, and a search
+settles like a relational request. A prototype in the artifact does this. In
+earlier runs outside the sealed campaign, scripted sweeps that took
+\KbEkbOneAclSTwoLeakMeanPct\%--\KbEkbOneAclSOneLeakMeanPct\% of a department's
+chunks under access control alone all stopped at the Release budget. Two problems remain
+open. The Release budget bounds the chunks a task obtains however its
+questions are worded, but every rewording is charged as a new Outcome: the
+normal form, which lets a rewritten relational query replay at no extra
+charge, has no counterpart for natural-language questions. And the extension
+has been exercised
+only on synthetic corpora with scripted clients; retrieval quality, real
+corpora and agents, approximate indexes, and a comparison with a per-task
+counter of chunks already seen remain to be evaluated.
+
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{../tkde/references}
